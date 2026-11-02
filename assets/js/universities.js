@@ -4,7 +4,10 @@
  * Data: window.UK_UNIVERSITIES (bundled, 499 rows). supabase-data.js may
  * swap in a fresher copy via window.TC_applyUniversities(rows).
  * The `offerRate` field is a placeholder and is deliberately NOT shown.
- * `rank` is shown only when `ranked` is true.
+ * `rank` is only the default ("Featured") order: it is not a published league
+ * table (see universities-data.js), so no ranking position is shown.
+ * The page's HTML carries every institution as a static list (written by
+ * scripts/build-static-html.mjs); the first render() replaces it with cards.
  *
  * Shortlisting writes into the shared lead context from landing.js
  * (window.TC), so hearted institutions appear on the enquiry form at the
@@ -111,9 +114,8 @@
       var el = document.createElement('article');
       el.className = 'uni-card';
       el.setAttribute('data-flip-id', u.id);
-      var rank = u.ranked ? '<span class="uni-rankb">#' + u.rank + '</span>' : '<span class="uni-rankb is-un" title="Not ranked in national league tables">Unranked</span>';
       el.innerHTML =
-        '<div class="uni-top">' + rank + '<span class="uni-type ' + (TYPE_CLASS[u.type] || '') + '">' + esc(u.type) + '</span></div>' +
+        '<div class="uni-top"><span class="uni-type ' + (TYPE_CLASS[u.type] || '') + '">' + esc(u.type) + '</span></div>' +
         '<h3>' + esc(u.name) + '</h3>' +
         '<p class="uni-loc"><svg class="icon icon-sm"><use href="#i-pin"/></svg>' + esc(u.location) + '</p>' +
         (u.programs ? '<p class="uni-prog"><b>Known for:</b> ' + esc(u.programs) + '</p>' : '') +

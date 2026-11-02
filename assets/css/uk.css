@@ -1225,7 +1225,7 @@ html.sp-open{overflow: hidden;}
 #universities .ug-railbox{margin: 0; padding: 0; background: none; overflow: visible;}
 #universities .ug-nav{display: none;}
 #universities .ug-grid{display: block; overflow: visible; margin: 0; padding: 0; background: #fff; border: 1px solid rgba(11,27,58,.1); border-radius: 18px; box-shadow: 0 18px 40px -30px rgba(11,27,58,.45); scroll-snap-type: none; transform: none !important;}
-#universities .ug-card{position: relative; display: grid !important; grid-template-columns: 22px 38px minmax(0, 1fr) auto; grid-template-areas: "rank crest name foot" "rank crest meta foot"; align-items: center; gap: 2px 10px; width: auto; min-height: 0; margin: 0; padding: 12px 12px 12px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; transform: none; translate: none; opacity: 1;}
+#universities .ug-card{position: relative; display: grid !important; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "crest name foot" "crest meta foot"; align-items: center; gap: 2px 10px; width: auto; min-height: 0; margin: 0; padding: 12px 12px 12px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; transform: none; translate: none; opacity: 1;}
 #universities .ug-card + .ug-card{border-top: 1px solid rgba(11,27,58,.08);}
 #universities .ug-card[hidden],#universities .ug-card.ug-extra{display: none !important;}
 #universities .ug-card:active{background: #f5f7fb;}
@@ -1267,7 +1267,7 @@ html.sp-open{overflow: hidden;}
 @media (max-width: 759px){#universities .ug-open{display: inline-flex; align-items: center; justify-content: center; height: 30px; min-height: 0; overflow: hidden;}}
 .ug-subj{display: none;}
 @media (max-width: 759px){#universities .ug-grid{-webkit-mask-image: none !important; mask-image: none !important;}
-#universities .ug-card{grid-template-areas: "rank crest name foot" "rank crest subj foot";}
+#universities .ug-card{grid-template-areas: "crest name foot" "crest subj foot";}
 #universities .ug-place{display: none;}
 #universities .ug-subj{grid-area: subj; display: block; font-size: .72rem; color: #5b6478; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 #universities .ug-foot{gap: 6px;}
@@ -2465,3 +2465,46 @@ html.sp-open{overflow: hidden;}
 .slfab-heart{width: 40px; height: 40px;}}
 @media (prefers-reduced-motion: reduce){.slfab,.slfab-go{transition: none;}
 .slfab.is-in,.slfab.is-bump,.slfab .slfab-heart b,.slfab::before,.slfab::after{animation: none !important;}}
+
+/* ===== Offices: Chennai and Dubai in the contact block and the footer ===== */
+#contact .ct-offices{font-style: normal; display: grid; gap: 8px; margin: 2px 0 0;}
+#contact .ct-offices p{display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: .82rem; line-height: 1.45; color: rgba(255,255,255,.72);}
+#contact .ct-offices .icon{flex: 0 0 16px; margin-top: 2px; color: #ff8a9a;}
+#contact .ct-offices b{display: block; color: #fff; font-size: .78rem; letter-spacing: .04em;}
+#contact .ct-offices a{color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap;}
+#contact .ct-offices a:hover{text-decoration: underline;}
+@media (max-width: 759px){#contact .ct-offices{display: none;}}
+.site-footer .foot-offices{font-style: normal; display: grid; gap: 10px; margin: 16px 0 0;}
+.site-footer .foot-offices p{display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: .84rem; line-height: 1.45; color: rgba(255,255,255,.65);}
+.site-footer .foot-offices .icon{flex: 0 0 16px; margin-top: 2px; color: #ff8a9a;}
+.site-footer .foot-offices b{display: block; color: #fff; font-size: .8rem;}
+/* destinations without a landing page yet: plain chips, not links */
+.site-footer .foot-col .dest span{display: inline-flex; padding: 8px 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; color: rgba(255,255,255,.62); font-size: .84rem; font-weight: 700;}
+@media (max-width: 759px){.site-footer .foot-col .dest span{padding: 6px 11px; font-size: .78rem;}}
+
+/* ===== Enquiry form: consent line under the submit button ===== */
+#contact .form-consent{margin: 10px 0 0; font-size: .74rem; line-height: 1.45; color: #4a5568; text-align: center;}
+#contact .form-consent a{color: #c8102e; font-weight: 700;}
+@media (max-width: 759px){#contact .form-consent{margin-top: 6px; font-size: .68rem; line-height: 1.35;}}
+/* "Where do you live?": a heading over each group (India, United Arab Emirates) in the custom list */
+.dd-group{padding: 10px 12px 4px; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3, #5b6577); list-style: none;}
+.dd-group[hidden]{display: none;}
+
+/* ===== Source links in the settle note and the family copy ===== */
+.hs-checked a,.family-copy p a{color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;}
+
+/* ===== FAQ with 15 questions: the section grows to fit five rows of tiles on
+   desktop and the full list of strips on phones, instead of squeezing them
+   into one screen. Tablets keep the swipe row. ===== */
+@media (min-width: 901px){#faq{height: auto; max-height: none;}
+#faq .ft-grid{flex: none; grid-template-rows: none; grid-auto-rows: clamp(150px, 21svh, 196px);}}
+@media (max-width: 759px){#faq{height: auto;}
+#faq .ft-grid{flex: none; overflow: visible;}}
+/* the short answer on a tile ends with its official source */
+#faq .ft-back .ft-a .ft-src{margin-top: 6px; font-size: .78em; opacity: .85;}
+#faq .ft-back .ft-a .ft-src a{color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;}
+
+/* Hero: the H1's last line now names the offices ("with UK education
+   consultants in Chennai & Dubai."), a longer line than the old slogan, so it
+   is set a little smaller to keep the hero's height. */
+.uk-h1-post{font-size: clamp(1.4rem, min(2.9vw, 4.8vh), 2.7rem);}

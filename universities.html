@@ -6,10 +6,47 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0e1828">
 <title>UK Universities Directory | Tutee Connect</title>
-<meta name="description" content="Search 499 UK universities and colleges across England, Scotland, Wales and Northern Ireland. Shortlist your favourites and get free admission guidance from Tutee Connect.">
-<meta property="og:title" content="Your route map to the UK dream — Tutee Connect">
-<meta property="og:description" content="Admissions, scholarships, education loans, Student visa and settlement with one expert team. Get your free UK profile evaluation.">
-<meta property="og:image" content="./assets/img/photos/students-campus.jpg">
+<meta name="description" content="Search 499 UK universities and colleges in England, Scotland, Wales and Northern Ireland, shortlist your favourites and get free admission guidance.">
+<link rel="canonical" href="https://uktutee.netlify.app/universities">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tutee Connect">
+<meta property="og:url" content="https://uktutee.netlify.app/universities">
+<meta property="og:title" content="UK Universities Directory | Tutee Connect">
+<meta property="og:description" content="Search 499 UK universities and colleges in England, Scotland, Wales and Northern Ireland, shortlist your favourites and get free admission guidance.">
+<meta property="og:image" content="https://uktutee.netlify.app/assets/img/photos/students-campus.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "EducationalOrganization",
+   "@id": "https://www.tuteeconnect.com/#organization",
+   "name": "Tutee Connect",
+   "url": "https://www.tuteeconnect.com/",
+   "logo": "https://uktutee.netlify.app/assets/img/opt/logo-h150.png",
+   "email": "info@tuteeconnect.com"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://uktutee.netlify.app/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Universities",
+     "item": "https://uktutee.netlify.app/universities"
+    }
+   ]
+  }
+ ]
+}
+</script>
 <link rel="icon" href="./assets/img/opt/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="./assets/img/opt/favicon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="./assets/img/opt/favicon-192.png" sizes="192x192">
@@ -124,9 +161,9 @@
 <section class="dir-hero" id="home" data-section>
   <div class="dir-hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" sizes="100vw"><picture><source type="image/webp" srcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" sizes="100vw"><img src="./assets/img/photos/uk-city.jpg" alt="" data-dir-bg decoding="async"></picture></picture></div>
   <div class="wrap">
-    <p class="hero-badge"><span class="dot"></span>Elite placement partners</p>
+    <p class="hero-badge"><span class="dot"></span>England, Scotland, Wales &amp; Northern Ireland</p>
     <h1>Find your university in the <span class="hl">United Kingdom.</span></h1>
-    <p class="lead">Explore our comprehensive directory of <span data-dir-total>499</span> universities and colleges across the United Kingdom. We secure direct admission pathways to ensure your academic success.</p>
+    <p class="lead">Explore our comprehensive directory of <span data-dir-total>499</span> universities and colleges across the United Kingdom. Shortlist your favourites and a counsellor checks your options with you, free.</p>
     <form class="dir-search" role="search" data-dir-search-form>
       <svg class="icon"><use href="#i-search"/></svg>
       <label class="sr-only" for="dir-q">Search institutions</label>
@@ -166,7 +203,7 @@
     </div>
     <label class="dir-sort">Sort
       <select data-dir-sort>
-        <option value="rank">Ranking</option>
+        <option value="rank">Featured</option>
         <option value="az">A–Z</option>
       </select>
     </label>
@@ -178,9 +215,517 @@
   <div class="wrap">
     <div class="dir-count">
       <h2 aria-live="polite" data-dir-count>Showing 499 institutions</h2>
-      <p>Ranked positions are shown for UK universities. Colleges and specialist providers that national league tables do not rank are listed without a position.</p>
+      <p>Universities, specialist institutions, private providers and colleges across England, Scotland, Wales and Northern Ireland. Search, filter by course, area or type, and open any institution for its details.</p>
     </div>
-    <div class="uni-grid" data-uni-grid></div>
+    <!-- The list inside is static HTML written by scripts/build-static-html.mjs
+         from assets/js/universities-data.js (name, city and nation, type), so the
+         whole directory is readable without JavaScript; universities.js replaces
+         it with the searchable cards. -->
+    <div class="uni-grid" data-uni-grid>
+<!-- static:directory -->
+<ol class="uni-static" aria-label="All 499 UK universities and colleges">
+<li><b>University of Oxford</b> <span>Oxford, England</span> <span>Russell Group</span></li>
+<li><b>University of Cambridge</b> <span>Cambridge, England</span> <span>Russell Group</span></li>
+<li><b>Imperial College London</b> <span>London, England</span> <span>Russell Group</span></li>
+<li><b>University College London</b> <span>London, England</span> <span>Russell Group</span></li>
+<li><b>London School of Economics and Political Science</b> <span>London, England</span> <span>Russell Group</span></li>
+<li><b>University of Edinburgh</b> <span>Edinburgh, Scotland</span> <span>Russell Group</span></li>
+<li><b>King's College London</b> <span>London, England</span> <span>Russell Group</span></li>
+<li><b>University of Manchester</b> <span>Manchester, England</span> <span>Russell Group</span></li>
+<li><b>University of Bristol</b> <span>Bristol, England</span> <span>Russell Group</span></li>
+<li><b>University of Warwick</b> <span>Coventry, England</span> <span>Russell Group</span></li>
+<li><b>University of Glasgow</b> <span>Glasgow, Scotland</span> <span>Russell Group</span></li>
+<li><b>Durham University</b> <span>Durham, England</span> <span>Russell Group</span></li>
+<li><b>University of St Andrews</b> <span>St Andrews, Scotland</span> <span>Public</span></li>
+<li><b>University of Leeds</b> <span>Leeds, England</span> <span>Russell Group</span></li>
+<li><b>University of Sheffield</b> <span>Sheffield, England</span> <span>Russell Group</span></li>
+<li><b>University of Southampton</b> <span>Southampton, England</span> <span>Russell Group</span></li>
+<li><b>University of Birmingham</b> <span>Birmingham, England</span> <span>Russell Group</span></li>
+<li><b>University of Nottingham</b> <span>Nottingham, England</span> <span>Russell Group</span></li>
+<li><b>University of Exeter</b> <span>Exeter, England</span> <span>Russell Group</span></li>
+<li><b>University of Bath</b> <span>Bath, England</span> <span>Public</span></li>
+<li><b>Lancaster University</b> <span>Lancaster, England</span> <span>Public</span></li>
+<li><b>University of York</b> <span>York, England</span> <span>Russell Group</span></li>
+<li><b>Queen Mary University of London</b> <span>London, England</span> <span>Russell Group</span></li>
+<li><b>Newcastle University</b> <span>Newcastle upon Tyne, England</span> <span>Russell Group</span></li>
+<li><b>Cardiff University</b> <span>Cardiff, Wales</span> <span>Russell Group</span></li>
+<li><b>University of Liverpool</b> <span>Liverpool, England</span> <span>Russell Group</span></li>
+<li><b>Loughborough University</b> <span>Loughborough, England</span> <span>Public</span></li>
+<li><b>London Business School</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>University of Aberdeen</b> <span>Aberdeen, Scotland</span> <span>Public</span></li>
+<li><b>Queen's University Belfast</b> <span>Belfast, N. Ireland</span> <span>Russell Group</span></li>
+<li><b>Royal College of Art</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>London School of Hygiene and Tropical Medicine</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>University of Surrey</b> <span>Guildford, England</span> <span>Public</span></li>
+<li><b>University of Reading</b> <span>Reading, England</span> <span>Public</span></li>
+<li><b>University of Sussex</b> <span>Brighton, England</span> <span>Public</span></li>
+<li><b>University of Strathclyde</b> <span>Glasgow, Scotland</span> <span>Public</span></li>
+<li><b>University of Leicester</b> <span>Leicester, England</span> <span>Public</span></li>
+<li><b>University of East Anglia</b> <span>Norwich, England</span> <span>Public</span></li>
+<li><b>Royal Veterinary College</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>University of Dundee</b> <span>Dundee, Scotland</span> <span>Public</span></li>
+<li><b>Royal Holloway, University of London</b> <span>Egham, England</span> <span>Public</span></li>
+<li><b>Heriot-Watt University</b> <span>Edinburgh, Scotland</span> <span>Public</span></li>
+<li><b>SOAS University of London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>Swansea University</b> <span>Swansea, Wales</span> <span>Public</span></li>
+<li><b>City St George's, University of London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>University of Kent</b> <span>Canterbury, England</span> <span>Public</span></li>
+<li><b>Aston University</b> <span>Birmingham, England</span> <span>Public</span></li>
+<li><b>University of Essex</b> <span>Colchester, England</span> <span>Public</span></li>
+<li><b>Cranfield University</b> <span>Cranfield, England</span> <span>Specialist</span></li>
+<li><b>University of Stirling</b> <span>Stirling, Scotland</span> <span>Public</span></li>
+<li><b>Brunel University of London</b> <span>Uxbridge, England</span> <span>Public</span></li>
+<li><b>Goldsmiths, University of London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>Keele University</b> <span>Newcastle-under-Lyme, England</span> <span>Public</span></li>
+<li><b>Bangor University</b> <span>Bangor, Wales</span> <span>Public</span></li>
+<li><b>Aberystwyth University</b> <span>Aberystwyth, Wales</span> <span>Public</span></li>
+<li><b>Birkbeck, University of London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>Courtauld Institute of Art</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal Academy of Music</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal College of Music</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal Northern College of Music</b> <span>Manchester, England</span> <span>Specialist</span></li>
+<li><b>Guildhall School of Music and Drama</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Trinity Laban Conservatoire of Music and Dance</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal Conservatoire of Scotland</b> <span>Glasgow, Scotland</span> <span>Specialist</span></li>
+<li><b>Royal Welsh College of Music and Drama</b> <span>Cardiff, Wales</span> <span>Specialist</span></li>
+<li><b>University of the Arts London</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Glasgow School of Art</b> <span>Glasgow, Scotland</span> <span>Specialist</span></li>
+<li><b>University of Portsmouth</b> <span>Portsmouth, England</span> <span>Public</span></li>
+<li><b>Nottingham Trent University</b> <span>Nottingham, England</span> <span>Public</span></li>
+<li><b>Coventry University</b> <span>Coventry, England</span> <span>Public</span></li>
+<li><b>Northumbria University</b> <span>Newcastle upon Tyne, England</span> <span>Public</span></li>
+<li><b>Oxford Brookes University</b> <span>Oxford, England</span> <span>Public</span></li>
+<li><b>Manchester Metropolitan University</b> <span>Manchester, England</span> <span>Public</span></li>
+<li><b>Sheffield Hallam University</b> <span>Sheffield, England</span> <span>Public</span></li>
+<li><b>Liverpool John Moores University</b> <span>Liverpool, England</span> <span>Public</span></li>
+<li><b>University of Plymouth</b> <span>Plymouth, England</span> <span>Public</span></li>
+<li><b>Bournemouth University</b> <span>Bournemouth, England</span> <span>Public</span></li>
+<li><b>University of Brighton</b> <span>Brighton, England</span> <span>Public</span></li>
+<li><b>De Montfort University</b> <span>Leicester, England</span> <span>Public</span></li>
+<li><b>University of Hull</b> <span>Hull, England</span> <span>Public</span></li>
+<li><b>University of Salford</b> <span>Salford, England</span> <span>Public</span></li>
+<li><b>Ulster University</b> <span>Belfast, N. Ireland</span> <span>Public</span></li>
+<li><b>Robert Gordon University</b> <span>Aberdeen, Scotland</span> <span>Public</span></li>
+<li><b>Edinburgh Napier University</b> <span>Edinburgh, Scotland</span> <span>Public</span></li>
+<li><b>Glasgow Caledonian University</b> <span>Glasgow, Scotland</span> <span>Public</span></li>
+<li><b>Queen Margaret University</b> <span>Edinburgh, Scotland</span> <span>Public</span></li>
+<li><b>University of the West of Scotland</b> <span>Paisley, Scotland</span> <span>Public</span></li>
+<li><b>Abertay University</b> <span>Dundee, Scotland</span> <span>Public</span></li>
+<li><b>University of the Highlands and Islands</b> <span>Inverness, Scotland</span> <span>Public</span></li>
+<li><b>Cardiff Metropolitan University</b> <span>Cardiff, Wales</span> <span>Public</span></li>
+<li><b>University of South Wales</b> <span>Pontypridd, Wales</span> <span>Public</span></li>
+<li><b>University of Wales Trinity Saint David</b> <span>Carmarthen, Wales</span> <span>Public</span></li>
+<li><b>Wrexham University</b> <span>Wrexham, Wales</span> <span>Public</span></li>
+<li><b>University of Lincoln</b> <span>Lincoln, England</span> <span>Public</span></li>
+<li><b>University of Hertfordshire</b> <span>Hatfield, England</span> <span>Public</span></li>
+<li><b>University of Huddersfield</b> <span>Huddersfield, England</span> <span>Public</span></li>
+<li><b>University of Lancashire</b> <span>Preston, England</span> <span>Public</span></li>
+<li><b>Teesside University</b> <span>Middlesbrough, England</span> <span>Public</span></li>
+<li><b>University of Derby</b> <span>Derby, England</span> <span>Public</span></li>
+<li><b>Birmingham City University</b> <span>Birmingham, England</span> <span>Public</span></li>
+<li><b>University of Staffordshire</b> <span>Stoke-on-Trent, England</span> <span>Public</span></li>
+<li><b>University of Wolverhampton</b> <span>Wolverhampton, England</span> <span>Public</span></li>
+<li><b>University of Bradford</b> <span>Bradford, England</span> <span>Public</span></li>
+<li><b>Leeds Beckett University</b> <span>Leeds, England</span> <span>Public</span></li>
+<li><b>Anglia Ruskin University</b> <span>Cambridge, England</span> <span>Public</span></li>
+<li><b>University of Westminster</b> <span>London, England</span> <span>Public</span></li>
+<li><b>Middlesex University</b> <span>London, England</span> <span>Public</span></li>
+<li><b>Kingston University</b> <span>London, England</span> <span>Public</span></li>
+<li><b>University of Greenwich</b> <span>London, England</span> <span>Public</span></li>
+<li><b>University of Roehampton</b> <span>London, England</span> <span>Public</span></li>
+<li><b>London South Bank University</b> <span>London, England</span> <span>Public</span></li>
+<li><b>University of East London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>University of West London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>London Metropolitan University</b> <span>London, England</span> <span>Public</span></li>
+<li><b>St Mary's University, Twickenham</b> <span>London, England</span> <span>Public</span></li>
+<li><b>Buckinghamshire New University</b> <span>High Wycombe, England</span> <span>Public</span></li>
+<li><b>Canterbury Christ Church University</b> <span>Canterbury, England</span> <span>Public</span></li>
+<li><b>University of Chichester</b> <span>Chichester, England</span> <span>Public</span></li>
+<li><b>University of Winchester</b> <span>Winchester, England</span> <span>Public</span></li>
+<li><b>Bath Spa University</b> <span>Bath, England</span> <span>Public</span></li>
+<li><b>University of Gloucestershire</b> <span>Cheltenham, England</span> <span>Public</span></li>
+<li><b>University of Worcester</b> <span>Worcester, England</span> <span>Public</span></li>
+<li><b>University of Northampton</b> <span>Northampton, England</span> <span>Public</span></li>
+<li><b>University of Bedfordshire</b> <span>Luton, England</span> <span>Public</span></li>
+<li><b>University of Suffolk</b> <span>Ipswich, England</span> <span>Public</span></li>
+<li><b>University of Chester</b> <span>Chester, England</span> <span>Public</span></li>
+<li><b>University of Cumbria</b> <span>Carlisle, England</span> <span>Public</span></li>
+<li><b>Edge Hill University</b> <span>Ormskirk, England</span> <span>Public</span></li>
+<li><b>Liverpool Hope University</b> <span>Liverpool, England</span> <span>Public</span></li>
+<li><b>University of Greater Manchester</b> <span>Bolton, England</span> <span>Public</span></li>
+<li><b>York St John University</b> <span>York, England</span> <span>Public</span></li>
+<li><b>Leeds Trinity University</b> <span>Leeds, England</span> <span>Public</span></li>
+<li><b>Birmingham Newman University</b> <span>Birmingham, England</span> <span>Public</span></li>
+<li><b>Lincoln Bishop University</b> <span>Lincoln, England</span> <span>Public</span></li>
+<li><b>Southampton Solent University</b> <span>Southampton, England</span> <span>Public</span></li>
+<li><b>Harper Adams University</b> <span>Newport, England</span> <span>Specialist</span></li>
+<li><b>Royal Agricultural University</b> <span>Cirencester, England</span> <span>Specialist</span></li>
+<li><b>Falmouth University</b> <span>Falmouth, England</span> <span>Specialist</span></li>
+<li><b>Arts University Bournemouth</b> <span>Bournemouth, England</span> <span>Specialist</span></li>
+<li><b>Norwich University of the Arts</b> <span>Norwich, England</span> <span>Specialist</span></li>
+<li><b>University for the Creative Arts</b> <span>Farnham, England</span> <span>Specialist</span></li>
+<li><b>Ravensbourne University London</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Leeds Arts University</b> <span>Leeds, England</span> <span>Specialist</span></li>
+<li><b>University of Sunderland</b> <span>Sunderland, England</span> <span>Public</span></li>
+<li><b>University of Buckingham</b> <span>Buckingham, England</span> <span>Public</span></li>
+<li><b>The Open University</b> <span>Milton Keynes, England</span> <span>Public</span></li>
+<li><b>Arts University Plymouth</b> <span>Plymouth, England</span> <span>Public</span></li>
+<li><b>Hartpury University</b> <span>Gloucester, England</span> <span>Public</span></li>
+<li><b>Health Sciences University</b> <span>Bournemouth, England</span> <span>Public</span></li>
+<li><b>Plymouth Marjon University</b> <span>Plymouth, England</span> <span>Public</span></li>
+<li><b>University College Birmingham</b> <span>Birmingham, England</span> <span>Public</span></li>
+<li><b>University of London</b> <span>London, England</span> <span>Public</span></li>
+<li><b>University of the West of England, Bristol</b> <span>Bristol, England</span> <span>Public</span></li>
+<li><b>All Nations Christian College</b> <span>Ware, England</span> <span>Specialist</span></li>
+<li><b>Architectural Association School of Architecture</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Arts Educational Schools London</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Belfast Bible College</b> <span>Belfast, N. Ireland</span> <span>Specialist</span></li>
+<li><b>Bird College</b> <span>Sidcup, England</span> <span>Specialist</span></li>
+<li><b>Birmingham Christian College</b> <span>Birmingham, England</span> <span>Specialist</span></li>
+<li><b>Bristol Baptist College</b> <span>Bristol, England</span> <span>Specialist</span></li>
+<li><b>Bristol Old Vic Theatre School</b> <span>Bristol, England</span> <span>Specialist</span></li>
+<li><b>British College of Osteopathic Medicine</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Cambridge Theological Federation</b> <span>Cambridge, England</span> <span>Specialist</span></li>
+<li><b>Central School of Ballet</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Chickenshed</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>City and Guilds of London Art School</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Cliff College</b> <span>Calver, England</span> <span>Specialist</span></li>
+<li><b>College of Agriculture, Food and Rural Enterprise</b> <span>Antrim, N. Ireland</span> <span>Specialist</span></li>
+<li><b>College of Integrated Chinese Medicine</b> <span>Reading, England</span> <span>Specialist</span></li>
+<li><b>College of the Resurrection</b> <span>Mirfield, England</span> <span>Specialist</span></li>
+<li><b>Edinburgh Theological Seminary</b> <span>Edinburgh, Scotland</span> <span>Specialist</span></li>
+<li><b>Emmanuel Theological College</b> <span>Warrington, England</span> <span>Specialist</span></li>
+<li><b>English National Ballet School</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>European School of Osteopathy</b> <span>Maidstone, England</span> <span>Specialist</span></li>
+<li><b>Fashion Retail Academy</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Hereford College of Arts</b> <span>Hereford, England</span> <span>Specialist</span></li>
+<li><b>Highland Theological College UHI</b> <span>Dingwall, Scotland</span> <span>Specialist</span></li>
+<li><b>Inns of Court College of Advocacy</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Irish Baptist College</b> <span>Moira, N. Ireland</span> <span>Specialist</span></li>
+<li><b>Leeds Conservatoire</b> <span>Leeds, England</span> <span>Specialist</span></li>
+<li><b>Liverpool Institute for Performing Arts</b> <span>Liverpool, England</span> <span>Specialist</span></li>
+<li><b>Liverpool School of Tropical Medicine</b> <span>Liverpool, England</span> <span>Specialist</span></li>
+<li><b>London Academy of Music and Dramatic Art</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>London Contemporary Dance School</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>London Film School</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>London School of Jewish Studies</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>London School of Theology</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>London Studio Centre</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Luther King Centre for Theology and Ministry</b> <span>Manchester, England</span> <span>Specialist</span></li>
+<li><b>Markfield Institute of Higher Education</b> <span>Markfield, England</span> <span>Specialist</span></li>
+<li><b>Metanoia Institute</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Ming-Ai (London) Institute</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Missio Dei Bible College</b> <span>Manchester, England</span> <span>Specialist</span></li>
+<li><b>Mountview Academy of Theatre Arts</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>National Centre for Circus Arts</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>National Film and Television School</b> <span>Beaconsfield, England</span> <span>Specialist</span></li>
+<li><b>Nazarene Theological College</b> <span>Manchester, England</span> <span>Specialist</span></li>
+<li><b>New Model Institute for Technology and Engineering</b> <span>Hereford, England</span> <span>Specialist</span></li>
+<li><b>Northern College of Acupuncture</b> <span>York, England</span> <span>Specialist</span></li>
+<li><b>Northern School of Contemporary Dance</b> <span>Leeds, England</span> <span>Specialist</span></li>
+<li><b>Rambert School</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Regents Theological College</b> <span>Malvern, England</span> <span>Specialist</span></li>
+<li><b>Rose Bruford College of Theatre and Performance</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal Academy of Dance</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal Academy of Dramatic Art</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal Central School of Speech and Drama</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Royal School of Needlework</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>Sabhal Mòr Ostaig</b> <span>Isle of Skye, Scotland</span> <span>Specialist</span></li>
+<li><b>SAMS UHI</b> <span>Oban, Scotland</span> <span>Specialist</span></li>
+<li><b>Scotland's Rural College</b> <span>Edinburgh, Scotland</span> <span>Specialist</span></li>
+<li><b>St Mary's University College, Belfast</b> <span>Belfast, N. Ireland</span> <span>Specialist</span></li>
+<li><b>Stranmillis University College</b> <span>Belfast, N. Ireland</span> <span>Specialist</span></li>
+<li><b>The Institute of Cancer Research, London</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>The Institute of Ismaili Studies</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>The King's Foundation School of Traditional Arts</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>The Minster Centre</b> <span>London, England</span> <span>Specialist</span></li>
+<li><b>The National Institute of Teaching</b> <span>Wakefield, England</span> <span>Specialist</span></li>
+<li><b>The Northern School of Art</b> <span>Hartlepool, England</span> <span>Specialist</span></li>
+<li><b>The Queen's Foundation for Ecumenical Theological Education</b> <span>Birmingham, England</span> <span>Specialist</span></li>
+<li><b>Union Theological College</b> <span>Belfast, N. Ireland</span> <span>Specialist</span></li>
+<li><b>University of the Built Environment</b> <span>Reading, England</span> <span>Specialist</span></li>
+<li><b>West Dean College of Arts and Conservation</b> <span>Chichester, England</span> <span>Specialist</span></li>
+<li><b>Westminster Theological Centre</b> <span>Cheltenham, England</span> <span>Specialist</span></li>
+<li><b>Academy of Contemporary Music</b> <span>Guildford, England</span> <span>Private</span></li>
+<li><b>Academy of Live Technology</b> <span>Wakefield, England</span> <span>Private</span></li>
+<li><b>Amity University London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Anglo Skills College</b> <span>Nottingham, England</span> <span>Private</span></li>
+<li><b>Apex College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Arden University</b> <span>Coventry, England</span> <span>Private</span></li>
+<li><b>Ashridge Executive Education</b> <span>Berkhamsted, England</span> <span>Private</span></li>
+<li><b>ASU London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>BIMM University</b> <span>Brighton, England</span> <span>Private</span></li>
+<li><b>Bloomsbury Institute</b> <span>London, England</span> <span>Private</span></li>
+<li><b>BPP University</b> <span>London, England</span> <span>Private</span></li>
+<li><b>British Academy of Jewellery</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Cambridge School of Visual and Performing Arts</b> <span>Cambridge, England</span> <span>Private</span></li>
+<li><b>Caspian School of Academics</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Central Film School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Christ the Redeemer College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Collective Acting Studio</b> <span>London, England</span> <span>Private</span></li>
+<li><b>College of Legal Practice</b> <span>Leeds, England</span> <span>Private</span></li>
+<li><b>College of Medicine and Dentistry</b> <span>Birmingham, England</span> <span>Private</span></li>
+<li><b>Corndel College London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>David Game College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Dyson Institute of Engineering and Technology</b> <span>Malmesbury, England</span> <span>Private</span></li>
+<li><b>EM Normandie Business School London</b> <span>Oxford, England</span> <span>Private</span></li>
+<li><b>Empire College London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Engineering College of Technology</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Escape Studios</b> <span>London, England</span> <span>Private</span></li>
+<li><b>ESCP Business School London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>European School of Economics</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Fairfield School of Business</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Futureworks</b> <span>Manchester, England</span> <span>Private</span></li>
+<li><b>Global Banking School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Hult International Business School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>ICON College of Technology and Management</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Inchbald School of Design</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Institute of Contemporary Music Performance</b> <span>London, England</span> <span>Private</span></li>
+<li><b>International Business College Manchester</b> <span>Manchester, England</span> <span>Private</span></li>
+<li><b>International College of Musical Theatre</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Istituto Marangoni</b> <span>London, England</span> <span>Private</span></li>
+<li><b>JCA London Fashion Academy</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Laine Theatre Arts</b> <span>Epsom, England</span> <span>Private</span></li>
+<li><b>Le Cordon Bleu London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Liverpool Media Academy</b> <span>Liverpool, England</span> <span>Private</span></li>
+<li><b>London Bridge Business Academy</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London Churchill College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London Film Academy</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London Interdisciplinary School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London School of Academics</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London School of Commerce and IT</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London School of Innovation</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London School of Management Education</b> <span>London, England</span> <span>Private</span></li>
+<li><b>London School of Science and Technology</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Matrix College</b> <span>Wymondham, England</span> <span>Private</span></li>
+<li><b>McTimoney College of Chiropractic</b> <span>Abingdon, England</span> <span>Private</span></li>
+<li><b>MetFilm School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>MLA College</b> <span>Plymouth, England</span> <span>Private</span></li>
+<li><b>Mont Rose College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Nelson College London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Norland University of Early Childhood</b> <span>Bath, England</span> <span>Private</span></li>
+<li><b>Northeastern University London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Peking University HSBC Business School UK Campus</b> <span>Oxford, England</span> <span>Private</span></li>
+<li><b>Point Blank Music School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Raindance Film School</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Regent College London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Regent's University London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Richmond American University London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Sherwood Psychotherapy Training Institute</b> <span>Nottingham, England</span> <span>Private</span></li>
+<li><b>SIRM College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Sotheby's Institute of Art, London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>SP Jain London School of Management</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Stratford College London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>The City College, London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>The Court Theatre Training Company</b> <span>London, England</span> <span>Private</span></li>
+<li><b>The London College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>ThinkSpace Education</b> <span>Chichester, England</span> <span>Private</span></li>
+<li><b>UK Business College</b> <span>Luton, England</span> <span>Private</span></li>
+<li><b>University Academy 92</b> <span>Manchester, England</span> <span>Private</span></li>
+<li><b>University Centre Quayside</b> <span>Newcastle upon Tyne, England</span> <span>Private</span></li>
+<li><b>University of Law</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Université Paris-Dauphine London Campus</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Walbrook Institute London</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Waltham International College</b> <span>London, England</span> <span>Private</span></li>
+<li><b>Abingdon and Witney College</b> <span>Abingdon, England</span> <span>College</span></li>
+<li><b>ACMET London College</b> <span>London, England</span> <span>College</span></li>
+<li><b>Activate Learning</b> <span>Oxford, England</span> <span>College</span></li>
+<li><b>Askham Bryan College</b> <span>York, England</span> <span>College</span></li>
+<li><b>Ayrshire College</b> <span>Ayr, Scotland</span> <span>College</span></li>
+<li><b>Barnet and Southgate College</b> <span>London, England</span> <span>College</span></li>
+<li><b>Barnsley College</b> <span>Barnsley, England</span> <span>College</span></li>
+<li><b>Basingstoke College of Technology</b> <span>Basingstoke, England</span> <span>College</span></li>
+<li><b>Bath College</b> <span>Bath, England</span> <span>College</span></li>
+<li><b>Bedford College</b> <span>Bedford, England</span> <span>College</span></li>
+<li><b>Belfast Metropolitan College</b> <span>Belfast, N. Ireland</span> <span>College</span></li>
+<li><b>Birmingham Metropolitan College</b> <span>Birmingham, England</span> <span>College</span></li>
+<li><b>Bishop Auckland College</b> <span>Bishop Auckland, England</span> <span>College</span></li>
+<li><b>Bishop Burton College</b> <span>Beverley, England</span> <span>College</span></li>
+<li><b>Blackburn College</b> <span>Blackburn, England</span> <span>College</span></li>
+<li><b>Blackpool and the Fylde College</b> <span>Blackpool, England</span> <span>College</span></li>
+<li><b>Bolton College</b> <span>Bolton, England</span> <span>College</span></li>
+<li><b>Borders College</b> <span>Galashiels, Scotland</span> <span>College</span></li>
+<li><b>Boston College</b> <span>Boston, England</span> <span>College</span></li>
+<li><b>Bournemouth and Poole College</b> <span>Bournemouth, England</span> <span>College</span></li>
+<li><b>Bradford College</b> <span>Bradford, England</span> <span>College</span></li>
+<li><b>Bridgend College</b> <span>Bridgend, Wales</span> <span>College</span></li>
+<li><b>Brockenhurst College</b> <span>Brockenhurst, England</span> <span>College</span></li>
+<li><b>Brooklands College</b> <span>Weybridge, England</span> <span>College</span></li>
+<li><b>Buckinghamshire College Group</b> <span>Aylesbury, England</span> <span>College</span></li>
+<li><b>Burnley College</b> <span>Burnley, England</span> <span>College</span></li>
+<li><b>Burton and South Derbyshire College</b> <span>Burton upon Trent, England</span> <span>College</span></li>
+<li><b>Bury College</b> <span>Bury, England</span> <span>College</span></li>
+<li><b>Calderdale College</b> <span>Halifax, England</span> <span>College</span></li>
+<li><b>Cambridge Regional College</b> <span>Cambridge, England</span> <span>College</span></li>
+<li><b>Capital City College Group</b> <span>London, England</span> <span>College</span></li>
+<li><b>Cardiff and Vale College</b> <span>Cardiff, Wales</span> <span>College</span></li>
+<li><b>Cardinal Newman College</b> <span>Preston, England</span> <span>College</span></li>
+<li><b>Carshalton College</b> <span>London, England</span> <span>College</span></li>
+<li><b>Cheshire College South and West</b> <span>Crewe, England</span> <span>College</span></li>
+<li><b>Chesterfield College</b> <span>Chesterfield, England</span> <span>College</span></li>
+<li><b>Chichester College Group</b> <span>Chichester, England</span> <span>College</span></li>
+<li><b>City College Norwich</b> <span>Norwich, England</span> <span>College</span></li>
+<li><b>City College Plymouth</b> <span>Plymouth, England</span> <span>College</span></li>
+<li><b>City of Bristol College</b> <span>Bristol, England</span> <span>College</span></li>
+<li><b>City of Glasgow College</b> <span>Glasgow, Scotland</span> <span>College</span></li>
+<li><b>City of Portsmouth College</b> <span>Portsmouth, England</span> <span>College</span></li>
+<li><b>City of Westminster College</b> <span>London, England</span> <span>College</span></li>
+<li><b>City of Wolverhampton College</b> <span>Wolverhampton, England</span> <span>College</span></li>
+<li><b>Colchester Institute</b> <span>Colchester, England</span> <span>College</span></li>
+<li><b>Coleg Cambria</b> <span>Wrexham, Wales</span> <span>College</span></li>
+<li><b>Coleg Ceredigion</b> <span>Aberystwyth, Wales</span> <span>College</span></li>
+<li><b>Coleg Gwent</b> <span>Newport, Wales</span> <span>College</span></li>
+<li><b>Coleg Sir Gâr</b> <span>Llanelli, Wales</span> <span>College</span></li>
+<li><b>Coleg y Cymoedd</b> <span>Nantgarw, Wales</span> <span>College</span></li>
+<li><b>Commonwealth College of Excellence</b> <span>London, England</span> <span>College</span></li>
+<li><b>Cornwall College</b> <span>St Austell, England</span> <span>College</span></li>
+<li><b>Coventry College</b> <span>Coventry, England</span> <span>College</span></li>
+<li><b>Craven College</b> <span>Skipton, England</span> <span>College</span></li>
+<li><b>Croydon College</b> <span>Croydon, England</span> <span>College</span></li>
+<li><b>Derby College Group</b> <span>Derby, England</span> <span>College</span></li>
+<li><b>Doncaster College</b> <span>Doncaster, England</span> <span>College</span></li>
+<li><b>Dudley College of Technology</b> <span>Dudley, England</span> <span>College</span></li>
+<li><b>Dumfries and Galloway College</b> <span>Dumfries, Scotland</span> <span>College</span></li>
+<li><b>Dundee and Angus College</b> <span>Dundee, Scotland</span> <span>College</span></li>
+<li><b>East Kent Colleges Group</b> <span>Broadstairs, England</span> <span>College</span></li>
+<li><b>East Surrey College</b> <span>Redhill, England</span> <span>College</span></li>
+<li><b>East Sussex College Group</b> <span>Eastbourne, England</span> <span>College</span></li>
+<li><b>Edinburgh College</b> <span>Edinburgh, Scotland</span> <span>College</span></li>
+<li><b>Exeter College</b> <span>Exeter, England</span> <span>College</span></li>
+<li><b>Farnborough College of Technology</b> <span>Farnborough, England</span> <span>College</span></li>
+<li><b>Fife College</b> <span>Kirkcaldy, Scotland</span> <span>College</span></li>
+<li><b>Forth Valley College</b> <span>Falkirk, Scotland</span> <span>College</span></li>
+<li><b>Furness College</b> <span>Barrow-in-Furness, England</span> <span>College</span></li>
+<li><b>Gateshead College</b> <span>Gateshead, England</span> <span>College</span></li>
+<li><b>Glasgow Clyde College</b> <span>Glasgow, Scotland</span> <span>College</span></li>
+<li><b>Glasgow Kelvin College</b> <span>Glasgow, Scotland</span> <span>College</span></li>
+<li><b>Gloucestershire College</b> <span>Cheltenham, England</span> <span>College</span></li>
+<li><b>Gower College Swansea</b> <span>Swansea, Wales</span> <span>College</span></li>
+<li><b>Grantham College</b> <span>Grantham, England</span> <span>College</span></li>
+<li><b>Grŵp Llandrillo Menai</b> <span>Rhos-on-Sea, Wales</span> <span>College</span></li>
+<li><b>Halesowen College</b> <span>Halesowen, England</span> <span>College</span></li>
+<li><b>Harlow College</b> <span>Harlow, England</span> <span>College</span></li>
+<li><b>Harrow, Richmond and Uxbridge Colleges</b> <span>Uxbridge, England</span> <span>College</span></li>
+<li><b>Havant and South Downs College</b> <span>Havant, England</span> <span>College</span></li>
+<li><b>Heart of Worcestershire College</b> <span>Worcester, England</span> <span>College</span></li>
+<li><b>Heart of Yorkshire Education Group</b> <span>Wakefield, England</span> <span>College</span></li>
+<li><b>Herefordshire, Ludlow and North Shropshire College</b> <span>Hereford, England</span> <span>College</span></li>
+<li><b>Hertford Regional College</b> <span>Ware, England</span> <span>College</span></li>
+<li><b>Holy Cross College</b> <span>Bury, England</span> <span>College</span></li>
+<li><b>Hopwood Hall College</b> <span>Rochdale, England</span> <span>College</span></li>
+<li><b>Hugh Baird College</b> <span>Bootle, England</span> <span>College</span></li>
+<li><b>Hull College Group</b> <span>Hull, England</span> <span>College</span></li>
+<li><b>Isle of Wight College</b> <span>Newport, England</span> <span>College</span></li>
+<li><b>Kendal College</b> <span>Kendal, England</span> <span>College</span></li>
+<li><b>Kirklees College</b> <span>Huddersfield, England</span> <span>College</span></li>
+<li><b>Lakes College West Cumbria</b> <span>Workington, England</span> <span>College</span></li>
+<li><b>Leeds City College</b> <span>Leeds, England</span> <span>College</span></li>
+<li><b>Leeds College of Building</b> <span>Leeds, England</span> <span>College</span></li>
+<li><b>Leicester College</b> <span>Leicester, England</span> <span>College</span></li>
+<li><b>Lincoln College University Centre</b> <span>Lincoln, England</span> <span>College</span></li>
+<li><b>London Brookes College</b> <span>London, England</span> <span>College</span></li>
+<li><b>London College of Business Studies</b> <span>London, England</span> <span>College</span></li>
+<li><b>London South East Colleges</b> <span>London, England</span> <span>College</span></li>
+<li><b>Loughborough College Group</b> <span>Loughborough, England</span> <span>College</span></li>
+<li><b>Merthyr Tydfil College</b> <span>Merthyr Tydfil, Wales</span> <span>College</span></li>
+<li><b>Middlesbrough College</b> <span>Middlesbrough, England</span> <span>College</span></li>
+<li><b>MidKent College</b> <span>Gillingham, England</span> <span>College</span></li>
+<li><b>Milton Keynes College</b> <span>Milton Keynes, England</span> <span>College</span></li>
+<li><b>Moorlands College</b> <span>Christchurch, England</span> <span>College</span></li>
+<li><b>Morley College London</b> <span>London, England</span> <span>College</span></li>
+<li><b>Moulton College</b> <span>Northampton, England</span> <span>College</span></li>
+<li><b>Myerscough College</b> <span>Preston, England</span> <span>College</span></li>
+<li><b>Nelson and Colne College</b> <span>Nelson, England</span> <span>College</span></li>
+<li><b>Nescot</b> <span>Epsom, England</span> <span>College</span></li>
+<li><b>New City College</b> <span>London, England</span> <span>College</span></li>
+<li><b>New College Durham</b> <span>Durham, England</span> <span>College</span></li>
+<li><b>New College Lanarkshire</b> <span>Motherwell, Scotland</span> <span>College</span></li>
+<li><b>New College Swindon</b> <span>Swindon, England</span> <span>College</span></li>
+<li><b>Newbold College</b> <span>Bracknell, England</span> <span>College</span></li>
+<li><b>Newbury College</b> <span>Newbury, England</span> <span>College</span></li>
+<li><b>Newcastle College</b> <span>Newcastle upon Tyne, England</span> <span>College</span></li>
+<li><b>Newcastle-under-Lyme College</b> <span>Newcastle-under-Lyme, England</span> <span>College</span></li>
+<li><b>Newham College London</b> <span>London, England</span> <span>College</span></li>
+<li><b>North East Scotland College</b> <span>Aberdeen, Scotland</span> <span>College</span></li>
+<li><b>North Hertfordshire College</b> <span>Stevenage, England</span> <span>College</span></li>
+<li><b>North Kent College</b> <span>Dartford, England</span> <span>College</span></li>
+<li><b>North Warwickshire and South Leicestershire College</b> <span>Nuneaton, England</span> <span>College</span></li>
+<li><b>North West Regional College</b> <span>Londonderry, N. Ireland</span> <span>College</span></li>
+<li><b>Northampton College</b> <span>Northampton, England</span> <span>College</span></li>
+<li><b>Northern Regional College</b> <span>Ballymena, N. Ireland</span> <span>College</span></li>
+<li><b>Nottingham College</b> <span>Nottingham, England</span> <span>College</span></li>
+<li><b>NPTC Group of Colleges</b> <span>Neath, Wales</span> <span>College</span></li>
+<li><b>Oaklands College</b> <span>St Albans, England</span> <span>College</span></li>
+<li><b>Oldham College</b> <span>Oldham, England</span> <span>College</span></li>
+<li><b>Pembrokeshire College</b> <span>Haverfordwest, Wales</span> <span>College</span></li>
+<li><b>Peter Symonds College</b> <span>Winchester, England</span> <span>College</span></li>
+<li><b>Plumpton College</b> <span>Plumpton, England</span> <span>College</span></li>
+<li><b>Preston College</b> <span>Preston, England</span> <span>College</span></li>
+<li><b>Reaseheath College</b> <span>Nantwich, England</span> <span>College</span></li>
+<li><b>Riverside College</b> <span>Widnes, England</span> <span>College</span></li>
+<li><b>Rotherham College</b> <span>Rotherham, England</span> <span>College</span></li>
+<li><b>Salford City College</b> <span>Salford, England</span> <span>College</span></li>
+<li><b>Sandwell College</b> <span>West Bromwich, England</span> <span>College</span></li>
+<li><b>Schumacher College</b> <span>Totnes, England</span> <span>College</span></li>
+<li><b>Sheffield College, The</b> <span>Sheffield, England</span> <span>College</span></li>
+<li><b>Shrewsbury College</b> <span>Shrewsbury, England</span> <span>College</span></li>
+<li><b>Solihull College</b> <span>Solihull, England</span> <span>College</span></li>
+<li><b>South and City College Birmingham</b> <span>Birmingham, England</span> <span>College</span></li>
+<li><b>South Devon College</b> <span>Paignton, England</span> <span>College</span></li>
+<li><b>South Eastern Regional College</b> <span>Lisburn, N. Ireland</span> <span>College</span></li>
+<li><b>South Essex College</b> <span>Southend-on-Sea, England</span> <span>College</span></li>
+<li><b>South Gloucestershire and Stroud College</b> <span>Stroud, England</span> <span>College</span></li>
+<li><b>South Hampshire College Group</b> <span>Fareham, England</span> <span>College</span></li>
+<li><b>South Lanarkshire College</b> <span>East Kilbride, Scotland</span> <span>College</span></li>
+<li><b>South Tyneside College</b> <span>South Shields, England</span> <span>College</span></li>
+<li><b>South West College</b> <span>Omagh, N. Ireland</span> <span>College</span></li>
+<li><b>Southern Regional College</b> <span>Newry, N. Ireland</span> <span>College</span></li>
+<li><b>Sparsholt College</b> <span>Sparsholt, England</span> <span>College</span></li>
+<li><b>St Helens College</b> <span>St Helens, England</span> <span>College</span></li>
+<li><b>St Hild College</b> <span>Mirfield, England</span> <span>College</span></li>
+<li><b>St Mellitus College</b> <span>London, England</span> <span>College</span></li>
+<li><b>Sunderland College</b> <span>Sunderland, England</span> <span>College</span></li>
+<li><b>Tameside College</b> <span>Ashton-under-Lyne, England</span> <span>College</span></li>
+<li><b>TEC Partnership</b> <span>Grimsby, England</span> <span>College</span></li>
+<li><b>Telford College</b> <span>Telford, England</span> <span>College</span></li>
+<li><b>The City of Liverpool College</b> <span>Liverpool, England</span> <span>College</span></li>
+<li><b>The Islamic College</b> <span>London, England</span> <span>College</span></li>
+<li><b>The Manchester College</b> <span>Manchester, England</span> <span>College</span></li>
+<li><b>The Windsor Forest Colleges Group</b> <span>Slough, England</span> <span>College</span></li>
+<li><b>Trafford and Stockport College Group</b> <span>Stockport, England</span> <span>College</span></li>
+<li><b>Trinity College Bristol</b> <span>Bristol, England</span> <span>College</span></li>
+<li><b>Truro and Penwith College</b> <span>Truro, England</span> <span>College</span></li>
+<li><b>UHI Argyll</b> <span>Dunoon, Scotland</span> <span>College</span></li>
+<li><b>UHI Inverness</b> <span>Inverness, Scotland</span> <span>College</span></li>
+<li><b>UHI Moray</b> <span>Elgin, Scotland</span> <span>College</span></li>
+<li><b>UHI North, West and Hebrides</b> <span>Thurso, Scotland</span> <span>College</span></li>
+<li><b>UHI Orkney</b> <span>Kirkwall, Scotland</span> <span>College</span></li>
+<li><b>UHI Perth</b> <span>Perth, Scotland</span> <span>College</span></li>
+<li><b>UHI Shetland</b> <span>Lerwick, Scotland</span> <span>College</span></li>
+<li><b>University Centre Peterborough</b> <span>Peterborough, England</span> <span>College</span></li>
+<li><b>University Centre Somerset</b> <span>Bridgwater, England</span> <span>College</span></li>
+<li><b>USP College</b> <span>Benfleet, England</span> <span>College</span></li>
+<li><b>Walsall College</b> <span>Walsall, England</span> <span>College</span></li>
+<li><b>Warrington and Vale Royal College</b> <span>Warrington, England</span> <span>College</span></li>
+<li><b>Warwickshire College Group</b> <span>Leamington Spa, England</span> <span>College</span></li>
+<li><b>Waverley Abbey College</b> <span>Farnham, England</span> <span>College</span></li>
+<li><b>West College Scotland</b> <span>Paisley, Scotland</span> <span>College</span></li>
+<li><b>West Herts College</b> <span>Watford, England</span> <span>College</span></li>
+<li><b>West London College</b> <span>London, England</span> <span>College</span></li>
+<li><b>West Lothian College</b> <span>Livingston, Scotland</span> <span>College</span></li>
+<li><b>West Suffolk College</b> <span>Bury St Edmunds, England</span> <span>College</span></li>
+<li><b>West Thames College</b> <span>London, England</span> <span>College</span></li>
+<li><b>Weston College</b> <span>Weston-super-Mare, England</span> <span>College</span></li>
+<li><b>Weymouth and Kingston Maurward College</b> <span>Weymouth, England</span> <span>College</span></li>
+<li><b>Wigan and Leigh College</b> <span>Wigan, England</span> <span>College</span></li>
+<li><b>William Booth College</b> <span>London, England</span> <span>College</span></li>
+<li><b>Wiltshire College</b> <span>Chippenham, England</span> <span>College</span></li>
+<li><b>Wirral Metropolitan College</b> <span>Birkenhead, England</span> <span>College</span></li>
+<li><b>Yeovil College</b> <span>Yeovil, England</span> <span>College</span></li>
+<li><b>York College &amp; University Centre</b> <span>York, England</span> <span>College</span></li>
+</ol>
+<!-- /static:directory -->
+    </div>
     <div class="dir-empty" data-dir-empty hidden>
       <h3>No institutions found</h3>
       <p>Try a different search, or clear the filters.</p>
@@ -235,22 +780,23 @@
 
       <div class="foot-col">
         <h3>Destinations</h3>
-        <!-- Each country has its own landing page; set the hrefs to those URLs. -->
+        <!-- Countries with their own Tutee Connect landing page are links (same tab);
+             the rest are plain text, so no chip sends visitors to a page that is not about it. -->
         <div class="dest">
-          <a href="https://www.tuteeconnect.com/">Singapore</a>
+          <a href="https://sgtutee.netlify.app/">Singapore</a>
           <a href="https://pageus.netlify.app/">USA</a>
-          <a href="./index.html" class="is-here" aria-current="page">UK</a>
-          <a href="https://www.tuteeconnect.com/">Canada</a>
-          <a href="https://www.tuteeconnect.com/">Australia</a>
-          <a href="https://www.tuteeconnect.com/">New Zealand</a>
-          <a href="https://www.tuteeconnect.com/">Ireland</a>
-          <a href="https://www.tuteeconnect.com/">Germany</a>
-          <a href="https://www.tuteeconnect.com/">France</a>
-          <a href="https://www.tuteeconnect.com/">Finland</a>
-          <a href="https://www.tuteeconnect.com/">Poland</a>
-          <a href="https://www.tuteeconnect.com/">Malaysia</a>
-          <a href="https://www.tuteeconnect.com/">UAE</a>
-          <a href="https://www.tuteeconnect.com/">Mauritius</a>
+          <a href="./" class="is-here">UK</a>
+          <span>Canada</span>
+          <span>Australia</span>
+          <a href="https://nztutee.netlify.app/">New Zealand</a>
+          <a href="https://irelandtutee.netlify.app/">Ireland</a>
+          <span>Germany</span>
+          <span>France</span>
+          <a href="https://finlandtutee.netlify.app/">Finland</a>
+          <a href="https://polandtutee.netlify.app/">Poland</a>
+          <span>Malaysia</span>
+          <span>UAE</span>
+          <span>Mauritius</span>
         </div>
       </div>
 
@@ -258,17 +804,22 @@
         <h3>Talk to us</h3>
         <ul class="talk">
           <li><a href="https://wa.me/917358364959" target="_blank" rel="noopener"><span class="talk-ic talk-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></span><span><small>WhatsApp</small><b>+91 73583 64959</b></span></a></li>
-          <li><a href="tel:+917358364959"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call</small><b>+91 73583 64959</b></span></a></li>
+          <li><a href="tel:+917358364959"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call Chennai</small><b>+91 73583 64959</b></span></a></li>
+          <li><a href="tel:+971553799068"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call Dubai</small><b>+971 55 379 9068</b></span></a></li>
           <li><a href="mailto:info@tuteeconnect.com"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-mail"/></svg></span><span><small>Email</small><b>info@tuteeconnect.com</b></span></a></li>
           <li><a href="https://www.tuteeconnect.com" target="_blank" rel="noopener"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-globe"/></svg></span><span><small>Website</small><b>www.tuteeconnect.com</b></span></a></li>
         </ul>
         <p class="reply"><svg class="icon icon-sm"><use href="#i-clock"/></svg>We reply within two working days</p>
+        <address class="foot-offices">
+          <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Chennai</b>1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu</span></p>
+          <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Dubai</b>Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE</span></p>
+        </address>
       </div>
     </div>
 
     <div class="foot-bottom">
       <p>© 2026 Tutee Connect. Study | Immigration. <a href="https://tuteeconnect.com/terms-and-conditions.html">Terms</a> · <a href="https://tuteeconnect.com/privacy-policy.html">Privacy</a></p>
-      <p>Visa and immigration information reflects UK rules as published on GOV.UK in 2026. Rules change often, so your counsellor confirms them for your case. University ranking positions are a general reputational blend of widely used league tables, not a single published ranking.</p>
+      <p>Visa and immigration information reflects UK rules as published on GOV.UK in 2026. Rules change often, so your counsellor confirms them for your case.</p>
       <p data-photo-credit>Photos via Wikimedia Commons: Radcliffe Camera, Oxford © Julian Herzog (CC BY 4.0); Notting Hill, London © Bex Walton (CC BY 2.0); John Rylands Library, Manchester by Michael D Beckwith (CC0); the City of London (CC0).</p>
     </div>
   </div>
@@ -328,6 +879,7 @@
   <a class="btn btn-sun btn-sm" href="./index.html#contact" data-goto data-intent="University Selection"><span class="sl-long">Apply for free consultation</span><span class="sl-short">Free consultation</span><svg class="icon icon-sm"><use href="#i-arrow"/></svg></a>
 </div>
 
+<script src="./assets/js/analytics.js" data-country="United Kingdom" data-form-section="contact" data-page="directory" defer></script>
 <script src="./assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="./assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="./assets/vendor/gsap/SplitText.min.js" defer></script>

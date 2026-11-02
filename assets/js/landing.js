@@ -748,9 +748,12 @@
   function proj(p) { return [((p[0] + 8.4) * 34.8).toFixed(1), ((59 - p[1]) * 60).toFixed(1)]; }
   function pathOf(pts) { return 'M' + pts.map(function (p) { return proj(p).join(' '); }).join('L') + 'Z'; }
 
-  /* University showcase (home page): a filterable grid of the top-ranked
-   * universities, built from CITIES / UNI_INFO, sharing the shortlist and
-   * the details sheet with the rest of the site. */
+  /* University showcase (home page): a filterable grid of twelve leading
+   * universities, sharing the shortlist and the details sheet with the rest
+   * of the site. The cards are static HTML in index.html (written by
+   * scripts/build-static-html.mjs from universities-data.js, data-uni = name);
+   * this attaches their behaviour, and builds a card from CITIES / UNI_INFO
+   * only if one is missing. No ranking position is shown (see the data file). */
   function initUniGrid() {
     var grid = $('[data-uni-grid]'), bar = $('[data-uni-filter]');
     if (!grid || !bar) return;
@@ -760,27 +763,34 @@
     // crest monogram: the familiar abbreviation, or the place name's initial
     var ABBR = { 'Imperial College London': 'IC', 'University College London': 'UCL', 'London School of Economics and Political Science': 'LSE', "King's College London": 'KCL' };
     function initials(name) { return ABBR[name] || name.replace(/^University of\s+|\s+University$/g, '').charAt(0).toUpperCase(); }
+    var stat = {};
+    $$('.ug-card[data-uni]', grid).forEach(function (li) { stat[li.getAttribute('data-uni')] = li; });
     all.forEach(function (it, i) {
       var u = it.u, info = UNI_INFO[u[1]] || [], progs = (info[1] || '').split(/,\s*/).filter(Boolean);
-      var li = document.createElement('li');
-      li.className = 'ug-card'; li.setAttribute('data-city', it.city.id);
+      var li = stat[u[1]];
+      if (li) { li.style.setProperty('--i', i); grid.appendChild(li); hookCard(li, u); return; }
+      li = document.createElement('li');
+      li.className = 'ug-card'; li.setAttribute('data-city', it.city.id); li.setAttribute('data-uni', u[1]);
       li.style.setProperty('--i', i);
-      li.innerHTML = '<span class="ug-rank" aria-hidden="true">' + u[0] + '</span>' +
-        '<div class="ug-top"><span class="ug-crest" aria-hidden="true">' + esc(initials(u[1])) + '</span>' +
+      li.innerHTML = '<div class="ug-top"><span class="ug-crest" aria-hidden="true">' + esc(initials(u[1])) + '</span>' +
         '<span class="ug-place"><b>' + esc(it.city.name) + '</b>' + esc(it.city.nation) + '</span></div>' +
-        '<p class="ug-r">Ranked #' + u[0] + ' in the UK</p>' +
+        '<p class="ug-r">Russell Group</p>' +
         '<h3 class="ug-name">' + esc(u[1]) + '</h3>' +
         (progs.length ? '<p class="ug-k">Known for</p><ul class="ug-tags">' + progs.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>' +
-        '<button class="heart" type="button" aria-pressed="' + isShort(u[1]) + '" aria-label="Shortlist ' + esc(u[1]) + '"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div>';
+        '<button class="heart" type="button" aria-pressed="false" aria-label="Shortlist ' + esc(u[1]) + '"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div>';
+      grid.appendChild(li);
+      hookCard(li, u);
+    });
+    function hookCard(li, u) {
       var h = $('.heart', li); h._uni = u[1];
+      h.setAttribute('aria-pressed', isShort(u[1]) ? 'true' : 'false');
       $('.ug-open', li).addEventListener('click', function () { openUni(uniInfo(u), this); });
       h.addEventListener('click', function () {
         setShort(u[1], !isShort(u[1]));
         if (hasGsap && !reduce) G.fromTo(h, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
       });
-      grid.appendChild(li);
-    });
+    }
     // filter bar: All + one chip per city
     var opts = [{ id: 'all', name: 'All cities', n: all.length }].concat(CITIES.map(function (c) { return { id: c.id, name: c.name, n: c.unis.length }; }));
     opts.forEach(function (o) {
@@ -790,15 +800,17 @@
       b.addEventListener('click', function () { filter(o.id); });
       bar.appendChild(b);
     });
-    var live = $('[data-uni-count]');
+    var live = $('[data-uni-count]'), settled = false;
     var filter = function (id) {
       $$('button', bar).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === id ? 'true' : 'false'); });
       var shown = 0;
       $$('.ug-card', grid).forEach(function (card) {
         var on = id === 'all' || card.getAttribute('data-city') === id;
-        if (on) { card.hidden = false; card.style.setProperty('--i', shown++); card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in'); }
+        // the static cards are already on screen at start-up: only a filter change replays the entrance
+        if (on) { card.hidden = false; card.style.setProperty('--i', shown++); if (settled) { card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in'); } }
         else card.hidden = true;
       });
+      settled = true;
       if (live) live.textContent = shown + (shown === 1 ? ' university' : ' universities');
     };
     // rail: arrows page by the visible width, a line shows how far along you are
@@ -876,13 +888,12 @@
       var c = CITIES.filter(function (x) { return x.id === id; })[0];
       CITIES.forEach(function (x) { x.pin.classList.toggle('is-active', x === c); x.chip.setAttribute('aria-selected', x === c ? 'true' : 'false'); });
       $('[data-city-name]', card).textContent = c.name;
-      $('[data-city-meta]', card).textContent = c.nation + ' · ' + c.unis.length + (c.unis.length === 1 ? ' top-ranked university' : ' top-ranked universities');
+      $('[data-city-meta]', card).textContent = c.nation + ' · ' + c.unis.length + (c.unis.length === 1 ? ' university' : ' universities');
       var list = $('[data-uni-list]', card);
       list.innerHTML = '';
       c.unis.forEach(function (u) {
         var on = isShort(u[1]), li = document.createElement('li');
-        li.innerHTML = '<span class="uni-rank">#' + u[0] + '</span>' +
-          '<button class="uni-open" type="button"><span class="uni-name">' + esc(u[1]) + '</span><span class="uni-more">Details <svg class="icon icon-sm"><use href="#i-arrow"/></svg></span></button>' +
+        li.innerHTML = '<button class="uni-open" type="button"><span class="uni-name">' + esc(u[1]) + '</span><span class="uni-more">Details <svg class="icon icon-sm"><use href="#i-arrow"/></svg></span></button>' +
           '<button class="heart" type="button" aria-pressed="' + on + '" aria-label="Shortlist ' + esc(u[1]) + '"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button>';
         var h = $('.heart', li);
         h._uni = u[1];
@@ -977,6 +988,8 @@
     else if (!on && i !== -1) ctx.shortlist.splice(i, 1);
     else return;
     if (!slSyncing) saveShortlist();
+    // an add made on this page (not one synced from another tab); no university name is sent
+    if (on && !slSyncing) pushEvent('shortlist_add', { count: ctx.shortlist.length });
     if (ctx.shortlist.length) setInterest('University Selection');
     paintShortlist();
     renderCarry();
@@ -1038,7 +1051,7 @@
         '</div>' +
         '<div class="us-foot">' +
           '<button class="btn btn-line us-heart" type="button" aria-pressed="false" data-us-heart><svg class="icon icon-sm"><use href="#i-heart"/></svg><span data-us-heart-label>Add to shortlist</span></button>' +
-          '<button class="btn btn-maroon" type="button" data-us-apply><span data-us-apply-label>Get free guidance</span><svg class="icon"><use href="#i-arrow"/></svg></button>' +
+          '<button class="btn btn-maroon" type="button" data-us-apply data-cta="uni-sheet"><span data-us-apply-label>Get free guidance</span><svg class="icon"><use href="#i-arrow"/></svg></button>' +
         '</div>' +
       '</aside>';
     document.body.appendChild(el);
@@ -1069,8 +1082,10 @@
       var parts = String(u.location || '').split(','), city = parts[0].trim(), nation = (parts[parts.length - 1] || '').trim();
       $('[data-us-name]', el).textContent = u.name;
       $('[data-us-loc]', el).textContent = u.location || '';
-      $('[data-us-badges]', el).innerHTML = (u.ranked ? '<span class="us-rank">#' + u.rank + ' in the UK</span>' : '') + (u.type ? '<span class="us-type">' + esc(u.type) + '</span>' : '');
-      var facts = [['City', city], ['Nation', nation], ['Type', TYPE_INFO[u.type] || u.type || '—'], ['Ranking', u.ranked ? '#' + u.rank + ' — a general blend of widely used league tables' : 'Not ranked in national league tables']];
+      // no ranking position: the data's `rank` is an internal order, not a
+      // published league table (see universities-data.js), so it isn't shown
+      $('[data-us-badges]', el).innerHTML = u.type ? '<span class="us-type">' + esc(u.type) + '</span>' : '';
+      var facts = [['City', city], ['Nation', nation], ['Type', TYPE_INFO[u.type] || u.type || '—']];
       $('[data-us-facts]', el).innerHTML = facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('');
       var progs = String(u.programs || '').split(',').map(function (p) { return p.trim(); }).filter(Boolean);
       $('[data-us-prog]', el).innerHTML = progs.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('');
@@ -1149,6 +1164,19 @@
    * FAQ: GSAP height accordion + topic tabs (sliding pill) + live search.
    * Filtering only shows/hides questions — answers open on tap.
    * ================================================================= */
+  // wrap every match of re in the text nodes under el with <mark>
+  function markText(el, re) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      re.lastIndex = 0;
+      if (!re.test(t.nodeValue)) return;
+      var span = document.createElement('span');
+      span.innerHTML = esc(t.nodeValue).replace(re, '<mark>$1</mark>');
+      while (span.firstChild) t.parentNode.insertBefore(span.firstChild, t);
+      t.parentNode.removeChild(t);
+    });
+  }
   function initFaq() {
     var items = $$('[data-faq] .faq-item'), input = $('[data-faq-search]'), empty = $('[data-faq-empty]');
     if (!items.length) return;
@@ -1172,7 +1200,7 @@
     }
     items.forEach(function (it) {
       var q = $('.faq-q', it);
-      it._q = $('.faq-t', it).textContent; it._a = $('.faq-a p', it).textContent;
+      it._q = $('.faq-t', it).textContent; it._a = $('.faq-a', it).textContent; it._aHTML = $('.faq-a', it).innerHTML;
       it._topics = (it.getAttribute('data-topic') || '').split(/\s+/);
       q.addEventListener('click', function () {
         var on = !it.classList.contains('is-open');
@@ -1189,10 +1217,13 @@
         if (it.hidden || collapse) setOpen(it, false, true);
         if (!it.hidden) shown.push(it);
         $('.faq-t', it).innerHTML = re ? esc(it._q).replace(re, '<mark>$1</mark>') : esc(it._q);
-        $('.faq-a p', it).innerHTML = re ? esc(it._a).replace(re, '<mark>$1</mark>') : esc(it._a);
+        // answers keep their source links: marks go into the text only
+        var a = $('.faq-a', it);
+        a.innerHTML = it._aHTML;
+        if (re) markText(a, re);
       });
       if (anim && collapse) G.from(shown, { y: 16, opacity: 0, stagger: 0.04, duration: 0.45, ease: 'expo.out' });
-      empty.hidden = shown.length > 0;
+      if (empty) empty.hidden = shown.length > 0;
       if (hasGsap) ScrollTrigger.refresh();
     }
     topics.forEach(function (b) {
@@ -1285,7 +1316,16 @@
     if (labelId) list.setAttribute('aria-labelledby', labelId); else list.setAttribute('aria-label', btn.getAttribute('aria-label') || 'Options');
     if (search) { search.setAttribute('role', 'combobox'); search.setAttribute('aria-controls', list.id); search.setAttribute('aria-expanded', 'true'); }
 
+    // <optgroup>s get a heading row (not an option) above their first option
+    var groups = [];
     var items = opts.map(function (o, i) {
+      var g = o.parentNode.tagName === 'OPTGROUP' ? o.parentNode : null;
+      if (g && o === g.querySelector('option')) {
+        var gh = document.createElement('li');
+        gh.className = 'dd-group'; gh.setAttribute('role', 'presentation'); gh.textContent = g.label;
+        list.appendChild(gh);
+        groups.push({ el: gh, label: g.label, from: i, to: i + g.querySelectorAll('option').length - 1 });
+      }
       var li = document.createElement('li');
       li.id = id + '-o' + i; li.className = 'dd-opt'; li.setAttribute('role', 'option');
       li.innerHTML = rich
@@ -1342,6 +1382,8 @@
         li.hidden = li._ph || (!!q && hay.indexOf(q) === -1);
       });
       var v = visible();
+      // a group heading shows only while one of its options does
+      groups.forEach(function (g) { g.el.hidden = !v.some(function (i) { return i >= g.from && i <= g.to; }); });
       panel.classList.toggle('is-empty', !v.length);
       setActive(v.length ? v[0] : -1, true);
     }
@@ -1354,6 +1396,13 @@
       btn.setAttribute('aria-expanded', 'true');
       place();
       setActive(items[sel.selectedIndex] && !items[sel.selectedIndex].hidden ? sel.selectedIndex : (visible()[0] === undefined ? -1 : visible()[0]), true);
+      // nothing chosen yet and a starting group is set (data-dd-start, e.g. the
+      // UAE group for a +971 number): open with that group at the top
+      var start = sel.getAttribute('data-dd-start'), sg = start && groups.filter(function (g) { return g.label === start; })[0];
+      if (sg && (!sel.value || sel.options[sel.selectedIndex].hasAttribute('data-placeholder'))) {
+        setActive(sg.from, false);
+        list.scrollTop = sg.el.offsetTop - list.offsetTop;
+      }
       host.focus({ preventScroll: true });
     }
     function close(focusBtn) {
@@ -1722,7 +1771,8 @@
      storage is blocked. The home page picks them up in initForm(). */
   var HANDOFF = 'tcHandoff';
   function handOffToHome(intent) {
-    var data = { shortlist: ctx.shortlist.slice(), intent: intent || '' }, q = '';
+    // cta: the form's cta_source on the home page shows the lead came from here
+    var data = { shortlist: ctx.shortlist.slice(), intent: intent || '', cta: 'directory' }, q = '';
     try { localStorage.setItem(HANDOFF, JSON.stringify(data)); }
     catch (e) { q = '?handoff=' + encodeURIComponent(JSON.stringify(data)); }
     var url = './index.html' + q + '#contact';
@@ -1821,6 +1871,35 @@
     }
     bpPaint();
   }
+  /* Analytics events go through window.tcTrack (assets/js/analytics.js, which
+     adds the country and sends to GA4 only after consent; with no GA_ID it just
+     records them in window.dataLayer). Fallback: straight onto dataLayer.
+     analytics.js fires whatsapp_click, phone_click and form_start itself; this
+     file sends shortlist_add, generate_lead and chat_lead (atlas.js sends
+     form_step_2). Never personal data: no names, emails, phones, state or free text. */
+  function pushEvent(event, params) {
+    if (window.tcTrack) { window.tcTrack(event, params || {}); return; }
+    window.dataLayer = window.dataLayer || [];
+    var e = { event: event };
+    if (params) Object.keys(params).forEach(function (k) { e[k] = params[k]; });
+    window.dataLayer.push(e);
+  }
+
+  /* "Where do you live?": with a UAE (+971) phone code the list opens at the
+     United Arab Emirates group. Nothing is preselected (the page doesn't
+     detect the visitor's emirate). */
+  function initLiveIn() {
+    var code = $('#f-code'), live = $('#f-state');
+    if (!code || !live) return;
+    function sync() {
+      if (code.value === '+971') live.setAttribute('data-dd-start', 'United Arab Emirates');
+      else live.removeAttribute('data-dd-start');
+    }
+    code.addEventListener('change', sync);
+    if (code.form) code.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    sync();
+  }
+
   function initForm() {
     var form = $('form[data-lead-form]');
     if (!form) return;
@@ -1906,9 +1985,12 @@
         course: val('#f-course'),
         study_level: pick('study_level'),
         intake: pick('intake'),
+        qualification: val('#f-qual'),
+        english_test: val('#f-english'),
         shortlist: val('#f-short'),
         destination: val('[data-destination-input]') || 'General UK Inquiry',
         form_location: val('[name="form_location"]'),
+        cta_source: val('[name="cta_source"]') || 'direct',
         subject: val('[name="subject"]'),
         from_name: val('[name="from_name"]'),
         page: enquiryPage(),
@@ -1925,6 +2007,8 @@
             try { localStorage.setItem(LEAD_DONE_KEY, JSON.stringify(d)); } catch (err2) { /* private mode */ }
             form.reset();
             showDone(d, true);
+            // only after /api/enquiry confirmed the lead
+            pushEvent('generate_lead', { form_location: data.form_location || 'Contact section', lead_id: res.lead_id || '' });
           } else fail((res && res.message) || 'Your details were not sent. Try again, or email info@tuteeconnect.com.');
         })
         .catch(function () { fail('Your details were not sent because the connection dropped. Check your internet and try again.'); })
@@ -1948,6 +2032,7 @@
         if (qs) { hand = JSON.parse(qs); history.replaceState(null, '', location.pathname + location.hash); }
       } catch (e3) { /* old browser / bad data */ }
     }
+    if (hand && hand.cta) $$('input[name="cta_source"]', form).forEach(function (i) { i.value = String(hand.cta).slice(0, 60); });
     if (hand && hand.shortlist) {
       hand.shortlist.forEach(function (u) { if (u && typeof u === 'string' && ctx.shortlist.indexOf(u) === -1) ctx.shortlist.push(u); });
       saveShortlist();
@@ -2012,77 +2097,77 @@
     { id: 'career', k: 'career consultation counselling counseling guidance pathway pathways', sec: '#services',
       a: 'Our **Career Consultation is free of cost**. It builds your self-awareness about your profile and shows the pathways for career advancement in the UK, and our consultants stay with you through each phase of the application. We also brief you on the UK — one-year Master\'s degrees, the Graduate Route and the pathway onward to the Skilled Worker visa and settlement.' },
     { id: 'select', k: 'choose select selection pick suit suitable match course courses college', sec: '#services',
-      a: 'Our **College Selection** service: based on your interests and previous academics, our process experts suggest the most suitable **courses and universities** across England, Scotland, Wales and Northern Ireland, from 200+ institutions in our network.\n\nWe explain module structures, credit requirements, placement years and post-graduation scope, so you can make the right decision.' },
+      a: 'Our **College Selection** service: based on your interests and previous academics, our process experts suggest the most suitable **courses and universities** across England, Scotland, Wales and Northern Ireland.\n\nWe explain module structures, credit requirements, placement years and post-graduation scope, so you can make the right decision.' },
     { id: 'services', k: 'services service offer offering provide what-we-do end-to-end', sec: '#services',
-      a: 'Tutee Connect offers **nine services**, end to end:\n• Career Consultation (the first consultation is free)\n• Language Test — IELTS, PTE and LanguageCert prep\n• College Selection from 200+ UK institutions\n• Documentation — Personal Statements, references, transcripts\n• Student Visa & credibility-interview prep\n• E2E Settlement — Graduate Route, Skilled Worker, ILR\n• Financial Aid — loans and UK scholarships\n• Post-Landing support\n• Family Migration' },
+      a: 'Tutee Connect offers **nine services**, end to end:\n• Career Consultation (the first consultation is free)\n• Language Test — IELTS, PTE and LanguageCert prep\n• College Selection — courses and universities matched to your profile\n• Documentation — Personal Statements, references, transcripts\n• Student Visa & credibility-interview prep\n• E2E Settlement — Graduate Route, Skilled Worker, ILR\n• Financial Aid — loans and UK scholarships\n• Post-Landing support\n• Family Migration' },
     { id: 'consult', k: 'consultation free evaluation profile assess eligible eligibility book booking appointment counsellor advisor route map apply start form', sec: '#contact', form: true,
-      a: 'Your **free consultation** includes:\n• **Profile evaluation** — your marks, tests and goals, checked the way UKVI officers look at them\n• **University shortlist** — courses that fit your profile, from our 200+ UK tie-ups\n• **Visa route map** — every step from your CAS to the credibility interview\n• **Funding options** — scholarships, bursaries and education-loan partners\n\nThe form has two short steps: your **name, phone and email**, then (optional) your **state, shortlisted universities and any notes**. It\'s free with no obligation.' },
+      a: 'Your **free consultation** includes:\n• **Profile evaluation** — your marks, tests and goals, checked against the university and Student visa requirements\n• **University shortlist** — courses that fit your profile\n• **Visa route map** — every step from your CAS to the credibility interview\n• **Funding options** — scholarships, bursaries and education-loan partners\n\nThe form has two short steps: your **plans** (study level, start date, subject and any shortlisted universities), then your **name, phone and email**, plus (optional) where you live and a good time to call. It\'s free with no obligation.' },
     { id: 'require', k: 'requirement requirements documents need eligible eligibility admission criteria passport transcripts apply application qualify', sec: '#faq',
       a: 'Generally you need a **valid passport**, strong **academic transcripts**, proof of **English language proficiency** (IELTS, PTE or an accepted equivalent), **academic references** and a compelling **Personal Statement**. Some postgraduate courses — MBAs in particular — may also ask for a **GMAT** score or work experience.' },
     { id: 'visa', k: 'visa student-visa student cas biometrics credibility interview ukvi immigration health surcharge', sec: '#faq',
-      a: 'Once you accept an offer, your university issues a **CAS** (Confirmation of Acceptance for Studies). You then apply online for the **Student visa**, pay the visa fee and the Immigration Health Surcharge, show the required funds, and attend a **biometrics** appointment — plus a **credibility interview** if one is requested.\n\nWe guide every step, including one-on-one **mock interviews**, and have a **99% UK Student visa success rate**.' },
+      a: 'Once you accept an offer, your university issues a **CAS** (Confirmation of Acceptance for Studies). You then apply online for the **Student visa**, pay the visa fee and the Immigration Health Surcharge, show the required funds, and attend a **biometrics** appointment — plus a **credibility interview** if one is requested.\n\nWe guide every step, including one-on-one **mock interviews**. The visa decision itself always rests with UKVI.' },
     { id: 'refusal', k: 'refusal refused previous reject complicated difficult gap backlog low marks', sec: '#testimonials',
       a: 'Yes — we have successfully managed many **complicated cases**. Every document is reviewed multiple times before submission, and one-on-one **mock credibility interviews** help you explain your goals clearly to UKVI officers. One of our students, Sneha, had a previous visa refusal; her coordinator turned it around and guided her through the whole documentation process successfully.' },
-    { id: 'success', k: 'success rate 99 percent record result track approval chances students helped guided many how-many', sec: '#welcome',
-      a: 'Tutee Connect has a **99% UK Student visa success rate**, **200+ UK university tie-ups** and has guided **5,000+ students**. We scrutinise every profile from the view of UKVI officers to choose the right pathway.' },
+    { id: 'success', k: 'success rate 99 percent record result track approval chances students helped guided many how-many guarantee', sec: '#contact', form: true,
+      a: 'We don\'t publish a visa success-rate figure, and no adviser can guarantee a visa: the decision is always made by UKVI. What we do is help you build a genuine, well-documented application — the right course, accurate financial documents and one-on-one **mock credibility interviews** — and your counsellor tells you honestly where your profile stands at your free consultation.' },
     { id: 'graduate', k: 'graduate route after graduation graduating post-study stay two years 18 months psw', sec: '#relocate',
       a: 'The **Graduate Route** lets you stay and work — or look for work — in the UK after your degree: **two years** if you apply on or before 31 December 2026, or **18 months** if you apply from 1 January 2027 (**three years after a PhD**). It cannot be extended, and no sponsor is required, which makes it the ideal bridge into a **Skilled Worker visa**.' },
     { id: 'settle', k: 'settlement settle ilr indefinite leave remain permanent skilled worker long term career pathway', sec: '#relocate',
       a: 'The pathway to settling in the UK has four steps:\n1. **UK Student Visa** — complete your programme (we help you choose courses that lead into the Graduate Route)\n2. **Graduate Route** — two years if you apply by 31 December 2026, 18 months from 1 January 2027 (three after a PhD), no sponsor\n3. **Skilled Worker visa** — employer-sponsored, for long-term work\n4. **Indefinite Leave to Remain** — after five continuous years on a qualifying work visa' },
     { id: 'family', k: 'family dependant partner children bring relocate spouse together mres phd research', sec: '#relocate',
-      a: 'We help **MRes and PhD students** relocate to the UK with their families. Since January 2024 only students on **postgraduate research** courses (PhD or equivalent) or **government-sponsored** courses can bring dependants — a partner and children under 18 — on a Student visa.\n\nOnce you move onto the Graduate Route and then a **Skilled Worker visa**, your partner and children can join you, and Skilled Worker dependants have **full work rights**. We prepare the dependant visa applications, documents and interview prep.' },
+      a: 'We help **PhD and research-degree students** relocate to the UK with their families. If your course starts on or after 1 January 2024, you can bring dependants — a partner and children under 18 — on a Student visa only on a **PhD or other doctorate**, a **research-based higher degree** or a **government-sponsored** course (GOV.UK, checked October 2026).\n\nOnce you move onto the Graduate Route and then a **Skilled Worker visa**, your partner and children can join you, and Skilled Worker dependants have **full work rights**. We prepare the dependant visa applications, documents and interview prep.' },
     { id: 'loan', k: 'loan collateral non-collateral bank banks funding finance lender lenders partners emi nbfc', sec: '#financial-aid',
-      a: 'We have exclusive tie-ups with reputed national banks and private finance sectors, offering both **collateral and non-collateral education loans**. Loans can cover **tuition fees, accommodation and living expenses**.\n\nLending partners: {LENDERS} — and many more trusted financial partners.' },
+      a: 'We work with **partner lenders** — national banks and private finance companies — for both **collateral and non-collateral education loans** that can cover **tuition and accommodation**.\n\nLending partners: {LENDERS}.' },
     { id: 'scholar', k: 'scholarship grant bursary merit waiver funding aid', sec: '#scholarships',
-      a: 'We identify and secure international student **scholarships, departmental grants and bursaries**:\n• **Merit-based scholarships** directly from prestigious UK universities, for strong academic profiles\n• **Full & partial grants** — institutional bursaries and department-specific scholarships that can cover part or all of your tuition\n• **Application support** — winning scholarship essays and the supplementary documents for financial aid' },
+      a: 'We help you find and apply for international student **scholarships, departmental grants and bursaries**:\n• **Merit-based scholarships** directly from prestigious UK universities, for strong academic profiles\n• **Full & partial grants** — institutional bursaries and department-specific scholarships that can cover part or all of your tuition\n• **Application support** — scholarship essays and the supplementary documents for financial aid' },
     { id: 'cost', k: 'cost tuition living expense afford budget cheap', sec: '#contact', form: true, specific: true,
-      a: 'This page doesn\'t list costs — they depend on the university, course and city, so your counsellor prepares a **personalised plan** during your free consultation.\n\nWhat the page does cover: **scholarships and grants** (which can cover part or all of tuition) and **collateral and non-collateral education loans** that cover tuition, accommodation and living expenses.' },
+      a: 'This page doesn\'t quote figures — they depend on the university, course and city. The main parts are **tuition fees**, **living costs**, the **visa application fee** and the **Immigration Health Surcharge**; for the visa you must also show living-cost funds held for 28 consecutive days (GOV.UK sets the monthly amount, higher in London). Your counsellor prepares a **personal budget in INR or AED** during your free consultation.\n\nWhat the page also covers: **scholarships and grants** (which can cover part or all of tuition) and **collateral and non-collateral education loans** that can cover tuition and accommodation.' },
     { id: 'english', k: 'english test ielts pte languagecert selt toefl duolingo language exam gmat score band', sec: '#services',
       a: 'We prepare you for the UK English tests — **IELTS for UKVI**, **PTE Academic UKVI** and **LanguageCert Academic SELT** — plus admission tests such as the **GMAT** where a course needs one. That includes expert training, **free study materials** and several **mock tests**, and we then book your official UKVI-approved SELT.' },
     { id: 'docs', k: 'personal statement documents documentation references lor sop transcripts essay', sec: '#services',
       a: 'We share samples, clear requirements and the formatting for every crucial document — **Personal Statement, academic references and transcripts** — and review everything **multiple times** at the pre-apply stage, so nothing holds up your university or visa application.' },
     { id: 'accom', k: 'accommodation housing pre-departure briefing arrive arrival land landing post-landing gp national insurance brp evisa', sec: '#faq',
-      a: 'Yes. We partner with top student housing providers to secure safe, comfortable accommodation near your campus, and run **pre-departure briefings** on UK culture, academic expectations, packing and immigration.\n\nAfter you land, your consultant helps with **accommodation, your eVisa/BRP, GP registration (NHS), National Insurance number, a UK bank account** and finding permitted **part-time work**.' },
+      a: 'Yes. Before you fly we help you book **accommodation**, set a monthly living budget and sort out a UK bank account, SIM card and travel insurance.\n\nAfter you land, your consultant helps with **accommodation, your eVisa, GP registration (NHS), National Insurance number, a UK bank account** and finding permitted **part-time work**.' },
     { id: 'work', k: 'work part-time job while studying earn hours', sec: '#journey', specific: true,
       a: 'Yes. On a Student visa at degree level you can usually work up to **20 hours a week in term time** and **full time in official holidays**. After you land, our **post-landing support** helps you find permitted part-time work (it\'s part of step 6 of your journey). After graduation, the **Graduate Route** lets you work in the UK for two years if you apply by 31 December 2026, or 18 months from 1 January 2027 (three after a PhD), with no sponsor needed.\n\nYour exact conditions are printed on your visa and depend on your course level, so an advisor confirms them for your case.' },
     { id: 'journey', k: 'journey steps stages timeline step roadmap', sec: '#journey',
       a: 'Your UK journey in 8 steps:\n**Before you fly** — 1. Free profile evaluation · 2. English test · 3. University offer · 4. Documents & CAS · 5. Student visa\n**When you land** — 6. Accommodation, eVisa, GP, NI number, bank account and part-time work\n**After graduation** — 7. Graduate Route · 8. Settlement (Skilled Worker, then ILR, with your family alongside you)' },
     { id: 'whyuk', k: 'why britain study united kingdom benefit benefits advantage advantages', sec: '#why-uk',
-      a: 'Why the UK:\n• **One-year Master\'s degrees** — finish faster than most countries\n• **Two-year Graduate Route** work visa after you graduate (three after a PhD)\n• **4 nations** to choose from — England, Scotland, Wales and Northern Ireland\n• World\'s best universities, a distinctive and diverse curriculum, and a high level of practical instruction' },
+      a: 'Why the UK:\n• **One-year Master\'s degrees** — finish faster than most countries\n• **Graduate Route** work visa after you graduate: two years if you apply by 31 December 2026, 18 months from 1 January 2027 (three after a PhD)\n• **4 nations** to choose from — England, Scotland, Wales and Northern Ireland\n• Globally recognised universities, international exposure and real career opportunities' },
     { id: 'master', k: 'master duration one year 1 long length postgraduate', sec: '#why-uk', specific: true,
       a: 'UK **Master\'s degrees are typically one year** — you finish faster than in most countries — and the Graduate Route follows. UK MBAs are listed as an option too, and some ask for work experience or a GMAT.' },
     { id: 'unis', k: 'university universities college institutions top ranked list tie-ups', sec: '#universities',
-      a: 'We have **200+ UK university tie-ups**. On the map you can explore top-ranked universities in London, Oxford, Cambridge, Edinburgh, Manchester, Coventry, Bristol, Glasgow and Durham, and the universities page lists **all 499 UK institutions** (24 in the Russell Group) with search and filters.\n\nOpen any university for its details, heart it to shortlist, then apply for a free consultation with your shortlist attached.' },
+      a: 'On the map you can explore top-ranked universities in London, Oxford, Cambridge, Edinburgh, Manchester, Coventry, Bristol, Glasgow and Durham, and the universities page lists **all 499 UK institutions** (24 in the Russell Group) with search and filters.\n\nOpen any university for its details, heart it to shortlist, then apply for a free consultation with your shortlist attached.' },
     { id: 'russell', k: 'russell group', sec: '#universities',
       a: 'The **Russell Group** is a group of **24 leading research-intensive UK universities**. All the top-ranked universities on our map — Oxford, Cambridge, Imperial, UCL, LSE, Edinburgh, King\'s, Manchester, Bristol, Warwick, Glasgow and Durham — are Russell Group members.' },
     { id: 'intake', k: 'intake intakes when start starting deadline deadlines semester session admission dates', sec: '#contact', form: true, specific: true,
-      a: 'This page doesn\'t list intake dates or application deadlines — they differ by university and course. Tell us which universities you\'re considering in the free consultation form and your counsellor will confirm the intakes and deadlines that fit your plans.' },
+      a: 'Intake months and application deadlines differ by university and course, so your counsellor confirms them for your shortlist. Undergraduate applications go through **UCAS**, and you can apply for the **Student visa** from outside the UK up to **6 months before your course starts** (GOV.UK, checked October 2026). See the FAQ on this page, or tell us your universities in the free consultation form.' },
     { id: 'levels', k: 'undergraduate bachelor bachelors postgraduate master masters mba phd doctorate research level levels degree pursue', sec: '#services',
       a: 'Yes — we guide students for **Undergraduate**, **Master\'s**, **MBA** and **PhD / research** study in the UK. UK Master\'s degrees are typically **one year**, some MBAs ask for work experience or a **GMAT**, and **PhD / research** students (with MRes students) can also bring their family. Mention your level in the free consultation and your counsellor builds the shortlist around it.' },
     { id: 'contact', k: 'contact phone number call email whatsapp website talk speak reach advisor human office', sec: '.site-footer',
-      a: 'You can reach Tutee Connect on:\n• **Call / WhatsApp:** +91 73583 64959\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\nWe reply within two working days.' },
+      a: 'You can reach Tutee Connect on:\n• **Call / WhatsApp (Chennai):** +91 73583 64959\n• **Call (Dubai):** +971 55 379 9068\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\nOffices in **Chennai** (Virugambakkam) and **Dubai** (Meydan Grandstand). We reply within two working days.' },
     { id: 'office', k: 'office address location visit branch located headquarters walk', sec: '.site-footer',
-      a: 'The office address isn\'t listed on this page. Call or WhatsApp **+91 73583 64959** or email **info@tuteeconnect.com** and an advisor will share it — or book a free consultation and we\'ll arrange a meeting.' },
+      a: 'We have two offices:\n• **Chennai:** 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**\n• **Dubai:** Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call **+971 55 379 9068**\n\nBook a free consultation and we\'ll arrange a meeting.' },
     { id: 'about', k: 'tutee connect company who are you about experience students guided trust helped many help', sec: '#welcome',
-      a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: a **99% Student visa success rate**, **200+ UK university tie-ups** and **5,000+ students guided** — one expert team from your first consultation to settlement.' },
+      a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: one expert team from your first consultation to settlement, with offices in **Chennai** and **Dubai**.' },
     { id: 'reviews', k: 'review reviews testimonial stories feedback experience students say genuine', sec: '#testimonials',
-      a: 'A few things our students say:\n• Priya K. (Master\'s, London): her Student visa was approved on the first attempt after credibility-interview prep.\n• Vishal M. (Manchester): the post-landing support for accommodation was "a lifesaver".\n• Rahul V. (Leeds): the non-collateral loan help connected him directly with banking partners.\n• Siddharth J. (PhD, Sheffield): profile building helped him secure a full tuition waiver.' },
+      a: 'A few things our students say:\n• Priya K. (Master\'s, London): her Student visa was approved on the first attempt after credibility-interview prep.\n• Vishal M. (Manchester): the post-landing support for accommodation was "a lifesaver".\n• Rahul V. (Leeds): the non-collateral loan help connected him directly with banking partners.' },
     { id: 'skilled', k: 'skilled worker visa sponsor sponsorship employer work permit', sec: '#relocate',
       a: 'The **Skilled Worker visa** is an **employer-sponsored** visa for long-term work in the UK — step 3 of the pathway after your Student visa and the Graduate Route. Our team helps you move onto it with the right employer sponsorship, and your partner and children can join you with **full work rights**. After **five continuous years** on a qualifying work visa you can apply for **Indefinite Leave to Remain**.' },
     { id: 'mock', k: 'mock interview interviews credibility practice prepare preparation question questions', sec: '#services',
-      a: 'Yes — we run rigorous **one-on-one mock credibility interviews** so you can explain your course, university choice, finances and career goals clearly to UKVI officers. Thorough interview preparation is the most important step for avoiding an unnecessary visa refusal.' },
+      a: 'Yes — we run rigorous **one-on-one mock credibility interviews** so you can explain your course, university choice, finances and career goals clearly to UKVI officers. Practice helps you answer with confidence; the visa decision itself always rests with UKVI.' },
     { id: 'merit', k: 'merit merit-based academic excellence topper high marks', sec: '#scholarships',
-      a: '**Merit-based scholarships**: we help students with strong academic backgrounds identify and apply for lucrative merit scholarships directly from prestigious UK universities — university merit awards and departmental scholarships, with the deadlines tracked for you.' },
+      a: '**Merit-based scholarships**: we help students with strong academic backgrounds identify and apply for merit scholarships directly from prestigious UK universities — university merit awards and departmental scholarships, with the deadlines tracked for you.' },
     { id: 'grants', k: 'full partial grant grants institutional bursary bursaries department-specific cover tuition', sec: '#scholarships',
       a: '**Full & partial grants**: our experts analyse your profile to match you with **institutional bursaries** and **department-specific scholarships** that can cover **part or all of your tuition**.' },
     { id: 'essay', k: 'essay essays scholarship application support narrative supplementary paperwork', sec: '#scholarships',
-      a: '**Application support**: building a compelling narrative is key. We help you craft winning **scholarship essays** and prepare the **supplementary documents** and financial-aid paperwork.' },
+      a: '**Application support**: building a compelling narrative is key. We help you craft **scholarship essays** and prepare the **supplementary documents** and financial-aid paperwork.' },
     { id: 'processing', k: 'processing time how long take takes waiting duration quick fast decision', sec: '#faq', specific: true,
       a: 'Visa processing times aren\'t listed on this page — they depend on where and when you apply. What the page covers is the process: after your **CAS**, you apply online, pay the visa fee and the **Immigration Health Surcharge**, show the required funds and attend **biometrics** (plus a credibility interview if requested). Your counsellor gives you the current timeline for your application.' },
     { id: 'news', k: 'news latest update updates headlines happening recent current', sec: '#uk-news',
       a: '{NEWS}' },
     { id: 'directory', k: 'directory filter filters search universities page all 499 institutions find compare', sec: '#universities',
-      a: 'The **universities page** lists **all 499 UK institutions**. You can search by name, city or subject and filter by **course** (15 course areas), **area** (nation or city) and **university type** (Russell Group, Public, Specialist, Private, College), then sort by ranking or A–Z. Open any university for its details and heart it to shortlist.' },
+      a: 'The **universities page** lists **all 499 UK institutions**. You can search by name, city or subject and filter by **course** (15 course areas), **area** (nation or city) and **university type** (Russell Group, Public, Specialist, Private, College), or sort them A–Z. Open any university for its details and heart it to shortlist.' },
     { id: 'dest', k: 'other countries destinations usa canada australia ireland germany singapore abroad', sec: '.site-footer',
       a: 'Besides the UK, Tutee Connect covers **Singapore, the USA, Canada, Australia, New Zealand, Ireland, Germany, France, Finland, Poland, Malaysia, the UAE and Mauritius** — see "Destinations" at the bottom of the page.' }
   ];
@@ -2236,7 +2321,6 @@
   function uniAnswer(u) {
     var parts = String(u.location || '').split(',');
     var lines = ['**' + u.name + '**' + (u.location ? ' — ' + u.location : '')];
-    if (u.ranked) lines.push('• Ranked **#' + u.rank + ' in the UK** (a general blend of widely used league tables)');
     if (u.type) lines.push('• Type: ' + (TYPE_INFO[u.type] || u.type));
     if (u.programs) lines.push('• Known for: ' + u.programs);
     lines.push('\nWe help with course and entry-requirement checks, your Personal Statement and documents, scholarships and loans, and your CAS and Student visa. Exact entry requirements depend on the course — an advisor confirms them for your profile.');
@@ -2326,7 +2410,7 @@
   }
   function knownFor(u, subj) { return String(u.programs || '').toLowerCase().split(',').some(function (p) { return p.trim().indexOf(subj) !== -1; }); }
   function listAnswer(list, label, more) {
-    var shown = list.slice(0, 6).map(function (u) { return '- ' + askLink((u.ranked ? '#' + u.rank + ' ' : '') + u.name, 'Tell me about ' + u.name); }).join('\n');
+    var shown = list.slice(0, 6).map(function (u) { return '- ' + askLink(u.name, 'Tell me about ' + u.name); }).join('\n');
     return {
       text: '**' + label + '** on this site:\n' + shown + (list.length > 6 ? '\n\nAnd ' + (list.length - 6) + ' more on the universities page.' : '') + '\n\nTap a university to ask about it.',
       list: list, label: label, more: (list.length > 6 || !window.UK_UNIVERSITIES) ? more : null
@@ -2341,8 +2425,8 @@
     if (/\b(scholarships?|bursar\w*|grants?|funding)\b/i.test(q)) {
       t = 'For ' + n + ', we look for its merit-based scholarships, departmental grants and bursaries that fit your course. In general:\n\n' + kbById('scholar').a;
     } else if (/\b(rank|ranked|ranking|rankings|position)\b/i.test(q)) {
-      t = u.ranked ? n + ' is ranked **#' + u.rank + ' in the UK** on this site (a general blend of widely used league tables).'
-        : n + ' isn\'t in the ranked list on this site, which covers the leading universities. An advisor can tell you how it compares for your course.';
+      // the data's `rank` is an internal order, not a published league table: never quoted
+      t = 'This site doesn\'t show league-table positions for ' + n + ': each published UK ranking measures different things, and positions change from year to year. An advisor can tell you how it compares for your course.';
     } else if (/\b(where|located|location|city|campus)\b/i.test(q)) {
       var others = city ? uniData().filter(inPlace(city)).length - 1 : 0;
       t = n + ' is in **' + (u.location || 'the UK') + '**.' + (others > 0 ? ' There ' + (others === 1 ? 'is 1 other institution' : 'are ' + others + ' other institutions') + ' in ' + city + ' on this site: ' + askLink('see them', 'Universities in ' + city) + '.' : '');
@@ -2373,10 +2457,8 @@
   }
   function compareUnis(list) {
     var t = '**' + list.map(function (u) { return u.name; }).join(' vs ') + '**\n' + list.map(function (u) {
-      return '- **' + u.name + '**: ' + [u.ranked ? '#' + u.rank + ' in the UK' : 'not in the ranked list', u.location, u.type, u.programs ? 'known for ' + u.programs : ''].filter(Boolean).join(' · ');
+      return '- **' + u.name + '**: ' + [u.location, u.type, u.programs ? 'known for ' + u.programs : ''].filter(Boolean).join(' · ');
     }).join('\n');
-    var ranked = list.filter(function (u) { return u.ranked; }).sort(byRank);
-    if (ranked.length === list.length) t += '\n\n**' + ranked[0].name + '** ranks highest on this site\'s blended ranking.';
     t += '\n\nFees, entry requirements and your chances of an offer aren\'t listed here; an advisor compares them for your profile in the free consultation.';
     return { text: t, list: list, label: 'Those universities', form: true, compared: true };
   }
@@ -2384,7 +2466,7 @@
     var t = '**' + places.map(cap).join(' vs ') + '**\n' + places.map(function (p) {
       var l = uniData().filter(inPlace(p)).sort(byRank), rg = l.filter(function (u) { return u.type === 'Russell Group'; }).length;
       return '- **' + cap(p) + '**: ' + l.length + ' institution' + (l.length === 1 ? '' : 's') + ' on this site' + (rg ? ', ' + rg + ' in the Russell Group' : '') +
-        (l.length ? '. Highest ranked: ' + l.slice(0, 2).map(function (u) { return askLink(u.name, 'Tell me about ' + u.name); }).join(', ') : '');
+        (l.length ? '. Including: ' + l.slice(0, 2).map(function (u) { return askLink(u.name, 'Tell me about ' + u.name); }).join(', ') : '');
     }).join('\n');
     return { text: t + '\n\nLiving costs and rents aren\'t listed on this page; your counsellor covers them for your city.', place: places[0], compared: true };
   }
@@ -2471,7 +2553,7 @@
   // suggested next questions under an answer
   var NEXT = {
     visa: ['How do mock interviews work?', 'What documents do I need?', 'What can I do after graduating?'],
-    refusal: ['How do mock interviews work?', 'What is your visa success rate?'],
+    refusal: ['How do mock interviews work?', 'What documents do I need?'],
     mock: ['How does the Student visa work?', 'What documents do I need?'],
     processing: ['How does the Student visa work?', 'What documents do I need?'],
     graduate: ['What is the Skilled Worker visa?', 'How do I settle in the UK?', 'Can my family come with me?'],
@@ -2500,10 +2582,10 @@
     services: ['Tell me about College Selection', 'How do mock interviews work?', 'What scholarships can I get?'],
     select: ['Universities in London', 'Best universities for business'],
     career: ['What does the free consultation include?', 'How do I settle in the UK?'],
-    consult: ['What do I need to apply?', 'What is your visa success rate?'],
+    consult: ['What do I need to apply?', 'When are the UK intakes?'],
     success: ['What do your students say?', 'How does the Student visa work?'],
-    about: ['What services do you offer?', 'What is your visa success rate?'],
-    reviews: ['What is your visa success rate?', 'What services do you offer?'],
+    about: ['What services do you offer?', 'Where are your offices?'],
+    reviews: ['What services do you offer?', 'What does the free consultation include?'],
     intake: ['What do I need to apply?', 'What does the free consultation include?'],
     news: ['How does the Student visa work?', 'What is the Graduate Route?'],
     dest: ['Why study in the UK?'],
@@ -2596,7 +2678,7 @@
     var qt = tokens(q), specific = SPECIFIC.test(q);
     var unsure = !namesLandmark(q) && needsCounsellor(q.toLowerCase());
     if (unsure) return { text: unsure + '\n\nA counsellor can check it for your profile: ' + askLink('Request a callback') + ', or book a free consultation.', sec: '#contact', form: true, topic: 'counsellor' };
-    if (asksHowToApply(q.toLowerCase())) return { text: 'How you apply depends on the level:\n• **Undergraduate:** through **UCAS**, the UK\'s central admissions service\n• **Postgraduate:** directly to each university, on its own portal\nOnce you accept an offer, the university issues your **CAS**, which you need for the **Student visa**.\n\nDeadlines and entry requirements differ by university and course, so your counsellor checks them for your shortlist: ' + askLink('Request a callback') + '.', sec: '#contact', form: true, topic: 'apply' };
+    if (asksHowToApply(q.toLowerCase())) return { text: 'How you apply depends on the level:\n• **Undergraduate:** through **UCAS**, the UK\'s central admissions service\n• **Postgraduate:** usually directly to each university (your counsellor confirms the route for each course)\nOnce you accept an offer, the university issues your **CAS**, which you need for the **Student visa**.\n\nDeadlines and entry requirements differ by university and course, so your counsellor checks them for your shortlist: ' + askLink('Request a callback') + '.', sec: '#contact', form: true, topic: 'apply' };
     // who / what is Tutee Connect (the brand words are stop-words for search)
     if (/\b(who|what)\s+(are|r)\s+(you|u)\b|\b(what|who)\s+is\s+tutee|\babout\s+(tutee|your\s+company|you\s+guys)\b|\btutee\s*connect\b\s*\??$/i.test(q)) {
       return { text: (/\bwho\s+(are|r)\s+(you|u)\b/i.test(q) ? "I'm **Tutee AI**, the assistant for this page — I answer from everything on it.\n\n" : '') + kbById('about').a, sec: '#welcome', topic: 'about' };
@@ -2760,6 +2842,7 @@
           var b = document.createElement(a.href ? 'a' : 'button');
           if (a.href) { b.href = a.href; if (a.tab || /^https?:/.test(a.href)) { b.target = '_blank'; b.rel = 'noopener'; } } else b.type = 'button';
           b.className = 'msg-act' + (a.hot ? ' hot' : '');
+          if (a.hot && !a.href) b.setAttribute('data-cta', 'chat');   // opens the form (analytics cta_source)
           b.textContent = a.label;
           if (a.fn) b.addEventListener('click', a.fn);
           row.appendChild(b);
@@ -2834,7 +2917,7 @@
         a.push({ label: 'Ask an advisor', fn: function () { setShort(r.uni.name, true); close(); goToForm('University Selection'); } });
         return a;
       }
-      if (r.more) a.push({ label: 'See them all', href: './universities.html?q=' + encodeURIComponent(r.more), tab: true });
+      if (r.more) a.push({ label: 'See them all', href: './universities.html?q=' + encodeURIComponent(r.more) });
       if (r.sec && r.sec !== '#contact') a.push({ label: 'Show me', fn: showMe(r.sec) });
       if (r.el) a.push({ label: 'Show me', fn: showMe(r.el) });
       if (r.form) a.push({ label: 'Book a free consultation', hot: true, fn: function () { close(); goToForm(); } });
@@ -2882,14 +2965,15 @@
         if (!checkEmail(q).ok) return leadReply('That doesn’t look like a valid email address. Could you check it, or type **cancel**?');
         lead.email = q.slice(0, 200); stage = 'idle';
         return submitLead().then(function (res) {
+          if (res && res.success) pushEvent('chat_lead', { lead_id: res.lead_id || '' });
           return res && res.success
-            ? leadReply('✅ **Done!** A counsellor will contact you within one working day.\n\nAnything else I can help with in the meantime?')
+            ? leadReply('✅ **Done!** A counsellor will contact you within two working days.\n\nAnything else I can help with in the meantime?')
             : leadReply('Sorry, that didn’t go through. Please use the consultation form or WhatsApp us.', LEAD_FALLBACK);
         }, function () { return leadReply('Network error while sending. Please use the consultation form or WhatsApp us.', LEAD_FALLBACK); });
       }
       if (LEAD_RE.test(q)) {
         stage = 'name'; lead = { name: '', phone: '', email: '' };
-        return leadReply('Happy to set that up. A counsellor reviews your profile personally and replies within **one working day**.\n\nWhat’s your **full name**? (Type **cancel** any time to stop.)');
+        return leadReply('Happy to set that up. A counsellor reviews your profile personally and replies within **two working days**.\n\nWhat’s your **full name**? (Type **cancel** any time to stop.)');
       }
       return null;
     }
@@ -3079,6 +3163,7 @@
     initChrome();
     initMenu();
     initGoto();
+    initLiveIn();
     initForm();
     initShortlistFab();
     initVerify();

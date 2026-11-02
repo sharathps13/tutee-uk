@@ -31,10 +31,14 @@
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   /* ---------------------------------------------------------- tracking */
-  // Events go to window.dataLayer for a tag manager to pick up if one is
-  // ever added. Only non-personal parameters: never names, emails or phones.
+  // Events go through window.tcTrack (assets/js/analytics.js: GA4 after
+  // consent, otherwise just window.dataLayer), so every event name matches
+  // the shared list (form_start, form_step_2, generate_lead, chat_lead,
+  // whatsapp_click, phone_click, shortlist_add, directory_view). Only
+  // non-personal parameters: never names, emails or phones.
   window.dataLayer = window.dataLayer || [];
   function track(event, params) {
+    if (window.tcTrack) { window.tcTrack(event, params || {}); return; }
     var e = { event: event };
     if (params) Object.keys(params).forEach(function (k) { e[k] = params[k]; });
     window.dataLayer.push(e);
@@ -378,7 +382,6 @@
           if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; if (world) world.setPointer(px, -py); }); }
         }, { passive: true });
       }
-      track('world_ready', { mobile: vw < 760 });
     }).catch(function () { fallback('load-failed'); });
   }
 
@@ -399,26 +402,18 @@
   }
 
   /* ------------------------------------------------- tracking hooks */
+  // analytics.js counts form_start, WhatsApp and phone taps and records which
+  // button opened the form (cta_source, from data-cta or the link's place);
+  // landing.js sends generate_lead only after /api/enquiry answers success.
+  // Here: the two-step form reaching step 2, once per visit.
   function initTracking() {
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-track]');
-      if (!a) return;
-      var where = a.getAttribute('data-track');
-      if (where === 'whatsapp') {
-        var box = a.closest('section, footer, .dock');
-        track('whatsapp_click', { location: box ? (box.id || box.className.split(' ')[0]) : '' });
-      } else if (where === 'chat') track('chat_open', { location: 'dock' });
-      else track('cta_click', { location: where, intent: a.getAttribute('data-intent') || '' });
-    });
     var form = $('form[data-lead-form]');
     if (!form) return;
-    var started = false;
-    form.addEventListener('focusin', function () { if (!started) { started = true; track('form_start'); } });
-    var step2 = $('[data-wiz="2"]', form), done = $('[data-form-done]', form), err = $('[data-form-err]', form);
-    if ('MutationObserver' in window) {
-      if (step2) new MutationObserver(function () { if (step2.classList.contains('is-on')) track('form_step2'); }).observe(step2, { attributes: true, attributeFilter: ['class'] });
-      if (done) new MutationObserver(function () { if (!done.hidden) track('form_submit_success'); }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
-      if (err) new MutationObserver(function () { if (err.classList.contains('is-on')) track('form_submit_error'); }).observe(err, { attributes: true, attributeFilter: ['class'] });
+    var step2 = $('[data-wiz="2"]', form), sent2 = false;
+    if (step2 && 'MutationObserver' in window) {
+      new MutationObserver(function () {
+        if (!sent2 && step2.classList.contains('is-on')) { sent2 = true; track('form_step_2', {}); }
+      }).observe(step2, { attributes: true, attributeFilter: ['class'] });
     }
   }
 
@@ -881,7 +876,7 @@
   var main = document.querySelector('#faq .faq-main');
   var items = Array.prototype.slice.call(document.querySelectorAll('#faq .faq-item'));
   if (!main || !items.length) return;
-  var ICONS = ['i-cap', 'i-book', 'i-shield', 'i-clock', 'i-briefcase', 'i-award', 'i-trend', 'i-bank', 'i-key'];
+  var ICONS = ['i-cap', 'i-book', 'i-cal', 'i-clipboard', 'i-filepen', 'i-shield', 'i-plane', 'i-clock', 'i-briefcase', 'i-award', 'i-trend', 'i-bank', 'i-gift', 'i-users', 'i-key'];
   var grid = document.createElement('ul'); grid.className = 'ft-grid';
   var tiles = items.map(function (it, i) {
     var q = it.querySelector('.faq-t').textContent.trim(), tag = (it.querySelector('.faq-tag') || {}).textContent || '';
@@ -894,7 +889,7 @@
         '<span class="ft-cue">See the answer<svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg></span></button>' +
       '<div class="ft-face ft-back" id="' + id + '" role="region">' +
         '<div class="ft-body"><p class="ft-bq"></p><div class="ft-a"></div>' +
-        '<div class="ft-actions"><a class="ft-cta" href="#contact" data-goto data-track="faq-tile">Talk to a counsellor<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>' +
+        '<div class="ft-actions"><a class="ft-cta" href="#contact" data-goto data-track="faq-tile" data-cta="faq-tile">Talk to a counsellor<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>' +
         '</div></div></div></div>';
     li.querySelector('.ft-tag').textContent = tag;
     li.querySelector('.ft-q').textContent = q;
@@ -918,6 +913,23 @@
     if (!short) return;
     var box = backs[i].querySelector('.ft-a'); box.innerHTML = '';
     var p = document.createElement('p'); p.textContent = short; box.appendChild(p);
+    // the short answer keeps the official sources the full answer links to
+    var seen = {}, srcs = Array.prototype.filter.call(it.querySelectorAll('.faq-a a[href^="https://"]'), function (a) {
+      var h = a.hostname.replace(/^www\./, '');
+      if (seen[h]) return false; seen[h] = 1; return true;
+    });
+    if (!srcs.length) return;
+    var sp = document.createElement('p'); sp.className = 'ft-src'; sp.appendChild(document.createTextNode('Source: '));
+    srcs.forEach(function (a, k) {
+      var l = document.createElement('a'); l.href = a.href; l.target = '_blank'; l.rel = 'noopener';
+      l.textContent = a.hostname.replace(/^www\./, '') === 'gov.uk' ? 'GOV.UK' : a.hostname.replace(/^www\./, '') === 'ucas.com' ? 'UCAS' : a.hostname;
+      if (k) sp.appendChild(document.createTextNode(', '));
+      sp.appendChild(l);
+    });
+    // the date the sources were checked, as written in the full answer
+    var when = /checked ([A-Z][a-z]+ \d{4})/.exec(it.querySelector('.faq-a').textContent);
+    if (when) sp.appendChild(document.createTextNode(' (checked ' + when[1] + ')'));
+    box.appendChild(sp);
   });
   // Phones show the questions as stacked strips instead: exactly one strip is
   // open at a time (the first to begin with) and opening another closes it.

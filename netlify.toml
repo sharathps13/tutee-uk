@@ -24,21 +24,96 @@
 # Deep links such as /universities.html are real files, so no SPA catch-all is
 # wanted here — a bad URL should 404 rather than silently render the home page.
 
+# ------------------------------------------------- repository files: 404
+# publish = "." deploys the whole repository, so the notes, tooling and local
+# preview files below would otherwise be public (and /tools/world/preview.html
+# indexable). Each is answered with the site's 404 page. These are the only
+# redirects: the pages, /assets/*, /api/*, /.netlify/*, robots.txt,
+# sitemap.xml and the favicon are untouched.
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/serve.py"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/Start%20Local%20Server.command"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/apps-script/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/scripts/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/_legacy/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.claude/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/UK%20Landing%20Page/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/UK%20Tutee%20Connect%20Landing%20Page/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # ----------------------------------------------------------------- headers
 [[headers]]
   for = "/*"
   [headers.values]
-    # The pages load no third-party scripts, styles, fonts or images — every
-    # asset is same-origin — so script-src can stay strict with no 'unsafe-inline'.
+    # Every script is same-origin, so script-src stays strict with no
+    # 'unsafe-inline'. The one exception is Google Analytics 4: googletagmanager.com
+    # (gtag.js) in script-src, and the GA collection hosts in connect-src and
+    # img-src. assets/js/analytics.js only loads it once GA_ID is set there AND
+    # the visitor accepts the consent banner; with GA_ID empty nothing is fetched.
     # style-src does need it: the markup carries 173 inline style="" attributes
     # inherited from the original design.
     Content-Security-Policy = """
       default-src 'self'; \
-      script-src 'self'; \
+      script-src 'self' https://www.googletagmanager.com; \
       style-src 'self' 'unsafe-inline'; \
-      img-src 'self' data: https://flagcdn.com https://i.guim.co.uk https://ichef.bbci.co.uk https://thepienews.b-cdn.net https://monitor.icef.com; \
+      img-src 'self' data: https://flagcdn.com https://i.guim.co.uk https://ichef.bbci.co.uk https://thepienews.b-cdn.net https://monitor.icef.com https://*.google-analytics.com https://www.googletagmanager.com; \
       font-src 'self'; \
-      connect-src 'self' https://*.supabase.co; \
+      connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; \
       form-action 'self'; \
       base-uri 'self'; \
       object-src 'none'; \

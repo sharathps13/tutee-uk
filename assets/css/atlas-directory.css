@@ -113,3 +113,20 @@ body { font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   .uni-heart::after, .uni-heart .icon, .sl-tray.is-bump, .sl-tray::before, .sl-tray::after { animation: none !important; }
 }
+
+/* Footer: destinations without a landing page yet are plain chips (not links),
+   and both offices are listed under "Talk to us". */
+.dest span { padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--ink-2); font-weight: 700; font-size: 14px; }
+@media (max-width: 760px) { .foot-col .dest span { padding: 5px 10px; font-size: 12.5px; } }
+.foot-offices { font-style: normal; display: grid; gap: 10px; margin-top: 16px; }
+.foot-offices p { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.foot-offices .icon { flex: 0 0 16px; margin-top: 2px; color: var(--maroon); }
+.foot-offices b { display: block; color: var(--ink); }
+
+/* The directory as static HTML (scripts/build-static-html.mjs): every
+   institution's name, place and type, readable without JavaScript.
+   universities.js replaces it with the cards on its first render. */
+.uni-static { grid-column: 1 / -1; columns: 3 260px; column-gap: 28px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
+.uni-static li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.uni-static b { display: block; font-weight: 700; color: var(--ink); }
+.uni-static span + span::before { content: " · "; }
