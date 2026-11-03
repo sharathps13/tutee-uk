@@ -1256,7 +1256,7 @@ html.sp-open{overflow: hidden;}
 #universities .ug-open{line-height: 0;}}
 @media (max-width: 759px){#universities{padding-block: 20px 22px;}
 #universities .ug-head{margin-bottom: 12px;}
-#universities .ug-card{padding: 9px 10px 9px 12px; gap: 1px 10px; grid-template-columns: 20px 34px minmax(0, 1fr) auto;}
+#universities .ug-card{padding: 9px 10px 9px 12px; gap: 1px 10px; grid-template-columns: 34px minmax(0, 1fr) auto;}
 #universities .ug-crest{width: 34px; height: 34px; font-size: .85rem;}
 #universities .ug-name{font-size: .88rem; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
 #universities .ug-place{font-size: .72rem;}
