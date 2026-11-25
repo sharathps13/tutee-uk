@@ -715,7 +715,16 @@ body{padding-bottom: calc(70px + env(safe-area-inset-bottom));}
 .dock-ai{padding-right: 4px;}
 .facts{grid-template-columns: minmax(0, 1fr);}
 .why-stat:nth-child(even){padding-left: 0; border-left: 0;}}
-.is-off,.is-off *,.is-off *::before,.is-off *::after{animation-play-state: paused !important;}
+/* Off-screen sections pause their endless animations. Only the elements that
+   actually loop are named: ".is-off *" made the browser restyle every element
+   of a section each time it entered or left the screen (25-40 ms on a slow
+   laptop, a visible stutter mid-scroll). Add any new endless animation here. */
+.is-off,.is-off::before,.is-off::after,
+.is-off .uk-hero-frame,.is-off .fx,.is-off .fx i,.is-off .fx::before,.is-off .uk-place-dot::after,.is-off .uk-strip-list,
+.is-off .stars,.is-off .fd-live::after,.is-off .fd-track,.is-off .gm-path path,.is-off .gm-hex,.is-off .gm-comet,
+.is-off .rl-track,.is-off .news-row,.is-off .news-live,.is-off .news-live::after,.is-off .news-card,.is-off .pulse,
+.is-off .heart::after,.is-off .heart .icon,.is-off .fc-kicker i,.is-off .fc-kicker i::after,.is-off .fc-line .icon,
+.is-off .typing span,.is-off .slfab::before{animation-play-state: paused !important;}
 @media (prefers-reduced-motion: reduce){html:not(.lenis){scroll-behavior: auto;}
 *,*::before,*::after{animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;}}
 body{transition: opacity .35s var(--e-std);}

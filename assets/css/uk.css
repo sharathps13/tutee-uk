@@ -70,7 +70,8 @@ html{scroll-padding-top: calc(var(--header-h) + 12px);}
 .uk-quote-grid{columns: 1;}
 .uk-talk{grid-template-columns: minmax(0, 1fr);}}
 :root{--ease-out: cubic-bezier(.16, 1, .3, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1);}
-.motion .rv{opacity: 0; transition: opacity .8s var(--ease-out), transform .9s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); will-change: opacity, transform;}
+.motion .rv{opacity: 0; transition: opacity .8s var(--ease-out), transform .9s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms);}
+/* no permanent will-change: it kept ~46 large blocks as separate GPU layers for the whole visit (slow scrolling on integrated graphics); the browser promotes them by itself for the length of the reveal */
 .motion .rv-up{transform: translateY(36px);}
 .motion .rv-left{transform: translateX(-44px);}
 .motion .rv-right{transform: translateX(44px);}
@@ -150,7 +151,7 @@ html{scroll-padding-top: calc(var(--header-h) + 12px);}
 .uk-h1 > span{display: block;}
 .uk-h1-pre{font-weight: 600; font-size: clamp(1.3rem, 2.2vw, 2rem); line-height: 1; color: rgba(255, 255, 255, .92);}
 .uk-h1-big{margin: .02em auto .04em; font-weight: 800; font-stretch: 85%; font-size: clamp(7rem, min(20vw, 30vh), 18rem); line-height: .82; letter-spacing: -.06em; text-shadow: none;
-  color: #fff; background-color: #fff; background-image: url("../img/hero/flag-uk-1600.webp"); background-image: image-set(url("../img/hero/flag-uk-1600.webp") 1x, url("../img/hero/flag-uk-2400.webp") 2x); background-size: 140% auto; background-position: 30% 40%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));}
+  color: #fff; background-color: #fff; background-image: url("../img/hero/flag-uk-1600.webp"); background-size: 140% auto; background-position: 30% 40%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));}
 .uk-h1-post{font-weight: 700; font-stretch: 92%; font-size: clamp(1.8rem, min(3.3vw, 5.4vh), 3.1rem); line-height: 1.04; text-wrap: balance;}
 .uk-h1-post em{font-style: normal; color: #ff9b8f;}
 .uk-hero-sub{margin: 14px auto 0; max-width: 50ch; font-size: clamp(1rem, 1.1vw, 1.1rem); line-height: 1.6; color: rgba(255, 255, 255, .86); text-shadow: 0 1px 14px rgba(8, 18, 42, .8);}
@@ -393,6 +394,11 @@ html:not(.motion) .fx-sweep,html:not(.motion) .fx-clock{display: none;}
 .ug-lead .shortlist-bar{flex-direction: column; align-items: stretch; margin: 6px 0 0; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, .1); color: #fff;}
 .ug-lead .shortlist-bar .icon{color: #ff9b8f;}
 .ug-lead .shortlist-bar .btn{justify-content: center;}
+/* the count and the button sit centred in the box; the button may shrink
+   (it was wider than the box, so it ran past the right padding) */
+.ug-lead .shortlist-bar > span{justify-content: center;}
+.ug-lead .shortlist-bar{padding: 12px 10px;}
+.ug-lead .shortlist-bar > .btn{min-width: 0; width: 100%; padding-inline: 10px; gap: 6px; white-space: normal; text-align: center;}
 .ug-all{display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .14); font-weight: 700; font-size: .9rem; color: #fff; text-decoration: none;}
 .ug-all:hover{color: #ff9b8f;}
 .ug-all .icon{transition: transform .3s var(--ease-out);}
@@ -554,7 +560,7 @@ html:not(.motion) .uk-funding .fd-track{flex-wrap: wrap;}
 .ug-lead-big{font-size: 3.8rem;}
 .ug-card{padding: 20px 20px 16px;}
 .uk-quote-grid .quote{padding: 18px 18px 14px; gap: 10px;}
-.wh{--z1: #c8102e; --z2: #2a5bd7; --z3: #0d9488; overflow: clip; isolation: isolate;}
+.wh{--z1: #c8102e; --z2: #2a5bd7; --z3: #0d9488; --z1t: var(--red-on-night); --z2t: #9db8ff; --z3t: var(--z3); overflow: clip; isolation: isolate;}
 .wh::before{content: ""; position: absolute; right: -10%; top: 50%; width: 60vw; max-width: 900px; aspect-ratio: 1; translate: 0 -50%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(200, 16, 46, .18), rgba(42, 91, 215, .08) 45%, transparent 68%); pointer-events: none;}
 .wh-wrap{display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: center;}
 .wh-intro{display: flex; flex-direction: column; align-items: flex-start; gap: 16px;}
@@ -563,9 +569,9 @@ html:not(.motion) .uk-funding .fd-track{flex-wrap: wrap;}
 .wh-legend li{display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 12px; font-size: .95rem; color: #fff;}
 .wh-legend i{width: 14px; height: 14px; border-radius: 4px;}
 .wh-legend span{justify-self: start; font-size: .8rem; font-weight: 600; color: rgba(255, 255, 255, .55);}
-.wh-z1{--c: var(--z1);}
-.wh-z2{--c: var(--z2);}
-.wh-z3{--c: var(--z3);}
+.wh-z1{--c: var(--z1); --ct: var(--z1t);}
+.wh-z2{--c: var(--z2); --ct: var(--z2t);}
+.wh-z3{--c: var(--z3); --ct: var(--z3t);}
 .wh-legend i{background: var(--c); box-shadow: 0 0 12px var(--c);}
 .wh-dial{justify-self: center; width: min(100%, 600px);}
 .wh-ring{position: relative; aspect-ratio: 1;}
@@ -585,7 +591,8 @@ html:not(.motion) .uk-funding .fd-track{flex-wrap: wrap;}
 .wh-center{position: absolute; inset: 18%; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #182c62, #0b1a3a 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 30px 60px -30px rgba(0, 0, 0, .9);}
 .wh-panel{display: flex; flex-direction: column; align-items: center; gap: 6px; width: 78%; text-align: center;}
 .wh-panel[hidden]{display: none;}
-.wh-stage{font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--c); filter: brightness(1.35);}
+/* Phase 14: the label uses its zone's light text colour (--ct), at least 5:1 on the navy centre */
+.wh-stage{font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ct, var(--c)); filter: brightness(1.35);}
 .wh-n{font-family: var(--display); font-weight: 800; font-size: 1rem; color: rgba(255, 255, 255, .6);}
 .wh-n span{font-weight: 600;}
 .wh-panel h3{font-family: var(--display); font-weight: 700; font-size: clamp(1.3rem, 2.1vw, 1.75rem); line-height: 1.12; letter-spacing: -.02em; color: #fff;}
@@ -993,7 +1000,7 @@ html.sp-open{overflow: hidden;}
 #contact .contact-copy{position: relative; isolation: isolate; color: #fff; padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; gap: 16px; overflow: hidden;}
 #contact .ct-photo{position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transform: scale(1.05);}
 #contact .contact-copy::before{content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(160deg, rgba(11,27,58,.78) 0%, rgba(11,27,58,.9) 55%, rgba(11,27,58,.97) 100%), radial-gradient(60% 50% at 0% 100%, rgba(200,16,46,.45), transparent 70%); background-blend-mode: normal;}
-#contact .contact-copy .uk-eyebrow{align-self: flex-start;}
+#contact .contact-copy .uk-eyebrow{align-self: flex-start; background: var(--night);}
 #contact .contact-copy .uk-h2{color: #fff; margin: 0;}
 #contact .contact-copy .uk-lead{color: rgba(255,255,255,.82); margin: 0;}
 #contact .ct-stamp{position: absolute; top: clamp(20px, 3vw, 32px); right: clamp(20px, 3vw, 32px); width: 92px; height: 92px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.55); display: grid; place-content: center; text-align: center; transform: rotate(-12deg); color: #fff;}
@@ -1017,7 +1024,7 @@ html.sp-open{overflow: hidden;}
 #contact .ticket-brand{display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #0b1b3a;}
 #contact .ticket-class{font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #c8102e; padding: 4px 10px; border-radius: 999px;}
 #contact .ticket-data{display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 6px 18px; margin: 0;}
-#contact .ticket-data dt{font-size: .64rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8a93a6;}
+#contact .ticket-data dt{font-size: .64rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);}
 #contact .ticket-data dd{margin: 2px 0 0; font-family: var(--font-display, Georgia, serif); font-weight: 700; font-size: 1rem; color: #0b1b3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 #contact [data-lead-form]{padding: clamp(22px, 3vw, 34px) clamp(24px, 3.4vw, 40px) clamp(26px, 3.4vw, 38px); flex: 1;}
 #contact .btn-red{box-shadow: 0 16px 30px -16px rgba(200,16,46,.75);}
@@ -1281,7 +1288,7 @@ html.sp-open{overflow: hidden;}
 #scholarships .uk-head .uk-lead{display: none;}
 #scholarships .fd-main{display: flex; flex-direction: column; gap: 10px; margin: 0;}
 #scholarships .fd-explore{display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0;}
-#scholarships .fd-tabs{display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; border: 0;}
+#scholarships .fd-tabs{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; border: 0;}
 #scholarships .fd-tabs button{min-height: 0; height: 46px; padding: 0; border-radius: 12px; display: grid; place-items: center;}
 #scholarships .fd-tab-t{position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;}
 #scholarships .fd-tab-ic{width: auto; height: auto; margin: 0; background: none; box-shadow: none;}
@@ -2081,7 +2088,7 @@ html.sp-open{overflow: hidden;}
 .site-footer .fc-line .icon{position: relative; padding: 0 6px; background: #f7f3ea; box-sizing: content-box; animation: fcFly 4s ease-in-out infinite;}
 @keyframes fcFly{0%,100%{transform: translateX(-30%);} 50%{transform: translateX(30%);}}
 .site-footer .fc-data{display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0;}
-.site-footer .fc-data dt{font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #8a93a6;}
+.site-footer .fc-data dt{font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);}
 .site-footer .fc-data dd{margin: 3px 0 0; font-family: var(--font-display, Georgia, serif); font-weight: 700; font-size: 1.02rem; color: #0b1b3a;}
 .site-footer .fc-btn{width: 100%; justify-content: center; min-height: 52px;}
 @media (max-width: 860px){.site-footer .foot-cta.fc{grid-template-columns: 1fr;}
@@ -2508,3 +2515,494 @@ html.sp-open{overflow: hidden;}
    consultants in Chennai & Dubai."), a longer line than the old slogan, so it
    is set a little smaller to keep the hero's height. */
 .uk-h1-post{font-size: clamp(1.4rem, min(2.9vw, 4.8vh), 2.7rem);}
+
+/* ------------------------------------------------------------------
+   Plan your application (#plan), Phase 10 (12 Nov 2026).
+   Replaces the Phase 5 ledger. Top: the order of an application as a line
+   diagram, like the strip map above a train door (the red line is the
+   route, ticks are stops, the ring is the interchange where an accepted
+   offer becomes a CAS, the bar is the terminus). Below: the three answers
+   as broadsheet columns under a heavy rule, hairline column rules between
+   them, sources aligned along the foot. Text unchanged. A night chapter
+   (.uk-dark) with the strip map as a lit paper panel, so it breaks the run of
+   light chapters between Settle and the FAQ.
+   Phones: the line turns vertical and the columns stack.
+   ------------------------------------------------------------------ */
+#plan .pl-head{margin-bottom: clamp(22px, 3vw, 34px);}
+#plan .uk-h2{max-width: 30ch;}
+#plan .pl-board{position: relative; padding: clamp(18px, 2.2vw, 26px) clamp(18px, 2.8vw, 36px) clamp(22px, 2.6vw, 30px); border: 1px solid var(--rule); border-radius: var(--r-s, 4px); background: var(--paper); box-shadow: var(--shadow-card);}
+#plan .pl-board-k{display: flex; align-items: center; gap: 10px; margin: 0 0 clamp(20px, 2.6vw, 28px); font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3);}
+#plan .pl-board-dot{flex: none; width: 26px; height: 6px; border-radius: 3px; background: var(--red);}
+#plan .pl-line{--lw: 6px; --mk: 28px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none;}
+#plan .pl-line li{position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: calc(var(--mk) + 14px) 18px 0 0;}
+#plan .pl-line b{font-family: var(--display); font-weight: 700; font-size: 1.06rem; line-height: 1.2; letter-spacing: -.01em; color: var(--ink);}
+#plan .pl-line small{font-size: .86rem; line-height: 1.45; color: var(--ink-2);}
+/* the line: one segment per stop, butted edge to edge */
+#plan .pl-line li::before{content: ""; position: absolute; left: 0; right: 0; top: calc(var(--mk) / 2 - var(--lw) / 2); height: var(--lw); background: var(--red);}
+#plan .pl-line li:first-child::before{left: 2px; border-radius: 3px 0 0 3px;}
+#plan .pl-line li.is-end::before{right: auto; width: 6px;}
+/* stops: a tick below the line */
+#plan .pl-line li::after{content: ""; position: absolute; left: 2px; top: calc(var(--mk) / 2 + var(--lw) / 2); width: 6px; height: 9px; background: var(--red);}
+/* interchange: a ring on the line */
+#plan .pl-line li.is-x::after{left: -6px; top: 0; width: var(--mk); height: var(--mk); box-sizing: border-box; border: 5px solid var(--ink); border-radius: 50%; background: var(--paper);}
+/* terminus: a bar across the line */
+#plan .pl-line li.is-end::after{left: 0; top: calc(var(--mk) / 2 - 11px); width: 6px; height: 22px; border-radius: 1px;}
+#plan .pl-line li.is-end b{color: var(--red-2);}
+
+/* the three answers as columns */
+#plan .plan-grid{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: clamp(28px, 3.6vw, 44px); padding: 0; border: 0; border-top: 3px solid var(--on-night); border-bottom: 1px solid var(--rule-night); border-radius: 0; background: none; box-shadow: none;}
+#plan .plan-card{position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: clamp(20px, 2.2vw, 28px) clamp(18px, 2.4vw, 32px) clamp(18px, 2vw, 24px); border: 0; border-radius: 0; background: none; box-shadow: none; transition: none;}
+#plan .plan-card + .plan-card{border-top: 0; border-left: 1px solid var(--rule-night);}
+#plan .plan-card:first-child{padding-left: 0;}
+#plan .plan-card:last-child{padding-right: 0;}
+#plan .p5-step{display: flex; align-items: center; justify-content: space-between; gap: 12px;}
+#plan .p5-n{order: 1; min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; font-family: var(--display); font-weight: 300; font-size: clamp(2.4rem, 3.4vw, 3.2rem); line-height: .9; letter-spacing: -.04em; color: var(--gold-on-night);}
+#plan .p5-ico{order: 2; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--rule-night); border-radius: 50%; background: rgba(243, 239, 230, .06); color: var(--on-night-2);}
+#plan .plan-card h3{margin: 0; padding: 0; font-family: var(--display); font-weight: 700; font-size: var(--t-h3); line-height: 1.2; letter-spacing: -.02em; color: #fff; text-wrap: balance;}
+#plan .plan-card p{margin: 0; max-width: 62ch; font-size: .95rem; line-height: 1.62; color: var(--on-night-2);}
+#plan .plan-card .plan-src{max-width: none; margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--rule-night); font-size: .8rem; line-height: 1.5; color: var(--on-night-3);}
+#plan .plan-src a{color: var(--red-on-night); font-weight: 700; text-decoration: underline; text-underline-offset: 2px;}
+#plan .plan-cta{margin: clamp(24px, 3vw, 34px) 0 0; text-align: center;}
+@media (max-width: 1099px){
+  #plan .plan-grid{grid-template-columns: minmax(0, 1fr);}
+  #plan .plan-card{display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); column-gap: 32px; row-gap: 10px; align-items: start; padding: 24px 0;}
+  #plan .plan-card + .plan-card{border-left: 0; border-top: 1px solid var(--rule-night);}
+  #plan .p5-step{grid-column: 1; grid-row: 1; justify-content: flex-start; gap: 16px;}
+  #plan .plan-card h3{grid-column: 1; grid-row: 2 / span 2;}
+  #plan .plan-card p{grid-column: 2;}
+  #plan .plan-card > p:not(.plan-src){grid-row: 1 / span 2;}
+  #plan .plan-card .plan-src{grid-row: 3; margin-top: 0;}
+}
+@media (max-width: 759px){
+  #plan .pl-board{padding: 18px 16px 6px;}
+  #plan .pl-board-k{margin-bottom: 18px;}
+  #plan .pl-line{--mk: 26px; grid-template-columns: minmax(0, 1fr);}
+  #plan .pl-line li{padding: 2px 0 20px 46px;}
+  #plan .pl-line li::before{left: calc(13px - var(--lw) / 2); right: auto; top: 0; bottom: 0; width: var(--lw); height: auto;}
+  #plan .pl-line li:first-child::before{left: calc(13px - var(--lw) / 2); top: 8px; border-radius: 3px 3px 0 0;}
+  #plan .pl-line li.is-end::before{bottom: auto; height: 12px; width: var(--lw);}
+  #plan .pl-line li::after{left: calc(13px + var(--lw) / 2); top: 9px; width: 9px; height: 6px;}
+  #plan .pl-line li.is-x::after{left: 0; top: 0;}
+  #plan .pl-line li.is-end::after{left: 2px; top: 9px; width: 22px; height: 6px;}
+  #plan .plan-card{display: flex; flex-direction: column; align-items: stretch; padding: 22px 0;}
+  #plan .p5-step{justify-content: space-between;}
+  #plan .plan-card .plan-src{margin-top: 4px;}
+  #plan .plan-cta .btn{width: 100%; justify-content: center;}
+}
+
+/* ------------------------------------------------------------------
+   Family and dependants (#relocate .family.fm), Phase 10 (12 Nov 2026).
+   Was squeezed into a one-line bar beside the settlement game, with the
+   rules and the help list hidden. Now its own paper panel: the Notting Hill
+   photo as a tall column, then a two-column rule ("can join" / "cannot join
+   as dependants", restated from the FAQ answer) under a heavy ink rule, and
+   the three ways we help. Light, to set it apart from the two night panels
+   above. Phones: photo banner, columns stacked.
+   ------------------------------------------------------------------ */
+#relocate .family.fm{display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); align-items: stretch; gap: 0; margin-top: clamp(28px, 3.6vw, 44px); padding: 0; min-height: 0; border: 1px solid var(--rule); border-radius: 20px; overflow: hidden; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-card);}
+#relocate .fm .fm-photo{position: relative; min-height: 100%; margin: 0; background: var(--chalk-2);}
+#relocate .fm .fm-photo picture{display: block; position: absolute; inset: 0;}
+#relocate .fm .fm-photo img{display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;}
+#relocate .fm .family-copy{display: block; flex: none; width: auto; padding: clamp(24px, 3vw, 40px) clamp(22px, 3.2vw, 44px);}
+#relocate .fm .fm-k,#relocate .fm .fm-sub{display: block; margin: 0; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;}
+#relocate .fm .fm-k{margin-bottom: 8px; color: var(--brass-ink);}
+#relocate .fm .fm-sub{margin-top: 22px; color: var(--ink-3);}
+#relocate .fm .family-copy h3{flex: none; margin: 0; font-size: clamp(1.45rem, 2.2vw, 1.9rem); line-height: 1.12; color: var(--ink);}
+#relocate .fm .family-copy > p:not(.fm-k):not(.fm-sub){display: block; margin: 10px 0 0; max-width: 66ch; overflow: visible; -webkit-line-clamp: unset; font-size: .96rem; line-height: 1.6; color: var(--ink-2);}
+#relocate .fm .family-copy b{color: var(--ink);}
+#relocate .fm .family-copy > p a{color: var(--red-2);}
+#relocate .fm .fm-rule{display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: 20px 0 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule-2);}
+#relocate .fm .fm-col{padding: 14px 20px 12px 0;}
+#relocate .fm .fm-col + .fm-col{padding: 14px 0 12px 20px; border-left: 1px solid var(--rule-2);}
+#relocate .fm .fm-col h4{display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; font-family: var(--display); font-weight: 700; font-size: 1.02rem; line-height: 1.3; letter-spacing: -.01em; color: var(--ink);}
+#relocate .fm .fm-col h4 .icon{flex: none; width: 22px; height: 22px; padding: 4px; box-sizing: border-box; border-radius: 50%; stroke-width: 3;}
+#relocate .fm .fm-yes h4 .icon{background: var(--ok-soft); color: var(--ok);}
+#relocate .fm .fm-no h4 .icon{background: var(--chalk-2); color: var(--ink-2);}
+#relocate .fm .fm-col ul{display: grid; gap: 6px; margin: 0; padding: 0 0 0 32px; list-style: none;}
+#relocate .fm .fm-col li{position: relative; font-size: .92rem; line-height: 1.45; color: var(--ink-2);}
+#relocate .fm .fm-col li::before{content: ""; position: absolute; left: -18px; top: .66em; width: 9px; height: 2px; background: var(--ink-3);}
+#relocate .fm .fm-yes li::before{background: var(--ok);}
+#relocate .fm .fm-when{grid-column: 1 / -1; margin: 0; padding: 8px 0 10px; border-top: 1px dashed var(--rule-2); font-size: .8rem; line-height: 1.45; color: var(--ink-3);}
+#relocate .fm .family-copy > .ticks{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 10px 0 24px;}
+#relocate .fm .ticks li p{font-size: .88rem; line-height: 1.5; color: var(--ink-2);}
+#relocate .fm .ticks b{color: var(--ink);}
+#relocate .fm .ticks .icon{color: var(--ok);}
+#relocate .fm .family-copy .btn{flex: none; margin: 0;}
+@media (max-width: 1099px){
+  #relocate .family.fm{grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr);}
+  #relocate .fm .family-copy > .ticks{grid-template-columns: minmax(0, 1fr); gap: 10px;}
+}
+@media (max-width: 759px){
+  #relocate .family.fm{display: flex; flex-direction: column; margin-top: 14px; border-radius: 16px;}
+  #relocate .fm .fm-photo{min-height: 0; aspect-ratio: 16 / 7;}
+  #relocate .fm .family-copy{padding: 18px 16px 20px;}
+  #relocate .fm .fm-rule{grid-template-columns: minmax(0, 1fr);}
+  #relocate .fm .fm-col,#relocate .fm .fm-col + .fm-col{padding: 12px 0 10px;}
+  #relocate .fm .fm-col + .fm-col{border-left: 0; border-top: 1px solid var(--rule-2);}
+  #relocate .fm .family-copy .btn{display: flex; width: 100%; justify-content: center; white-space: normal; text-align: center;}
+}
+
+/* ------------------------------------------------------------------
+   Hero. "UK" is filled with the waving Union flag photo (Nov 2026, at the
+   user's request): the U in red silk, the K's lower right folding into the
+   white and blue. The box hugs the two letters (fit-content) and the crop is
+   set relative to that box, so the same part of the flag shows at every
+   font size. The crop is fixed (no pan) so the look stays as designed. With
+   reduced motion the "Aim for" strip stays on one line (it scrolls
+   sideways) instead of wrapping into three rows under the photo caption.
+   ------------------------------------------------------------------ */
+.uk-h1-big{width: fit-content; margin-left: auto; margin-right: auto; padding-right: .06em;
+  background-image: url("../img/hero/flag-uk-1600.webp");
+  background-size: auto 236%; background-position: 40% 62%; background-color: #c8102e;}
+.motion .uk-h1-big{animation: none;}
+html:not(.motion) .uk-strip-list{flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; max-height: none; overflow-x: auto; scrollbar-width: none; align-self: stretch;}
+html:not(.motion) .uk-strip-list::-webkit-scrollbar{display: none;}
+
+/* Settle, tablets (Phase 10): the stage panel's rules ran under its
+   Previous/Next buttons because the pair was held to a fixed height. The
+   pair now grows with the panel's content (minimum unchanged). */
+@media (min-width: 760px) and (max-width: 1099px){
+  #relocate .hs-wrap{height: auto; min-height: clamp(380px, calc(100vh - 72px - 400px), 600px);}
+  #relocate .gm,#relocate .hs-detail{height: auto;}
+}
+
+/* ------------------------------------------------------------------
+   Why the UK, Phase 10. The big figures (1 year, 2 years, 4 nations) are set
+   in light Oxford-navy display type instead of a red-to-flag-blue gradient,
+   and the twelve-month bar is brass (red stays for actions and the route). Phones: the three facts become a
+   numbered list with their sentences, which were hidden (the Graduate Route
+   dates among them), instead of three tiles showing only a title.
+   ------------------------------------------------------------------ */
+.wy-num{font-weight: 300; letter-spacing: -.045em; background: none; color: var(--ink); -webkit-text-fill-color: var(--ink);}
+.wy-months i{background: var(--brass);}
+.wy-route li::before{box-shadow: inset 0 0 0 3px var(--ink);}
+.wy-route li:not(:last-child)::after{background: linear-gradient(90deg, var(--ink), var(--red));}
+.wy-route li.is-work{color: var(--red-2);}
+.wy-route li.is-work::before{background: var(--red); box-shadow: 0 0 0 4px rgba(198, 42, 31, .18);}
+@media (max-width: 759px){
+  #why-uk .wy-bento{grid-template-columns: minmax(0, 1fr);}
+  #why-uk .wy-card:not(.wy-cta){display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: start; padding: 14px 16px 15px;}
+  #why-uk .wy-card:not(.wy-cta) > .wy-num{grid-row: 1 / span 2; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 2.7rem;}
+  #why-uk .wy-card:not(.wy-cta) h3{grid-column: 2; padding-top: 4px; font-size: 1rem;}
+  #why-uk .wy-card:not(.wy-cta) > p:not(.wy-num):not(.wy-scale){display: block; grid-column: 2; font-size: .88rem; line-height: 1.5;}
+}
+
+/* ------------------------------------------------------------------
+   Final visual QA (Phase 10, 14 Nov 2026).
+   ------------------------------------------------------------------ */
+/* Type: --font-display was never defined (the Atlas token is --display), so
+   the FAQ tiles, the enquiry ticket, the stamp, the boarding pass and the
+   FAQ "?" fell back to Georgia. Point the old name at the Atlas display face. */
+:root{--font-display: var(--display);}
+
+/* Hero: "UK" is the largest thing in the first screen (the LCP element). It
+   now paints with the first frame instead of fading in 0.55 s after the
+   scripts run; it keeps a short settle (transform only) while the lines
+   around it still rise in. */
+.motion .uk-h1 > .uk-h1-big{opacity: 1; transform: translateY(14px) scale(.97);}
+.motion .uk-hero.is-in .uk-h1 > .uk-h1-big{transform: none; transition: transform 1.2s var(--ease-out); transition-delay: 0s;}
+
+/* Hero on 320-379 px phones: the kicker broke into a two-line block and the
+   third proof line wrapped away from its tick. Both stay on one line. */
+@media (max-width: 379px){
+  .uk-kicker{gap: 7px; padding: 5px 12px 5px 5px; font-size: .7rem; letter-spacing: .01em;}
+  .uk-kicker > span{white-space: nowrap;}
+  .uk-kicker-flag{width: 26px; height: 13px;}
+  .uk-proof li{font-size: .75rem;}
+}
+
+/* Settle, tablet and desktop: the stage panel was held to a viewport-based
+   height, so on screens up to 960 px tall "How we help" (and on short ones
+   the "Next" line and the section lead) were hidden to make it fit. The
+   pair now grows with its content; the four stage panels share one grid
+   cell, so the height is that of the longest stage and does not jump when
+   the visitor changes stage. */
+@media (min-width: 760px){
+  #relocate .gm,#relocate .hs-detail{height: auto;}
+  #relocate .hs-detail{display: grid; grid-template-rows: 1fr auto auto;}
+  #relocate .hs-detail > .hs-panel{grid-area: 1 / 1; align-self: start;}
+  /* atlas.css hides [hidden] with !important; the hidden stages keep
+     their space but stay invisible, unfocusable and out of the a11y tree. */
+  #relocate .hs-detail > .hs-panel[hidden]{display: block !important; visibility: hidden;}
+  #relocate .hs-detail > .hs-detail-foot{grid-row: 2; grid-column: 1;}
+  #relocate .hs-detail > .hs-checked{grid-row: 3; grid-column: 1;}
+  #relocate .hs-detail .hs-panel > .hs-p-sub,#relocate .hs-detail .hs-panel > .hs-help{display: block;}
+  #relocate .hs-detail .hs-panel > .hs-next{display: flex;}
+  #relocate .hs-detail .hs-panel > .hs-p-k{display: block;}
+}
+@media (min-width: 1100px){
+  #relocate .hs-wrap{height: auto; min-height: 400px;}
+}
+@media (min-width: 1100px) and (max-height: 820px){
+  #relocate .uk-head{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);}
+  #relocate .uk-head .uk-h2{grid-column: 1; max-width: 20ch;}
+  #relocate .uk-head .uk-lead{display: block;}
+  #relocate .gm-txt small{display: block;}
+}
+/* Settle game header: "1 / 4 levels explored" ran past the card edge on
+   tablets and 320 px phones. The decorative bar gives way (the count says
+   the same thing) and the title is set a little smaller on tablets. */
+@media (min-width: 760px) and (max-width: 1099px){
+  #relocate .gm-top{gap: 10px; padding-inline: 16px;}
+  #relocate .gm-title{font-size: .8rem; letter-spacing: .03em;}
+  #relocate .gm-xp{display: none;}
+}
+@media (max-width: 379px){#relocate .gm-xp{display: none;}}
+@media (max-width: 359px){
+  #relocate .gm-title{gap: 5px; font-size: .66rem; letter-spacing: .02em;}
+  #relocate .gm-score{font-size: .68rem;}
+}
+
+/* Funding: below 1200 px the finder card is no longer sticky, so its top bar
+   was positioned against the whole section and drew a stray line above the
+   heading. Keep the card as the bar's containing block. */
+@media (max-width: 1199px){.fd-finder{position: relative; top: auto;}}
+
+/* Contact, tablets: the shared Atlas rule capped the copy panel at 640 px,
+   leaving a white strip beside the dark panel inside the card. */
+#contact .contact-copy{max-width: none;}
+/* With the wider panel the three contact cards fitted one row and the email
+   address ran past its card; the email card keeps a row of its own. */
+#contact .uk-talk a[href^="mailto:"]{flex-basis: 260px;}
+
+/* Universities, desktop: "12 universities" repeated the "All cities 12" chip
+   and pushed the last city chips out of the bar, so Glasgow's count was cut
+   and Durham hidden. The count stays for screen readers (it is a live
+   region); the chips get the full bar (all ten fit from 1200 px), and below
+   that a fade marks the edge of the scrolling row. */
+@media (min-width: 760px){
+  #universities .ug-count{position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;}
+  #universities .ug-filter{flex: 1 1 auto; min-width: 0;}
+  #universities .ug-filter button{padding-inline: 9px;}
+}
+@media (min-width: 760px) and (max-width: 1199px){
+  #universities .ug-filter{padding-right: 40px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);}
+}
+
+/* FAQ strips on phones: each closed strip was held to 28-42 px, so on
+   short phones two-line questions ran into the strip edges. Strips now grow
+   to fit their question, with a 44 px minimum touch height. */
+@media (max-width: 759px){
+  #faq .ft-grid > .ft:not(.is-turned){flex: 0 0 auto; max-height: none;}
+  #faq .ft-grid > .ft:not(.is-turned) > .ft-in{height: auto;}
+  #faq .ft-grid .ft:not(.is-turned) > .ft-in > .ft-front{height: auto; min-height: 44px; padding-block: 6px;}
+}
+
+/* ------------------------------------------------------------------
+   Phase 13 (20 Nov 2026): compact structure, same Atlas look.
+   1. How it works (#journey) now ends with "Plan your application"
+      (div#plan.pf, formerly its own night chapter): a heavy rule, the
+      heading on the left and a ledger of three closed rows on the right
+      (native <details>), hairlines between them, the step number in light
+      gold display type and a red +/- ring for the control. The #plan rules
+      above still style the strip map, step numbers and source links inside.
+   2. Relocating with your family (#relocate .fm): the two dependant cases
+      and "How we help" sit behind one row (details.fm-more); the heading,
+      the paragraph with its GOV.UK source and the button stay visible.
+   3. FAQ: tiles 10-15 (.ft-extra) stay hidden while #faq has .is-short
+      (in the markup); "More questions (6)" ([data-faq-more], atlas.js)
+      shows them. Without the tiles (no JS) the button stays hidden.
+   Colours from tokens; red marks the controls.
+   ------------------------------------------------------------------ */
+/* the +/- ring shared by the new rows: two bars in currentColor */
+.fold-x{position: relative; flex: none; display: block; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; transition: background-color .25s, box-shadow .25s, color .25s;}
+.fold-x::before,.fold-x::after{content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 1px; background: currentColor; transition: transform .3s var(--ease-out);}
+.fold-x::after{transform: rotate(90deg);}
+details[open] > summary .fold-x::after{transform: rotate(0deg);}
+summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); color: var(--on-night);}
+@media (prefers-reduced-motion: reduce){.fold-x,.fold-x::before,.fold-x::after{transition: none;}}
+
+/* 1. the plan ledger under the wheel */
+/* The section's decorative glow (.wh::before) is centred on the section, so
+   it moves by half of what a row adds when it opens; as the browser's scroll
+   anchor it then pulled the page up by that much. It is never the anchor. */
+#journey.wh::before{overflow-anchor: none;}
+#journey .pf{--pf-n: 88px; --pf-g: clamp(14px, 1.6vw, 22px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: clamp(40px, 5.6vw, 80px); border-top: 3px solid var(--on-night);}
+#journey .pf-head{grid-column: 1; grid-row: 1 / span 2; padding-top: clamp(18px, 2.2vw, 26px);}
+#journey .pf-k{margin: 0 0 10px; font-size: var(--t-label); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-on-night);}
+#journey .pf-title{margin: 0; max-width: 22ch; font-family: var(--display); font-weight: 700; font-stretch: 94%; font-size: clamp(1.35rem, 2.1vw, 1.9rem); line-height: 1.12; letter-spacing: -.02em; color: var(--on-night); text-wrap: balance;}
+#journey .pf-rows{grid-column: 2;}
+#journey .pf-row{border-bottom: 1px solid var(--rule-night);}
+#journey .pf-row > summary{display: grid; grid-template-columns: var(--pf-n) minmax(0, 1fr) auto; align-items: center; column-gap: var(--pf-g); min-height: 64px; padding: 14px 0; color: var(--red-on-night); cursor: pointer; list-style: none;}
+#journey .pf-row > summary::-webkit-details-marker{display: none;}
+#journey .pf-row > summary > h4{grid-column: 2; grid-row: 1; margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(1.02rem, 1.2vw, 1.16rem); line-height: 1.25; letter-spacing: -.01em; color: var(--on-night); text-wrap: balance;}
+#journey .pf-row > summary:hover > h4{text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;}
+#plan .pf-row > summary > .p5-step{grid-column: 1; grid-row: 1; justify-content: flex-start; gap: 12px;}
+#plan .pf-row > summary .p5-n{order: 0; font-size: clamp(1.7rem, 2.2vw, 2.05rem);}
+#plan .pf-row > summary .p5-ico{order: 1; width: 34px; height: 34px;}
+#plan .pf-row > summary .p5-ico svg{width: 17px; height: 17px;}
+#journey .pf-row > summary > .fold-x{grid-column: 3; grid-row: 1;}
+#journey .pf-body{padding: 0 0 clamp(20px, 2.4vw, 28px) calc(var(--pf-n) + var(--pf-g));}
+#journey .pf-body > p{margin: 0; max-width: 66ch; font-size: .95rem; line-height: 1.62; color: var(--on-night-2);}
+#journey .pf-body > p.plan-src{margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule-night); font-size: .8rem; line-height: 1.5; color: var(--on-night-3);}
+#journey .pf-body > .pl-board{margin: 4px 0 20px calc(-1 * (var(--pf-n) + var(--pf-g)));}
+@media (min-width: 1100px){#plan .pf-body .pl-line li{padding-right: 10px;} #plan .pf-body .pl-line b{font-size: .98rem;} #plan .pf-body .pl-line small{font-size: .8rem;}}
+#plan .plan-cta{grid-column: 2; margin: clamp(20px, 2.4vw, 28px) 0 0; text-align: left;}
+@media (max-width: 1099px){
+  #journey .pf{grid-template-columns: minmax(0, 1fr);}
+  #journey .pf-head{grid-row: auto; padding: 18px 0 16px;}
+  #journey .pf-rows{grid-column: 1; border-top: 1px solid var(--rule-night);}
+  #plan .plan-cta{grid-column: 1;}
+}
+@media (max-width: 759px){
+  #journey .pf{--pf-n: 2.6rem; --pf-g: 12px; margin-top: 28px;}
+  #journey .pf-row > summary{min-height: 56px; padding: 10px 0;}
+  #journey .pf-row > summary > h4{font-size: 1rem;}
+  #plan .pf-row > summary .p5-ico{display: none;}
+  #plan .pf-row > summary .p5-n{font-size: 1.7rem;}
+  #journey .pf-body{padding-left: 0;}
+  #journey .pf-body > .pl-board{margin-left: 0;}
+}
+
+/* 2. family: the two cases and "How we help" behind one row */
+#relocate .fm .fm-more{margin: 18px 0 0;}
+#relocate .fm .fm-more > summary{display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 10px 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule-2); color: var(--red); cursor: pointer; list-style: none;}
+#relocate .fm .fm-more > summary::-webkit-details-marker{display: none;}
+#relocate .fm .fm-more-t{font-family: var(--display); font-weight: 700; font-size: 1.02rem; line-height: 1.3; letter-spacing: -.01em; color: var(--ink);}
+#relocate .fm .fm-more > summary:hover .fm-more-t{text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;}
+#relocate .fm .fm-more .fm-rule{margin: 0; border-top: 0;}
+#relocate .fm .fm-more .ticks{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 10px 0 4px;}
+#relocate .fm .fm-more + .btn{margin-top: 22px;}
+@media (max-width: 1099px){#relocate .fm .fm-more .ticks{grid-template-columns: minmax(0, 1fr); gap: 10px;}}
+
+/* 3. FAQ: nine tiles, then "More questions (6)" */
+#faq.is-short .ft-grid > .ft.ft-extra,#faq.is-short .ft-dots > .ft-extra{display: none;}
+#faq .ft-more{display: flex; flex: none; width: fit-content; margin: clamp(16px, 2.6svh, 28px) auto 0;}
+#faq .ft-more[hidden],#faq:not(:has(.ft-grid)) .ft-more{display: none !important;}
+@media (max-width: 759px){#faq .ft-more{width: 100%; margin-top: 10px;}}
+
+/* ------------------------------------------------------------------
+   Settle, stage panel on tablet and desktop (Nov 2026). Earlier phases
+   left the right-hand box with mixed spacing (some margins zeroed, others
+   not) and "The rules" in two columns, so short and long facts left
+   ragged gaps and the ticks sat at different heights. One rhythm now:
+   the panel is a column with set spacing, the facts are one aligned list,
+   each tick sits on the first line of its text, and the GOV.UK source
+   line under the buttons has been removed from the page.
+   ------------------------------------------------------------------ */
+@media (min-width: 760px){
+  #relocate .hs-detail{padding: 26px 28px 22px; row-gap: 0;}
+  /* every stage keeps its space in the shared cell (hidden ones invisible), laid out alike */
+  #relocate .hs-detail > .hs-panel,#relocate .hs-detail > .hs-panel[hidden]{display: flex !important; flex-direction: column; gap: 0;}
+  #relocate .hs-detail .hs-panel > *{margin: 0;}
+  #relocate .hs-detail .hs-p-k{font-size: .7rem; letter-spacing: .16em; line-height: 1.2;}
+  #relocate .hs-detail .hs-panel h3{margin-top: 8px; font-size: clamp(1.4rem, 2vw, 1.75rem); line-height: 1.12;}
+  #relocate .hs-detail .hs-p-lead{margin-top: 8px; font-size: .95rem; line-height: 1.5; color: rgba(255, 255, 255, .8);}
+  #relocate .hs-detail .hs-p-sub{margin-top: 18px; font-size: .68rem; letter-spacing: .14em; line-height: 1.2;}
+  #relocate .hs-detail .hs-facts{display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px;}
+  #relocate .hs-detail .hs-facts li{display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; align-items: start; font-size: .88rem; line-height: 1.5;}
+  #relocate .hs-detail .hs-facts li .icon{margin-top: calc((1.5em - 22px) / 2);}
+  #relocate .hs-detail .hs-help{margin-top: 8px; font-size: .9rem; line-height: 1.5;}
+  #relocate .hs-detail .hs-next{display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; padding: 12px 14px; font-size: .88rem; line-height: 1.45;}
+  #relocate .hs-detail .hs-next .icon{margin-top: calc((1.45em - 17px) / 2);}
+  #relocate .hs-detail > .hs-detail-foot{align-self: end; margin-top: 20px; padding-top: 16px;}
+}
+
+/* Settle: family bar (Nov 2026). One dark row: photo, question, the rule
+   for dependants, button. Stacks on phones. */
+#relocate .fbar{display: grid; grid-template-columns: 80px auto minmax(0, 1fr) auto; align-items: center; gap: 22px; margin-top: clamp(14px, 2vh, 20px); padding: 12px 14px 12px 12px; border-radius: 16px; background: #0b1a3a; color: #fff;}
+#relocate .fbar-photo{width: 80px; height: 80px; border-radius: 12px; overflow: hidden;}
+#relocate .fbar-photo img{display: block; width: 100%; height: 100%; object-fit: cover;}
+#relocate .fbar-t{margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.1rem; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; color: #fff;}
+#relocate .fbar-p{margin: 0; font-size: .88rem; line-height: 1.5; color: rgba(255, 255, 255, .82);}
+#relocate .fbar-p b{color: #fff;}
+#relocate .fbar-btn{white-space: nowrap; margin: 0;}
+@media (max-width: 1023px){
+  #relocate .fbar{grid-template-columns: 64px minmax(0, 1fr); gap: 12px 16px;}
+  #relocate .fbar-photo{width: 64px; height: 64px;}
+  #relocate .fbar-t{white-space: normal;}
+  #relocate .fbar-p,#relocate .fbar-btn{grid-column: 1 / -1;}
+  #relocate .fbar-btn{justify-content: center;}
+}
+
+/* Contact, desktop and laptop (Nov 2026): the form card was ~930px tall,
+   taller than a laptop screen. The section padding is trimmed, the left
+   copy is set tighter (perks two by two), and the form pairs its fields two
+   to a row, so the whole card fits below the header. On screens 860px tall
+   or less the office addresses (also in the footer) are left out here. */
+@media (min-width: 1024px){
+  #contact{padding-top: clamp(28px, 4vh, 48px); padding-bottom: clamp(28px, 4vh, 48px);}
+  #contact .contact-copy .uk-h2{font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1.08;}
+  #contact .contact-copy .uk-lead{margin-top: 10px; font-size: .92rem; line-height: 1.5;}
+  #contact .perks-row{display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 16px;}
+  #contact .perks-row li{margin: 0;}
+  #contact .uk-talk{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px;}
+  #contact .uk-talk > a{grid-column: auto; min-width: 0;}
+  #contact .uk-talk > a{padding: 10px 10px; gap: 8px;}
+  #contact .uk-talk > a span{min-width: 0;}
+  #contact .uk-talk{grid-template-columns: auto auto minmax(0, 1fr);}
+  #contact .uk-talk > a > svg{display: none;}
+  #contact .uk-talk > a b{white-space: nowrap; text-overflow: clip; overflow: visible; font-size: .82rem; line-height: 1.25;}
+  #contact .contact-copy{align-self: stretch;}
+  #contact .ct-offices{margin-top: 12px;}
+  #contact .apply .ticket{padding-top: 14px; padding-bottom: 12px;}
+  #contact .wiz-step > .wiz-h{font-size: 1.3rem;}
+  #contact .wiz-step > .sub{margin-bottom: 10px;}
+  /* name and email share a row (dense lets email fill the space beside name) */
+  #contact .wiz-step{display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 12px; align-content: start;}
+  #contact .wiz-step > *{grid-column: 1 / -1;}
+  #contact .wiz-step > [data-field="name"]{grid-column: 1;}
+  #contact .wiz-step > [data-field="email"]{grid-column: 2;}
+  #contact .wiz-step > .fl,#contact .wiz-step > .fl-row,#contact .wiz-step > .fl-duo{margin-bottom: 10px;}
+  #contact .wiz-step > .btn-submit{min-height: 50px; margin-top: 4px;}
+  #contact .wiz-step > .form-consent{margin-top: 10px;}
+}
+@media (min-width: 1024px) and (max-height: 860px){
+  #contact .ct-offices,#contact .contact-alt{display: none;}
+  #contact .contact-copy .uk-lead{display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+}
+/* short laptop screens (720-760px tall): the decorative "Your enquiry"
+   ticket strip above the form gives way so the form fits */
+@media (min-width: 1024px) and (max-height: 760px){
+  #contact .apply > .ticket{display: none;}
+  #contact .wiz-step > .sub{display: none;}
+  #contact .perks-row{margin-top: 10px; gap: 8px 16px;}
+}
+/* narrow laptops: the email gets its own row so nothing is cut off */
+@media (min-width: 1024px) and (max-width: 1199px){
+  #contact .uk-talk{grid-template-columns: 1fr 1fr;}
+  #contact .uk-talk > a:last-child{grid-column: 1 / -1;}
+  #contact .contact-copy .uk-h2{font-size: 1.85rem;}
+  #contact .contact-copy{gap: 10px;}
+  #contact .perks-row{margin-top: 6px;}
+  #contact .uk-talk{margin-top: 8px;}
+  #contact .contact-copy{padding-top: 24px; padding-bottom: 22px;}
+  #contact .perks-row li span{font-size: .8rem; line-height: 1.35;}
+}
+
+/* Tutee Connect emblem (Nov 2026, from the original artwork): the emblem
+   image is already a white disc with the C and bird centred inside, so every
+   round holder shows it edge to edge instead of a square crop. */
+.av > img[src*="emblem-"],.ticket-brand img[src*="emblem-"]{width: 100% !important; height: 100% !important; padding: 0 !important; border-radius: 50%; object-fit: cover; background: #fff; display: block;}
+.av:has(> img[src*="emblem-"]){display: grid; place-items: center; padding: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(14, 24, 40, .12);}
+.ticket-brand img[src*="emblem-"]{width: 26px !important; height: 26px !important; box-shadow: 0 0 0 1px rgba(14, 24, 40, .12);}
+
+/* ------------------------------------------------------------------
+   Performance (Nov 2026). Sections below the hero are rendered when they
+   come near the screen, not all at once on load: the first frame lays out
+   only the hero, which on a slow phone took the first paint from ~0.8 s of
+   layout down to a fraction. The placeholder sizes are close to the real
+   heights so the scrollbar barely changes, and "auto" remembers each
+   section's real height once it has been seen. None of these sections has
+   fixed-position children or content outside its own box (checked), so the
+   paint containment this implies changes nothing visible.
+   ------------------------------------------------------------------ */
+@supports (content-visibility: auto){
+  .js main > section:not(.uk-hero),.js .site-footer{content-visibility: auto; contain-intrinsic-size: auto 950px;}
+  .js #uk-news{contain-intrinsic-size: auto 270px;}
+  .js .site-footer{contain-intrinsic-size: auto 1400px;}
+  @media (max-width: 759px){
+    .js main > section:not(.uk-hero){contain-intrinsic-size: auto 820px;}
+    .js .site-footer{contain-intrinsic-size: auto 1900px;}
+  }
+}
+/* phones: a 900px flag for the small "UK" (26 KB instead of 96 KB) */
+@media (max-width: 759px){.uk-h1-big{background-image: url("../img/hero/flag-uk-900.webp");}}
+/* Performance: backdrop blurs outside the hero. The Settle game labels sit
+   over an endlessly animated path (the blur was redone every frame, and the
+   label is 88% opaque, so it was invisible) and the contact links sit on a
+   dark photo panel; both use a tinted fill instead. */
+.gm-txt{-webkit-backdrop-filter: none; backdrop-filter: none;}
+#contact .uk-talk a{-webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 18, 42, .42);}
+#contact .uk-talk a:hover{background: rgba(8, 18, 42, .6);}
+@media (min-width: 760px) and (max-height: 500px){.uk-h1-big{background-image: url("../img/hero/flag-uk-900.webp");}}

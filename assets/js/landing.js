@@ -63,7 +63,17 @@
     // touch devices already scroll natively (Lenis only smooths the wheel), and
     // its native-scroll listener re-measures layout on every scroll: skip it there
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    // Low-end computers (4 or fewer CPU threads, or 4 GB of memory or less)
+    // keep the browser's own scrolling: it runs off the main thread, so it
+    // stays at the display's frame rate even when the page is busy, where a
+    // JavaScript smooth scroll has to win every frame on the main thread.
+    var cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
+    if (cores <= 4 || mem <= 4) return;
     lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
+    // Scroll handlers elsewhere (motion.js, hero.js, atlas.js) read the scroll
+    // position from here: reading window.pageYOffset inside a scroll handler
+    // makes the browser finish pending style work on the spot, every frame.
+    window.__tcLenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     // pinned sections change the page height after load; Lenis must re-measure or it
     // clamps scrolling to the old length (jumps to #contact landed ~2,000px short)
@@ -368,7 +378,7 @@
     var heroEl = document.querySelector('.uk-hero'), solidAt = 40;
     function measure() { vh = window.innerHeight; max = Math.max(1, document.documentElement.scrollHeight - vh); solidAt = heroEl ? Math.max(40, heroEl.offsetHeight / 2) : 40; }
     function update() {
-      var y = window.pageYOffset, p = Math.min(1, y / max);
+      var y = lenis ? lenis.animatedScroll : window.pageYOffset, p = Math.min(1, y / max);
       header.classList.toggle('is-solid', y > solidAt);
       if (bar) bar.style.transform = 'scaleX(' + p + ')';
       if (ring) ring.style.strokeDashoffset = 132 - 132 * p;
@@ -1051,7 +1061,7 @@
         '</div>' +
         '<div class="us-foot">' +
           '<button class="btn btn-line us-heart" type="button" aria-pressed="false" data-us-heart><svg class="icon icon-sm"><use href="#i-heart"/></svg><span data-us-heart-label>Add to shortlist</span></button>' +
-          '<button class="btn btn-maroon" type="button" data-us-apply data-cta="uni-sheet"><span data-us-apply-label>Get free guidance</span><svg class="icon"><use href="#i-arrow"/></svg></button>' +
+          '<button class="btn btn-maroon us-ask" type="button" data-us-ask data-track="uni-sheet-ask"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Ask Tutee AI about it</span></button>' +
         '</div>' +
       '</aside>';
     document.body.appendChild(el);
@@ -1060,8 +1070,6 @@
       var on = cur && isShort(cur.name), h = $('[data-us-heart]', el);
       h.setAttribute('aria-pressed', on ? 'true' : 'false');
       $('[data-us-heart-label]', el).textContent = on ? 'Shortlisted' : 'Add to shortlist';
-      var n = ctx.shortlist.length;
-      $('[data-us-apply-label]', el).textContent = n > 1 || (n === 1 && !on) ? 'Apply with my shortlist (' + (on ? n : n + 1) + ')' : 'Get free guidance';
     }
     function paintList() {
       var list = $('[data-us-list]', el);
@@ -1118,11 +1126,16 @@
       setShort(cur.name, !isShort(cur.name));
       if (hasGsap && !reduce) G.fromTo($('[data-us-heart] .icon', el), { scale: 0.5 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
     });
-    $('[data-us-apply]', el).addEventListener('click', function () {
-      if (cur) setShort(cur.name, true);
+    // Nov 2026: instead of "Apply with my shortlist", the sheet hands this
+    // university to Tutee AI, which opens and tells the visitor about it;
+    // they can then ask their own questions. The form stays one tap away in the chat.
+    $('[data-us-ask]', el).addEventListener('click', function () {
+      if (!cur) return;
+      var name = cur.name;
       opener = null;
       close();
-      goToForm('University Selection');
+      if (window.TC_askAbout) setTimeout(function () { window.TC_askAbout('Tell me about ' + name); }, reduce ? 0 : 300);
+      else goToForm('University Selection');
     });
     onShortlist(function () { if (!el.hidden) { paintHeart(); paintList(); } });
     return { open: open, close: close };
@@ -1913,30 +1926,8 @@
     }
     $$('input, textarea', form).forEach(function (i) { i.addEventListener('input', function () { var fl = i.closest('.fl'); if (fl) fl.classList.remove('is-invalid'); }); });
 
-    // Study level is required (as on the Finland form): no option is
-    // preselected, the error shows on Continue and clears as soon as one is picked.
-    var levelBox = $('[data-field="study_level"]', form), levelMsg = $('#f-level-msg', form);
-    function levelError(on) {
-      if (!levelBox) return;
-      levelBox.classList.toggle('is-invalid', on);
-      levelMsg.textContent = on ? 'Choose what you’re aiming for.' : '';
-      levelMsg.classList.toggle('is-error', on);
-    }
-    $$('input[name="study_level"]', form).forEach(function (r) { r.addEventListener('change', function () { levelError(false); }); });
-    // step 1 → step 2 (Continue): only step 1's required answer is checked here
-    function levelOk() {
-      if ($('input[name="study_level"]:checked', form)) return true;
-      if (wiz && wiz.step !== 1) wiz.go(1);
-      levelError(true);
-      var firstLv = $('input[name="study_level"]', form);
-      if (firstLv) firstLv.focus({ preventScroll: true });
-      if (levelBox) {
-        levelBox.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-        if (hasGsap && !reduce) G.fromTo(levelBox, { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .3)' });
-      }
-      return false;
-    }
-    if (wiz) wiz.check = levelOk;
+    // The form is one step (Nov 2026): no study-level question, so the only
+    // checks are the contact checks below.
 
     // "Form completed": the panel replaces the form, by name and call time
     function showDone(d, animate) {
@@ -1960,9 +1951,7 @@
       if (wiz && wiz.step === 1) { $('[data-wiz-next]', form).click(); return; }
       if (leadDone() || btn.disabled) return;
       err.classList.remove('is-on');
-      // step 1 was checked on Continue; checked again in case it was changed via Back
-      if (!levelOk()) return;
-      // step 2: the contact checks, including the mail-domain lookup
+      // the contact checks, including the mail-domain lookup
       if (!verify) { send(); return; }
       btn.disabled = true; btn.innerHTML = '<span>Checking…</span>';
       verify.contact().then(function (ok) {
@@ -1973,9 +1962,9 @@
     function send() {
       var name = $('#f-name'), phone = $('#f-phone'), email = $('#f-email');
       function val(sel) { var el = $(sel, form); return el ? el.value.trim() : ''; }
-      function pick(n) { var r = $('input[name="' + n + '"]:checked', form); return r ? r.value : ''; }
-      // Finland's field names: what /api/enquiry and the Website Leads sheet
-      // expect. The server stamps the date/time and labels the page itself.
+      // Only what the Website Leads sheet records (Finland's field names, as
+      // /api/enquiry expects). The server stamps the date/time and the lead
+      // source; the hidden fields below are routing and attribution only.
       var data = {
         name: name.value.trim(),
         email: email.value.trim(),
@@ -1983,10 +1972,6 @@
         state: val('#f-state'),
         call_time: val('#f-call'),
         course: val('#f-course'),
-        study_level: pick('study_level'),
-        intake: pick('intake'),
-        qualification: val('#f-qual'),
-        english_test: val('#f-english'),
         shortlist: val('#f-short'),
         destination: val('[data-destination-input]') || 'General UK Inquiry',
         form_location: val('[name="form_location"]'),
@@ -2017,7 +2002,7 @@
     // "+ Submit another enquiry": forget the sent flag and bring back a fresh form
     $('[data-form-again]', form).addEventListener('click', function () {
       try { localStorage.removeItem(LEAD_DONE_KEY); } catch (e3) { /* private mode */ }
-      form.reset(); levelError(false);
+      form.reset();
       $$('select', form).forEach(function (s) { s.dispatchEvent(new Event('change', { bubbles: true })); });
       if (verify) verify.reset();
       done.hidden = true; body.hidden = false;
@@ -2093,7 +2078,7 @@
   // ---- 1. curated answers (wording taken from the page) -------------------
   var KB = [
     { id: 'shortlist', k: 'shortlist shortlisted heart save compare favourite', sec: '#universities',
-      a: 'Tap a city on the map (or open the universities page), open any university to see its details, and tap the **heart** to shortlist it. Then choose **Apply with my shortlist** — your shortlist follows you to the free consultation form and is sent with your enquiry, so your counsellor can check your chances for each one.' },
+      a: 'Tap a city on the map (or open the universities page), open any university to see its details, and tap the **heart** to shortlist it. Then tap **Apply for free consultation** on the shortlist bar at the bottom — your shortlist follows you to the free consultation form and is sent with your enquiry, so your counsellor can check your chances for each one.' },
     { id: 'career', k: 'career consultation counselling counseling guidance pathway pathways', sec: '#services',
       a: 'Our **Career Consultation is free of cost**. It builds your self-awareness about your profile and shows the pathways for career advancement in the UK, and our consultants stay with you through each phase of the application. We also brief you on the UK — one-year Master\'s degrees, the Graduate Route and the pathway onward to the Skilled Worker visa and settlement.' },
     { id: 'select', k: 'choose select selection pick suit suitable match course courses college', sec: '#services',
@@ -2106,22 +2091,22 @@
       a: 'Generally you need a **valid passport**, strong **academic transcripts**, proof of **English language proficiency** (IELTS, PTE or an accepted equivalent), **academic references** and a compelling **Personal Statement**. Some postgraduate courses — MBAs in particular — may also ask for a **GMAT** score or work experience.' },
     { id: 'visa', k: 'visa student-visa student cas biometrics credibility interview ukvi immigration health surcharge', sec: '#faq',
       a: 'Once you accept an offer, your university issues a **CAS** (Confirmation of Acceptance for Studies). You then apply online for the **Student visa**, pay the visa fee and the Immigration Health Surcharge, show the required funds, and attend a **biometrics** appointment — plus a **credibility interview** if one is requested.\n\nWe guide every step, including one-on-one **mock interviews**. The visa decision itself always rests with UKVI.' },
-    { id: 'refusal', k: 'refusal refused previous reject complicated difficult gap backlog low marks', sec: '#testimonials',
-      a: 'Yes — we have successfully managed many **complicated cases**. Every document is reviewed multiple times before submission, and one-on-one **mock credibility interviews** help you explain your goals clearly to UKVI officers. One of our students, Sneha, had a previous visa refusal; her coordinator turned it around and guided her through the whole documentation process successfully.' },
+    { id: 'refusal', k: 'refusal refusals refused previous reject rejected handled handle complicated difficult gap backlog low marks', sec: '#contact',
+      a: 'A previous refusal does not rule out a new application, but it must be declared and the reasons addressed. Every document is reviewed several times before submission, and one-on-one **mock credibility interviews** help you explain your plans clearly. The decision always rests with UKVI.' },
     { id: 'success', k: 'success rate 99 percent record result track approval chances students helped guided many how-many guarantee', sec: '#contact', form: true,
       a: 'We don\'t publish a visa success-rate figure, and no adviser can guarantee a visa: the decision is always made by UKVI. What we do is help you build a genuine, well-documented application — the right course, accurate financial documents and one-on-one **mock credibility interviews** — and your counsellor tells you honestly where your profile stands at your free consultation.' },
     { id: 'graduate', k: 'graduate route after graduation graduating post-study stay two years 18 months psw', sec: '#relocate',
       a: 'The **Graduate Route** lets you stay and work — or look for work — in the UK after your degree: **two years** if you apply on or before 31 December 2026, or **18 months** if you apply from 1 January 2027 (**three years after a PhD**). It cannot be extended, and no sponsor is required, which makes it the ideal bridge into a **Skilled Worker visa**.' },
     { id: 'settle', k: 'settlement settle ilr indefinite leave remain permanent skilled worker long term career pathway', sec: '#relocate',
-      a: 'The pathway to settling in the UK has four steps:\n1. **UK Student Visa** — complete your programme (we help you choose courses that lead into the Graduate Route)\n2. **Graduate Route** — two years if you apply by 31 December 2026, 18 months from 1 January 2027 (three after a PhD), no sponsor\n3. **Skilled Worker visa** — employer-sponsored, for long-term work\n4. **Indefinite Leave to Remain** — after five continuous years on a qualifying work visa' },
+      a: 'The pathway to settling in the UK has four steps:\n1. **UK Student Visa** — complete your programme (we help you choose courses that lead into the Graduate Route)\n2. **Graduate Route** — two years if you apply by 31 December 2026, 18 months from 1 January 2027 (three after a PhD), no sponsor\n3. **Skilled Worker visa** — employer-sponsored, for long-term work\n4. **Indefinite Leave to Remain** — current GOV.UK guidance allows an application after five years on a qualifying work visa, but the government announced a longer, earned settlement model on 2 November 2026, so the period depends on the rules when you apply' },
     { id: 'family', k: 'family dependant partner children bring relocate spouse together mres phd research', sec: '#relocate',
-      a: 'We help **PhD and research-degree students** relocate to the UK with their families. If your course starts on or after 1 January 2024, you can bring dependants — a partner and children under 18 — on a Student visa only on a **PhD or other doctorate**, a **research-based higher degree** or a **government-sponsored** course (GOV.UK, checked October 2026).\n\nOnce you move onto the Graduate Route and then a **Skilled Worker visa**, your partner and children can join you, and Skilled Worker dependants have **full work rights**. We prepare the dependant visa applications, documents and interview prep.' },
+      a: 'We help **PhD and research-degree students** relocate to the UK with their families. If your course starts on or after 1 January 2024, you can bring dependants — a partner and children under 18 — on a Student visa only on a **PhD or other doctorate**, a **research-based higher degree** or a **government-sponsored** course (GOV.UK, checked November 2026).\n\nOnce you move onto the Graduate Route and then a **Skilled Worker visa**, your partner and children can join you, and Skilled Worker dependants have **full work rights**. We prepare the dependant visa applications, documents and interview prep.' },
     { id: 'loan', k: 'loan collateral non-collateral bank banks funding finance lender lenders partners emi nbfc', sec: '#financial-aid',
       a: 'We work with **partner lenders** — national banks and private finance companies — for both **collateral and non-collateral education loans** that can cover **tuition and accommodation**.\n\nLending partners: {LENDERS}.' },
     { id: 'scholar', k: 'scholarship grant bursary merit waiver funding aid', sec: '#scholarships',
-      a: 'We help you find and apply for international student **scholarships, departmental grants and bursaries**:\n• **Merit-based scholarships** directly from prestigious UK universities, for strong academic profiles\n• **Full & partial grants** — institutional bursaries and department-specific scholarships that can cover part or all of your tuition\n• **Application support** — scholarship essays and the supplementary documents for financial aid' },
+      a: 'We help you find and apply for international student **scholarships, departmental grants and bursaries**:\n• **Merit-based scholarships** directly from prestigious UK universities, for strong academic profiles\n• **Full & partial grants** — institutional bursaries and department-specific scholarships, some of which can cover part or all of your tuition\n• **Application support** — scholarship essays and the supplementary documents for financial aid' },
     { id: 'cost', k: 'cost tuition living expense afford budget cheap', sec: '#contact', form: true, specific: true,
-      a: 'This page doesn\'t quote figures — they depend on the university, course and city. The main parts are **tuition fees**, **living costs**, the **visa application fee** and the **Immigration Health Surcharge**; for the visa you must also show living-cost funds held for 28 consecutive days (GOV.UK sets the monthly amount, higher in London). Your counsellor prepares a **personal budget in INR or AED** during your free consultation.\n\nWhat the page also covers: **scholarships and grants** (which can cover part or all of tuition) and **collateral and non-collateral education loans** that can cover tuition and accommodation.' },
+      a: 'This page doesn\'t quote figures — they depend on the university, course and city. The main parts are **tuition fees**, **living costs**, the **visa application fee** and the **Immigration Health Surcharge**; for the visa you must also show living-cost funds held for 28 consecutive days (GOV.UK sets the monthly amount, higher in London). Your counsellor prepares a **personal budget in INR or AED** during your free consultation.\n\nWhat the page also covers: **scholarships and grants** (some of which can cover part or all of tuition) and **collateral and non-collateral education loans** that can cover tuition and accommodation.' },
     { id: 'english', k: 'english test ielts pte languagecert selt toefl duolingo language exam gmat score band', sec: '#services',
       a: 'We prepare you for the UK English tests — **IELTS for UKVI**, **PTE Academic UKVI** and **LanguageCert Academic SELT** — plus admission tests such as the **GMAT** where a course needs one. That includes expert training, **free study materials** and several **mock tests**, and we then book your official UKVI-approved SELT.' },
     { id: 'docs', k: 'personal statement documents documentation references lor sop transcripts essay', sec: '#services',
@@ -2141,7 +2126,7 @@
     { id: 'russell', k: 'russell group', sec: '#universities',
       a: 'The **Russell Group** is a group of **24 leading research-intensive UK universities**. All the top-ranked universities on our map — Oxford, Cambridge, Imperial, UCL, LSE, Edinburgh, King\'s, Manchester, Bristol, Warwick, Glasgow and Durham — are Russell Group members.' },
     { id: 'intake', k: 'intake intakes when start starting deadline deadlines semester session admission dates', sec: '#contact', form: true, specific: true,
-      a: 'Intake months and application deadlines differ by university and course, so your counsellor confirms them for your shortlist. Undergraduate applications go through **UCAS**, and you can apply for the **Student visa** from outside the UK up to **6 months before your course starts** (GOV.UK, checked October 2026). See the FAQ on this page, or tell us your universities in the free consultation form.' },
+      a: 'Intake months and application deadlines differ by university and course, so your counsellor confirms them for your shortlist. Undergraduate applications go through **UCAS**, and you can apply for the **Student visa** from outside the UK up to **6 months before your course starts** (GOV.UK, checked November 2026). See the FAQ on this page, or tell us your universities in the free consultation form.' },
     { id: 'levels', k: 'undergraduate bachelor bachelors postgraduate master masters mba phd doctorate research level levels degree pursue', sec: '#services',
       a: 'Yes — we guide students for **Undergraduate**, **Master\'s**, **MBA** and **PhD / research** study in the UK. UK Master\'s degrees are typically **one year**, some MBAs ask for work experience or a **GMAT**, and **PhD / research** students (with MRes students) can also bring their family. Mention your level in the free consultation and your counsellor builds the shortlist around it.' },
     { id: 'contact', k: 'contact phone number call email whatsapp website talk speak reach advisor human office', sec: '.site-footer',
@@ -2153,13 +2138,13 @@
     { id: 'reviews', k: 'review reviews testimonial stories feedback experience students say genuine', sec: '#contact',
       a: 'We’re still collecting verified reviews from our students, and we’ll only publish ones they’ve agreed to share. Until then, book a **free consultation** and judge the advice for yourself.' },
     { id: 'skilled', k: 'skilled worker visa sponsor sponsorship employer work permit', sec: '#relocate',
-      a: 'The **Skilled Worker visa** is an **employer-sponsored** visa for long-term work in the UK — step 3 of the pathway after your Student visa and the Graduate Route. Our team helps you move onto it with the right employer sponsorship, and your partner and children can join you with **full work rights**. After **five continuous years** on a qualifying work visa you can apply for **Indefinite Leave to Remain**.' },
+      a: 'The **Skilled Worker visa** is an **employer-sponsored** visa for long-term work in the UK — step 3 of the pathway after your Student visa and the Graduate Route. Our team helps you move onto it with the right employer sponsorship, and your partner and children can join you with **full work rights**. Current GOV.UK guidance allows an **Indefinite Leave to Remain** application after five years on a qualifying work visa, but the government announced a longer, **earned settlement** model on 2 November 2026, so the qualifying period depends on the rules when you apply.' },
     { id: 'mock', k: 'mock interview interviews credibility practice prepare preparation question questions', sec: '#services',
       a: 'Yes — we run rigorous **one-on-one mock credibility interviews** so you can explain your course, university choice, finances and career goals clearly to UKVI officers. Practice helps you answer with confidence; the visa decision itself always rests with UKVI.' },
     { id: 'merit', k: 'merit merit-based academic excellence topper high marks', sec: '#scholarships',
       a: '**Merit-based scholarships**: we help students with strong academic backgrounds identify and apply for merit scholarships directly from prestigious UK universities — university merit awards and departmental scholarships, with the deadlines tracked for you.' },
     { id: 'grants', k: 'full partial grant grants institutional bursary bursaries department-specific cover tuition', sec: '#scholarships',
-      a: '**Full & partial grants**: our experts analyse your profile to match you with **institutional bursaries** and **department-specific scholarships** that can cover **part or all of your tuition**.' },
+      a: '**Full & partial grants**: our experts analyse your profile to match you with **institutional bursaries** and **department-specific scholarships**, some of which can cover **part or all of your tuition**.' },
     { id: 'essay', k: 'essay essays scholarship application support narrative supplementary paperwork', sec: '#scholarships',
       a: '**Application support**: building a compelling narrative is key. We help you craft **scholarship essays** and prepare the **supplementary documents** and financial-aid paperwork.' },
     { id: 'processing', k: 'processing time how long take takes waiting duration quick fast decision', sec: '#faq', specific: true,
@@ -2656,6 +2641,40 @@
   // "How do I apply?" (to a university, not for a visa, loan or scholarship): how applying works here, then hand over
   var APPLY_Q = /\b(how (do|can|should|would|will) (i|we|one|students?) apply|how to apply|application process|admission process|applying (to|for) (a |an |the )?(universit\w*|unis?|college\w*|courses?|programm?e?s?|admissions?)|apply (to|for) (a |an |the )?(universit\w*|unis?|college\w*|courses?|programm?e?s?|admissions?))\b/;
   function asksHowToApply(q) { return APPLY_Q.test(q) && !/\b(visa|pass|permit|stamp|loans?|scholarships?|bursar\w*|grants?|jobs?|work)\b/.test(q); }
+  // "Can you guarantee…?" / "Will I definitely…?": no one can promise these outcomes, so the answer says so plainly
+  // before any topic answer (a topic answer that opens "Yes." would read as a promise). Visa questions keep the
+  // existing 'success' answer, which already says no adviser can guarantee a visa.
+  function guaranteeReply(text) {
+    var s = String(text || '').toLowerCase();
+    if (!/\b(guarantee[ds]?|guaranteeing|assured?|promise[ds]?)\b|100 ?%|\b(definitely|surely|certainly)\s+(get|be|receive|land|obtain|secure|win)\b|\bfor sure\b/.test(s)) return null;
+    var topics = [
+      [/\b(settle\w*|pr|permanent(ly)?|citizenship|ilr|indefinite leave|long.term resid\w*)\b/, 'settlement', 'Settlement depends on the Immigration Rules in force when you apply, and the Home Office decides each application.'],
+      [/\b(scholarships?|bursar(y|ies)|grants?|stipends?)\b/, 'a scholarship', 'Scholarships are awarded by universities and funding bodies, usually in competition with other applicants.'],
+      [/\b(jobs?|employment|employed|placements?|hired|career)\b/, 'a job', 'Jobs depend on employers, your skills and the job market; we help with your CV and job search.'],
+      [/\b(admissions?|admit\w*|offers?|get into|accepted|acceptance|seats?|a place)\b/, 'admission', 'Each university decides who it admits.'],
+      [/\b(loans?)\b/, 'a loan', 'Each lender makes its own decision on a loan.']
+    ];
+    for (var i = 0; i < topics.length; i++) if (topics[i][0].test(s))
+      return 'No, and no one can honestly guarantee ' + topics[i][1] + '. ' + topics[i][2] + ' What we do is help you prepare a strong, honest application, and your counsellor tells you plainly where your profile stands at your free consultation.';
+    return null;
+  }
+  // "Which universities do you partner with?": "partner" is not a spouse here, and the directory is not a partner list.
+  function extraReply(text) {
+    var s = String(text || '').toLowerCase();
+    // Phase 14: questions this page cannot answer (our own numbers, how details are shared, what our services cost,
+    // off-topic): say so and route to a counsellor, never a guessed passage. No figures, no new claims.
+    if (/\bhow many\b/.test(s) && /\b(you|you've|tutee)\b/.test(s) && /\b(students?|people|clients|applicants|families|placed|helped|sent|guided|counsell?ed|admissions?|visas?)\b/.test(s) && !/\b(family|spouse|partner|wife|husband|children|kids|dependants?|bring|come with|join)\b/.test(s))
+      return 'We don\'t publish student numbers or success rates on this page, so I won\'t guess at them. A counsellor can tell you honestly how we work and what to expect for your profile on your free consultation.';
+    if ((/\b(share|sell|pass|give|send|disclose|hand|forward)\w*\b[^?.]*\b(my|our)\s+(personal\s+)?(details|data|information|info|number|phone|email|contacts?)\b/.test(s) && /\b(you|tutee|your (company|team))\b/.test(s) && !/\b(counsell?or|advisor|adviser|callback|call back|call me|contact me)\b/.test(s)) || /\b(privacy (policy|notice)|personal data|data protection|gdpr|dpdp)\b/.test(s) || (/\bprivacy\b/.test(s) && /\b(my|data|details|information)\b/.test(s)) || /\bmy (personal )?(data|details|information|info)\b[^?.]*\b(safe|secure|protected|stored|kept|used|deleted|delete|removed?)\b/.test(s) || /\bwho (sees|can see|gets|will see|has access to) my\b/.test(s))
+      return 'I can\'t answer questions about how your details are used or shared reliably from this page, so I won\'t guess. Please ask a counsellor directly.';
+    if (/\bhow much (do|does|will|would) (you|you guys|tutee( connect)?|your (company|team|service|agency|consultancy)) (charge|cost|take)\b|\bdo you (charge|take (a )?(fee|commission))\b|\b(service|consultancy|consultant|agency|agent|counsell?ing|counsell?or) (fees?|charges?)\b/.test(s) || (/\b(your|tutee( connect)?'?s?) (fees?|charges?|price|pricing)\b/.test(s) && !/\b(tuition|visa|universit\w*|colleges?|living|rent|accommodation|insurance|application)\b/.test(s)))
+      return 'This page doesn\'t list what our services cost, so I won\'t guess. Your first consultation is free, and a counsellor can explain any costs then. If you meant the cost of studying in the UK, ask me about tuition or living costs.';
+    if (/\b(mars|jupiter|saturn|venus|pluto|outer space|world cup|ipl|premier league|bitcoin|crypto|cryptocurrenc\w*|stock market|share price|lottery|horoscope|recipes?|tell me a joke)\b/.test(s))
+      return 'That\'s outside what I can help with. I answer questions about studying in the UK, such as universities, courses, visas and working while you study, using what\'s on this page.';
+    if (/\b(partner\w*|tie.?ups?|affiliat\w*|official representatives?|collaborat\w*)\b/.test(s) && /\b(universit\w*|colleges?|institutions?|institutes?|schools?|unis?|providers?)\b/.test(s) && !/\b(spouse|wife|husband|children|kids|family|visa|dependants?)\b/.test(s))
+      return 'Our directory lists UK institutions you can search by course, area and type. Being on it doesn\'t mean an institution is a Tutee Connect partner. Your counsellor can answer questions about any university on your shortlist.';
+    return null;
+  }
   function needsCounsellor(q) {
     for (var i = 0; i < NEEDS_COUNSELLOR.length; i++) { var n = NEEDS_COUNSELLOR[i]; if (n[0].test(q) && (!n[1] || n[1].test(q))) return n[2]; }
     return '';
@@ -2667,6 +2686,12 @@
     var raw = String(text || '').trim(), r;
     kbIndex();   // picks up the live lender list and news headlines
     for (var i = 0; i < SMALL.length; i++) if (SMALL[i][0].test(raw) && tokens(raw).length <= 3) { r = { text: SMALL[i][1], small: true }; r.next = nextFor(r); return r; }
+    var guar = guaranteeReply(raw);
+    if (guar) { r = { text: guar, sec: '#contact', form: true, topic: 'counsellor' }; remember(r); r.next = nextFor(r); return r; }
+    // "Which lenders do you partner with?" is a loan question, not about a spouse or partner
+    if (/\bpartner\w*/i.test(raw) && /\b(lenders?|loans?|banks?|lending|financ\w*)\b/i.test(raw)) return answer('Which lenders do you work with for education loans?');
+    var extra = extraReply(raw);
+    if (extra) { r = { text: extra, sec: '#contact', form: true, topic: 'counsellor' }; remember(r); r.next = nextFor(r); return r; }
     var fix = correctTypos(raw.replace(/\bIT\b/g, 'computing'));   // "IT" only in capitals: "is it ranked?" is not about computing
     r = answerCore(fix.q);
     if (fix.fixes.length && !r.unknown) r.text = 'I read ' + fix.fixes.map(function (f) { return '“' + f[0] + '” as **' + f[1] + '**'; }).join(', ') + '.\n\n' + r.text;
@@ -2896,6 +2921,22 @@
       return function () {
         var el = typeof target === 'string' ? $(target) : target;
         if (!el) { location.href = './index.html' + (typeof target === 'string' && target.charAt(0) === '#' ? target : ''); return; }
+        // Phase 14: once atlas.js has built the FAQ tiles (ft-q01 … ft-q15) the static list is hidden,
+        // so show the matching tile (opening "More questions" first for 10-15) and turn it over.
+        if (el.classList && el.classList.contains('faq-item') && !el.offsetParent) {
+          var k = $$('#faq .faq-item').indexOf(el), tile = k > -1 && document.getElementById('ft-q' + (k < 9 ? '0' : '') + (k + 1));
+          if (tile) {
+            var faqMore = $('#faq.is-short [data-faq-more]');
+            if (faqMore && tile.classList.contains('ft-extra')) faqMore.click();
+            if (small.matches) close();
+            scrollToEl(tile, -90);
+            var front = $('.ft-front', tile);
+            // later than this click, which would otherwise turn it back; on phones opening a strip closes the
+            // one above it, so scroll again once it has opened
+            if (front && !tile.classList.contains('is-turned')) setTimeout(function () { front.click(); scrollToEl(tile, -90); }, 900);
+            return;
+          }
+        }
         if (small.matches) close();
         scrollToEl(el, -90);
         if (el.classList && el.classList.contains('faq-item') && !el.classList.contains('is-open')) { var b = $('.faq-q', el); if (b) setTimeout(function () { b.click(); }, 900); }
@@ -3025,6 +3066,8 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); say(input.value); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) close(); });
     window.TC_ask = answer; // handy for testing in the console
+    // open the chat and ask on the visitor's behalf (the university sheet uses this)
+    window.TC_askAbout = function (q) { open(); say(q); };
     window.TC_loadUnis = loadUniData;
   }
 
@@ -3137,6 +3180,47 @@
     // pins and slides), so they are
     // warmed straight away rather than waiting to be within range.
     $$('.svc-img').forEach(function (im) { io.unobserve(im); im.loading = 'eager'; im.decode && im.decode().catch(function () {}); });
+    // Nov 2026: then, while the visitor reads, the rest of the photos are
+    // fetched and decoded one at a time, in page order, so the first scroll
+    // through the page never waits on a decode (measured on a low-end laptop
+    // GPU: first-pass frames ~20 ms against ~10 ms once images were decoded).
+    // Not on Save-Data or slow (2G/3G) connections: there they load as needed.
+    var cn = navigator.connection;
+    if (cn && (cn.saveData || /(^|-)(2g|3g)$/.test(cn.effectiveType || ''))) return;
+    // the page's own photos only (not the ~70 flag icons of the phone-code list)
+    var queue = $$('main img, .site-footer img').filter(function (im) {
+      return !im.closest('.uk-hero') && (im.getAttribute('src') || '').indexOf('assets/') !== -1;
+    });
+    var ric = window.requestIdleCallback || function (fn) { return setTimeout(fn, 120); };
+    function nextImage() {
+      var im = queue.shift();
+      if (!im) return;
+      io.unobserve(im);
+      im.loading = 'eager';
+      var ready = im.complete ? Promise.resolve() : new Promise(function (r) { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); });
+      ready.then(function () { return im.decode && im.naturalWidth ? im.decode().catch(function () {}) : null; })
+        .then(function () { ric(nextImage, { timeout: 800 }); });
+    }
+    setTimeout(function () { ric(nextImage, { timeout: 800 }); }, 1200);
+  }
+  /* Sections below the hero use content-visibility: auto (uk.css), so the
+     first paint lays out only the hero. Left alone, each section would then
+     be laid out for the first time as it scrolls into view (a ~25 ms hitch
+     each on a slow laptop). After load, while the browser is idle, they are
+     laid out one at a time instead (asking for a size inside a section makes
+     the browser lay it out and keep the result), nearest section first. */
+  function prerenderSections() {
+    if (!window.CSS || !CSS.supports('content-visibility', 'auto')) return;
+    var secs = $$('main > section:not(.uk-hero), .site-footer');
+    var ric = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 60); };
+    function step(deadline) {
+      while (secs.length && deadline.timeRemaining() > 6) {
+        var sec = secs.shift(), last = sec.lastElementChild || sec;
+        void last.getBoundingClientRect();
+      }
+      if (secs.length) ric(step, { timeout: 1500 });
+    }
+    ric(step, { timeout: 1500 });
   }
   /* small jobs run between frames, ~8 ms at a time */
   var idleQ = [];
@@ -3188,7 +3272,7 @@
     requestAnimationFrame(go); setTimeout(go, 200);
     // shared hooks for universities.html (directory shortlist feeds the same form)
     window.TC = { enhanceSelect: enhanceSelect, ctx: ctx, renderCarry: renderCarry, goToForm: goToForm, setInterest: setInterest, reduce: reduce, hasGsap: hasGsap, lenis: lenis, openUni: openUni, setShort: setShort, isShort: isShort, onShortlist: onShortlist };
-    window.addEventListener('load', function () { if (hasGsap) ScrollTrigger.refresh(); idle(initImageWarmup); });
+    window.addEventListener('load', function () { if (hasGsap) ScrollTrigger.refresh(); idle(initImageWarmup); prerenderSections(); });
     if (document.fonts && document.fonts.ready && hasGsap) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
   }
   // back/forward cache: a page restored after the fade-out hand-off must be visible

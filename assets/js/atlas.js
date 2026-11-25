@@ -70,7 +70,12 @@
   var grants = $$('.ledger .gp');
   var parts = { steps: [], svcs: [], rungs: [], quotes: [], worries: [], grants: [] };
   function tops(list) { var y = window.pageYOffset; return list.map(function (el) { var r = el.getBoundingClientRect(); return { el: el, top: r.top + y, h: r.height }; }); }
-  function measureParts() { parts.steps = tops(steps); parts.svcs = tops(svcItems); parts.rungs = tops(rungs); parts.quotes = tops(quotes); parts.worries = tops(worries); parts.grants = tops(grants); }
+  function measureParts() {
+    parts.steps = tops(steps);
+    // the other parts only steer the 3D world; measuring them without it made
+    // the browser lay out off-screen sections (services, stories) for nothing
+    if (!world) return;
+    parts.steps = tops(steps); parts.svcs = tops(svcItems); parts.rungs = tops(rungs); parts.quotes = tops(quotes); parts.worries = tops(worries); parts.grants = tops(grants); }
 
   // the item whose top has passed the reading line (60% down the screen)
   function activeIndex(list, line) {
@@ -128,19 +133,30 @@
   // for the first paint; it is handed to the dock once, here, at start-up.
   var heroEl = document.querySelector('.uk-hero'), heroH = 0, dockEl = document.querySelector('.dock');
   if (dockEl) { dockEl.classList.toggle('in-hero', root.classList.contains('in-hero')); root.classList.remove('in-hero'); }
+  function setDock(on) { if (dockEl && on !== dockEl.classList.contains('in-hero')) dockEl.classList.toggle('in-hero', on); }
   function syncDock() {
     if (!dockEl) return;
-    if (!heroEl) { dockEl.classList.remove('in-hero'); return; }
+    if (!heroEl) { setDock(false); return; }
     if (!heroH) heroH = heroEl.offsetHeight;
-    var on = window.pageYOffset < heroH * 0.75;
-    if (on !== dockEl.classList.contains('in-hero')) dockEl.classList.toggle('in-hero', on);
+    setDock(window.pageYOffset < heroH * 0.75);
   }
-  window.addEventListener('scroll', syncDock, { passive: true });
-  window.addEventListener('resize', function () { heroH = 0; syncDock(); });
+  // Nov 2026: an IntersectionObserver instead of a scroll listener. Reading the
+  // scroll position inside a scroll handler made the browser finish any pending
+  // restyle on the spot (25-60 ms on slow laptops). The dock stays in-hero while
+  // more than a quarter of the hero is on screen (same rule as before).
+  if (dockEl && heroEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      setDock(e.isIntersecting && e.boundingClientRect.bottom > e.boundingClientRect.height * 0.25);
+    }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.75, 1] }).observe(heroEl);
+  } else {
+    window.addEventListener('scroll', syncDock, { passive: true });
+    window.addEventListener('resize', function () { heroH = 0; syncDock(); });
+  }
   window.addEventListener('load', function () { heroH = 0; syncDock(); });
   syncDock();
   function update() {
-    var y = window.pageYOffset, mid = y + vh * 0.5, line = y + vh * 0.6;
+    var l = window.__tcLenis, y = l ? l.animatedScroll : window.pageYOffset, mid = y + vh * 0.5, line = y + vh * 0.6;
 
     // the chapter under the middle of the screen
     var cur = null;
@@ -882,6 +898,11 @@
     var q = it.querySelector('.faq-t').textContent.trim(), tag = (it.querySelector('.faq-tag') || {}).textContent || '';
     var n = (i < 9 ? '0' : '') + (i + 1), id = 'ft-b' + i;
     var li = document.createElement('li'); li.className = 'ft';
+    // Phase 13: each tile gets an id (ft-q01 … ft-q15) for the "More questions"
+    // button's aria-controls and for links; questions marked .faq-extra in the
+    // markup are built as .ft-extra, which #faq.is-short hides until "More".
+    li.id = 'ft-q' + n;
+    if (it.classList.contains('faq-extra')) li.classList.add('ft-extra');
     li.innerHTML = '<div class="ft-in">' +
       '<button type="button" class="ft-face ft-front" aria-expanded="false" aria-controls="' + id + '">' +
         '<span class="ft-top"><span class="ft-n">' + n + '</span><span class="ft-ic" aria-hidden="true"><svg class="icon"><use href="#' + (ICONS[i] || 'i-msg') + '"/></svg></span></span>' +
@@ -967,13 +988,13 @@
   });
   // phones: the cards sit in a swipe row; dots show where you are
   var dotsEl = document.createElement('div'); dotsEl.className = 'ft-dots'; dotsEl.setAttribute('aria-hidden', 'true');
-  tiles.forEach(function () { dotsEl.appendChild(document.createElement('i')); });
+  tiles.forEach(function (t) { var d = document.createElement('i'); if (t.classList.contains('ft-extra')) d.className = 'ft-extra'; dotsEl.appendChild(d); });
   // the dots only show with the swipe cards (tablets); skip the measuring otherwise
   var swipe = window.matchMedia('(min-width: 760px) and (max-width: 900px)');
   function syncDots() {
     if (!swipe.matches) return;
     var r = grid.getBoundingClientRect(), mid = r.left + r.width / 2, best = 0, bd = 1e9;
-    tiles.forEach(function (t, k) { var b = t.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = k; } });
+    tiles.forEach(function (t, k) { if (!t.offsetWidth) return; var b = t.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = k; } });
     Array.prototype.forEach.call(dotsEl.children, function (el, k) { el.classList.toggle('on', k === best); });
   }
   var dotRaf = 0;
@@ -981,6 +1002,25 @@
   grid.addEventListener('scrollend', function () { var k = openIndex(); if (k > -1) { var b = tiles[k].getBoundingClientRect(), r = grid.getBoundingClientRect(); if (b.right < r.left || b.left > r.right) flip(k, false); } });
   main.hidden = true; main.parentNode.insertBefore(grid, main.nextSibling); grid.parentNode.insertBefore(dotsEl, grid.nextSibling); requestAnimationFrame(syncDots);
   if (swipe.addEventListener) swipe.addEventListener('change', syncDots);
+  // Phase 13: "More questions (6)" shows tiles 10-15 (.ft-extra, hidden while
+  // #faq has .is-short, which is in the markup), hides itself and moves focus
+  // to question 10. A link to one of those tiles (#ft-q12) opens them too.
+  // The static list keeps all fifteen for the topic filter, search and no-JS.
+  var faqSec = document.getElementById('faq'), more = faqSec && faqSec.querySelector('[data-faq-more]');
+  function showAll(focus) {
+    if (!faqSec || !faqSec.classList.contains('is-short')) return;
+    faqSec.classList.remove('is-short');
+    if (more) { more.setAttribute('aria-expanded', 'true'); more.hidden = true; }
+    requestAnimationFrame(syncDots);
+    var first = focus && grid.querySelector('.ft-extra .ft-front');
+    if (first) first.focus();
+  }
+  if (more) more.addEventListener('click', function () { showAll(true); });
+  function fromHash() {
+    var id = location.hash.slice(1), t = id && document.getElementById(id);
+    if (t && t.classList.contains('ft-extra')) { showAll(false); t.scrollIntoView({ block: 'start' }); }
+  }
+  fromHash(); window.addEventListener('hashchange', fromHash);
   // navy / white checkerboard for whatever column count the layout has
   function paint() {
     var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;

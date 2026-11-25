@@ -84,3 +84,14 @@ screen.
 | `edinburgh-*` | Edinburgh Castle Rock and Old Town | Saffron Blaze | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_Rock.jpg |
 | `cardiff-*` | Cardiff Castle keep | Ввласенко | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Cardiff_Castle,_Wales,_GB.jpg |
 | `belfast-*` | Titanic Belfast | Suicasmo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Titanic_Signature_Building,_Belfast_20180427.jpg |
+
+---
+
+## Post-Landing service card — `assets/img/services/post-landing-*`
+
+- **Depicts:** The arrivals hall of Heathrow Terminal 5, London, with travellers and their luggage.
+- **Commons file page:** https://commons.wikimedia.org/wiki/File:Arrivals_hall_-_terminal_5_-_geograph.org.uk_-_7744002.jpg
+- **Author / photographer:** Mr Ignavy (via geograph.org.uk)
+- **Licence:** CC BY-SA 2.0 — https://creativecommons.org/licenses/by-sa/2.0/
+- **Attribution:** in the footer credit line (`Heathrow Terminal 5 arrivals © Mr Ignavy (CC BY-SA 2.0)`).
+- **Files:** the 1920px Commons rendition, cropped to the card's 760:880 portrait and resized to 760 and 400px WebP (25 Nov 2026). The cropped copies are shared under the same CC BY-SA 2.0 licence. Replaces an earlier photo that did not show arriving in the UK.

@@ -29,19 +29,21 @@
 
   /* ---------------------------------------------------------- reveals */
   // [selector, effect, stagger group]
+  // Nov 2026: the largest blocks (services reel, journey dial, nations photo,
+  // funding explorer and lenders, stories rail, contact panel, footer CTA, the
+  // university filter bar) no longer fade in. Each was animated as one huge
+  // GPU layer the first time it scrolled into view, which halved the frame
+  // rate of a first scroll on integrated graphics (measured: 20 ms frames
+  // against 10 ms without). Headings, intros and cards still reveal.
   var GROUPS = [
     ['.uk-head', 'up'],
     ['.wf-intro', 'left'], ['.wf-grid .worry', 'up', true],
-    ['.wh-intro', 'left'], ['.wh-dial', 'zoom'],
-    ['.cg', 'up'],
-    ['.ug-head', 'up'], ['.ug-bar', 'up'], ['.ug-lead', 'left'],
-    ['.wy-head', 'up'], ['.wy-explore', 'zoom'], ['.wy-card', 'up', true],
-    ['.fd-explore', 'up'], ['.fd-finder', 'right'], ['.fd-lenders', 'up'],
-    ['.family', 'right'],
-    ['.uk-quote-grid > li', 'up', true], ['.rl', 'up'],
-    ['.uk-contact .ct', 'up'],   // one panel: the halves must never drift apart
-    ['.news-head', 'up'], ['.faq-head', 'left'], ['.ft-grid > .ft', 'up', true],
-    ['.foot-cta', 'up']
+    ['.wh-intro', 'left'],
+    ['.ug-head', 'up'], ['.ug-lead', 'left'],
+    ['.wy-head', 'up'], ['.wy-card', 'up', true],
+    ['.fd-finder', 'right'],
+    ['.uk-quote-grid > li', 'up', true],
+    ['.news-head', 'up'], ['.faq-head', 'left'], ['.ft-grid > .ft', 'up', true]
   ];
   var items = [];
   GROUPS.forEach(function (g) {
@@ -61,9 +63,20 @@
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   items.forEach(function (el) { io.observe(el); });
   // safety net: anything already scrolled past, or on a stalled device, shows anyway
+  // Sections far below the screen are skipped without touching their
+  // contents (content-visibility keeps them unrendered until needed; measuring
+  // an item inside one would force the whole section to lay out every second).
   function sweep() {
-    var vh = window.innerHeight;
-    items.forEach(function (el) { if (!el.classList.contains('in') && el.getBoundingClientRect().top < vh * 0.95) el.classList.add('in'); });
+    var vh = window.innerHeight, secTop = new Map();
+    items.forEach(function (el) {
+      if (el.classList.contains('in')) return;
+      var sec = el.closest('main > section, .site-footer');
+      if (sec) {
+        if (!secTop.has(sec)) secTop.set(sec, sec.getBoundingClientRect().top);
+        if (secTop.get(sec) > vh) return;
+      }
+      if (el.getBoundingClientRect().top < vh * 0.95) el.classList.add('in');
+    });
   }
   // Observers and scroll events only fire with rendered frames, which a
   // throttled tab or a busy phone can starve; a plain timer still runs, so
@@ -117,15 +130,19 @@
   }
 
   /* --------------------------------------------- header: hide / show */
+  // the scroll position from Lenis when it runs (no forced style work), see landing.js
+  function scrollPos() { var l = window.__tcLenis; return l ? l.animatedScroll : window.pageYOffset; }
   var header = $('[data-header]'), anchorY = window.pageYOffset;
   window.addEventListener('scroll', function () {
     if (!header) return;
-    var y = window.pageYOffset;
-    if (y < 400) { header.classList.remove('is-tucked'); anchorY = y; return; }
+    var y = scrollPos();
+    var tucked = header.classList.contains('is-tucked');
+    if (y < 400) { if (tucked) header.classList.remove('is-tucked'); anchorY = y; return; }
     // direction changes count once the visitor has moved 24px the other way
-    if (y > anchorY + 24) { if (!$('.menu.is-open')) header.classList.add('is-tucked'); anchorY = y; }
-    else if (y < anchorY - 24) { header.classList.remove('is-tucked'); anchorY = y; }
-    else if (header.classList.contains('is-tucked') ? y > anchorY : y < anchorY) anchorY = y;
+    // (classes are only written when they change: no restyle on every scroll event)
+    if (y > anchorY + 24) { if (!tucked && !$('.menu.is-open')) header.classList.add('is-tucked'); anchorY = y; }
+    else if (y < anchorY - 24) { if (tucked) header.classList.remove('is-tucked'); anchorY = y; }
+    else if (tucked ? y > anchorY : y < anchorY) anchorY = y;
   }, { passive: true });
   // keyboard users always see the header when focus is in it
   if (header) header.addEventListener('focusin', function () { header.classList.remove('is-tucked'); });

@@ -5,25 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0e1828">
-<title>UK Education Consultants | Study in the UK | Tutee Connect</title>
-<meta name="description" content="Free UK profile evaluation from Tutee Connect counsellors in Chennai and Dubai: university shortlist, UCAS and CAS, Student visa, Graduate Route and loans.">
+<title>UK Education Consultants in Chennai &amp; Dubai | Tutee Connect</title>
+<meta name="description" content="Study in the UK from India or the UAE: free guidance from our Chennai and Dubai counsellors on your shortlist, UCAS, CAS, Student visa and Graduate Route.">
 <link rel="canonical" href="https://uktutee.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tutee Connect">
 <meta property="og:url" content="https://uktutee.netlify.app/">
-<meta property="og:title" content="UK Education Consultants | Study in the UK | Tutee Connect">
-<meta property="og:description" content="Free UK profile evaluation from Tutee Connect counsellors in Chennai and Dubai: university shortlist, UCAS and CAS, Student visa, Graduate Route and loans.">
+<meta property="og:title" content="UK Education Consultants in Chennai &amp; Dubai | Tutee Connect">
+<meta property="og:description" content="Study in the UK from India or the UAE: free guidance from our Chennai and Dubai counsellors on your shortlist, UCAS, CAS, Student visa and Graduate Route.">
 <meta property="og:image" content="https://uktutee.netlify.app/assets/img/hero/parliament-1200.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/img/opt/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="./assets/img/opt/favicon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="./assets/img/opt/favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./assets/img/opt/apple-touch-icon.png">
-<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/parliament-1920.webp" imagesrcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" imagesizes="(max-width: 759px) 100vw, 120vw" fetchpriority="high">
-<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Hero photo and the flag inside "UK" (the largest paint on desktop): fetched first.
+     Each preload matches one <source> of the hero picture exactly, so nothing is fetched twice:
+     phones 828px; short/landscape screens 1280px; retina screens up to 2560px (85vw), not 3200px. -->
+<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/parliament-828.webp" media="(max-width: 759px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/parliament-1280.webp" media="(min-width: 760px) and (max-height: 500px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/parliament-2560.webp" imagesrcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" imagesizes="85vw" media="(min-width: 760px) and (min-height: 501px) and (min-resolution: 1.5dppx)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/parliament-1920.webp" imagesrcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" imagesizes="120vw" media="(min-width: 760px) and (min-height: 501px) and (max-resolution: 1.49dppx)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/flag-uk-1600.webp" media="(min-width: 760px) and (min-height: 501px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="./assets/img/hero/flag-uk-900.webp" media="(max-width: 759px), (max-height: 500px)" fetchpriority="high">
+<!-- the display font (78 KB) is preloaded on larger screens only: on a phone it would share a slow
+     connection with the stylesheet and the hero photo, so there it swaps in over a metric-matched fallback -->
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" media="(min-width: 760px)" crossorigin>
 <link rel="preload" href="./assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/css/atlas.css">
 <link rel="stylesheet" href="./assets/css/uk.css">
+<noscript><style>#faq [data-faq-more]{display:none !important}</style></noscript><!-- Phase 13: without scripts the FAQ list shows all fifteen questions and no "More questions" button -->
 <script type="application/ld+json" data-ld="tc">
 {
  "@context": "https://schema.org",
@@ -91,7 +102,7 @@
      "name": "When are the UK intakes, and when should I apply?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Each university sets its own intake months and application deadlines, and they differ by course, so your counsellor will confirm them for every university on your shortlist. Undergraduate applications go through UCAS, which publishes its own application dates (UCAS for international students). For the Student visa, you can apply from outside the UK as early as 6 months before your course starts (GOV.UK, checked October 2026). Start early: you need the CAS from your university before you can apply for the visa."
+      "text": "Each university sets its own intake months and application deadlines, and they differ by course, so your counsellor will confirm them for every university on your shortlist. Undergraduate applications go through UCAS, which publishes its own application dates (UCAS for international students). For the Student visa, you can apply from outside the UK as early as 6 months before your course starts (GOV.UK, checked November 2026). Start early: you need the CAS from your university before you can apply for the visa."
      }
     },
     {
@@ -99,7 +110,7 @@
      "name": "Entry requirements: can I study without IELTS?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Academic entry requirements, such as your Class 12 or bachelor’s marks and any subject requirements, are set by each university and course, so your counsellor will confirm them for your profile. For a Student visa at degree level you must prove your English at CEFR level B2, and nationals of India and the UAE are not exempt (GOV.UK, checked October 2026). IELTS is not the only route: we also prepare you for PTE Academic UKVI and LanguageCert Academic SELT, and some universities may accept your school English results. Whether you can apply without a test depends on the university and course; your counsellor will confirm it."
+      "text": "Academic entry requirements, such as your Class 12 or bachelor’s marks and any subject requirements, are set by each university and course, so your counsellor will confirm them for your profile. For a Student visa at degree level you must prove your English at CEFR level B2, and nationals of India and the UAE are not exempt (GOV.UK, checked November 2026). IELTS is not the only route: we also prepare you for PTE Academic UKVI and LanguageCert Academic SELT, and some universities may accept your school English results. Whether you can apply without a test depends on the university and course; your counsellor will confirm it."
      }
     },
     {
@@ -107,7 +118,7 @@
      "name": "Do I apply through UCAS?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "For most full-time undergraduate courses, yes: you apply through UCAS, the UK’s admissions service, which has a guide for international students (UCAS, checked October 2026). For postgraduate courses, your counsellor will confirm how each university takes applications. Either way, we help with your Personal Statement, references and documents, and once you accept an offer your university issues the CAS you need for your Student visa."
+      "text": "For most full-time undergraduate courses, yes: you apply through UCAS, the UK’s admissions service, which has a guide for international students (UCAS, checked November 2026). For postgraduate courses, your counsellor will confirm how each university takes applications. Either way, we help with your Personal Statement, references and documents, and once you accept an offer your university issues the CAS you need for your Student visa."
      }
     },
     {
@@ -123,7 +134,7 @@
      "name": "Can I apply for a UK Student visa from the UAE?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. If you live in the UAE you apply from outside the UK, as early as 6 months before your course starts, with the CAS from your university plus proof of your funds and English (GOV.UK, checked October 2026). Our Dubai team at Meydan Grandstand can guide you; call +971 55 379 9068. Your counsellor will confirm where to give your biometrics and the current processing time for your application."
+      "text": "Yes. If you live in the UAE you apply from outside the UK, as early as 6 months before your course starts, with the CAS from your university plus proof of your funds and English (GOV.UK, checked November 2026). Our Dubai team at Meydan Grandstand can guide you; call +971 55 379 9068. Your counsellor will confirm where to give your biometrics and the current processing time for your application."
      }
     },
     {
@@ -171,7 +182,7 @@
      "name": "How much does it cost to study in the UK?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Your total cost has four main parts: tuition fees (set by each university and course), living costs, the Student visa application fee and the Immigration Health Surcharge (GOV.UK). For the visa you must show you can support yourself: GOV.UK sets a monthly amount for living costs, higher in London, for up to 9 months, and the money must have been held for 28 consecutive days (GOV.UK, checked October 2026). Your counsellor will confirm whether any unpaid course fees must be shown too. We don’t quote figures on this page because they change; your counsellor prepares a personal budget in INR or AED for your shortlist."
+      "text": "Your total cost has four main parts: tuition fees (set by each university and course), living costs, the Student visa application fee and the Immigration Health Surcharge (GOV.UK). For the visa you must show you can support yourself: GOV.UK sets a monthly amount for living costs, higher in London, for up to 9 months, and the money must have been held for 28 consecutive days (GOV.UK, checked November 2026). Your counsellor will confirm whether any unpaid course fees must be shown too. We don’t quote figures on this page because they change; your counsellor prepares a personal budget in INR or AED for your shortlist."
      }
     },
     {
@@ -179,7 +190,7 @@
      "name": "Can I bring my family on a Student visa?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Only on some courses. If your course starts on or after 1 January 2024, you can bring your partner and children only if you study a PhD or other doctorate, a research-based higher degree, or a government-sponsored course (GOV.UK, checked October 2026). On taught Master’s and undergraduate courses, family members cannot join you as your dependants. We check whether your course qualifies and prepare the dependant applications."
+      "text": "Only on some courses. If your course starts on or after 1 January 2024, you can bring your partner and children only if you study a PhD or other doctorate, a research-based higher degree, or a government-sponsored course (GOV.UK, checked November 2026). On taught Master’s and undergraduate courses, family members cannot join you as your dependants. We check whether your course qualifies and prepare the dependant applications."
      }
     },
     {
@@ -187,7 +198,7 @@
      "name": "Can I settle in the UK permanently?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes, there is a clear pathway. After your degree and the Graduate Route, a sponsored Skilled Worker visa can lead to Indefinite Leave to Remain, usually after five continuous years. Settlement depends on your career and the rules when you apply, so we keep your plan realistic and on track at every stage."
+      "text": "It may be possible, but it depends on a sponsored job, your salary and the rules when you apply. After your degree and the Graduate Route, a sponsored Skilled Worker visa can lead to Indefinite Leave to Remain. Current GOV.UK guidance says you may be able to apply after five years, but the government announced a longer, earned settlement model on 2 November 2026, so the qualifying period depends on your job and the rules when you apply, so we keep your plan realistic and on track at every stage."
      }
     }
    ]
@@ -262,7 +273,7 @@
 <a class="skip-link" href="#contact">Skip to the free evaluation form</a>
 
 <header class="site-header" data-header>
-  <a class="brand" href="#home" aria-label="Tutee Connect, back to top"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h50.webp 1x, ./assets/img/opt/logo-h100.webp 2x, ./assets/img/opt/logo-h150.webp 3x"><img decoding="async" src="./assets/img/opt/logo-h50.png" srcset="./assets/img/opt/logo-h50.png 1x, ./assets/img/opt/logo-h100.png 2x, ./assets/img/opt/logo-h150.png 3x" alt="Tutee Connect — Study in UK" width="114" height="50"></picture></a>
+  <a class="brand" href="#home" aria-label="Tutee Connect, back to top"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h50.webp 1x, ./assets/img/opt/logo-h100.webp 2x, ./assets/img/opt/logo-h150.webp 3x"><img decoding="async" src="./assets/img/opt/logo-h50.png" srcset="./assets/img/opt/logo-h50.png 1x, ./assets/img/opt/logo-h100.png 2x, ./assets/img/opt/logo-h150.png 3x" alt="Tutee Connect — Study in UK" width="123" height="50"></picture></a>
   <nav class="main-nav" aria-label="Primary">
     <a href="#why-uk" data-nav="why-uk">Why the UK</a>
     <a href="#universities" data-nav="universities">Universities</a>
@@ -316,7 +327,7 @@
   <div class="uk-hero-media" aria-hidden="true">
     <div class="uk-hero-photo" data-hero-photo>
       <div class="uk-hero-frame">
-        <picture><img srcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" sizes="(max-width: 759px) 100vw, 120vw" src="./assets/img/hero/parliament-1920.webp" alt="" width="1920" height="1280" fetchpriority="high"></picture>
+        <picture><source media="(max-width: 759px)" type="image/webp" srcset="./assets/img/hero/parliament-828.webp"><source media="(max-height: 500px)" type="image/webp" srcset="./assets/img/hero/parliament-1280.webp"><source media="(min-resolution: 1.5dppx)" type="image/webp" srcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" sizes="85vw"><img srcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" sizes="120vw" src="./assets/img/hero/parliament-1920.webp" alt="" width="1920" height="1280" fetchpriority="high"></picture>
         <span class="fx fx-glow"></span>
         <span class="fx fx-clock"></span>
         <span class="fx fx-clouds"><i></i></span>
@@ -348,7 +359,7 @@
 
   <p class="uk-place"><span class="uk-place-dot" aria-hidden="true"></span><span><b>The Palace of Westminster</b><span>Victoria Tower, Big Ben &amp; the Thames, London</span></span><small>Photo: Mdbeckwith, <a href="https://commons.wikimedia.org/wiki/File:UK_Parliament_HDR.jpg" target="_blank" rel="noopener">CC BY-SA 3.0<span class="sr-only"> (opens in a new tab)</span></a></small></p>
 
-  <div class="uk-strip" aria-label="Top-ranked UK universities on our map">
+  <div class="uk-strip" aria-label="Russell Group universities on our map">
     <div class="wrap uk-strip-in">
       <span class="uk-strip-k">Aim for</span>
       <ul class="uk-strip-list">
@@ -365,7 +376,7 @@
   <div class="wrap">
     <div class="wy-head">
       <div>
-        <p class="uk-eyebrow">Why the United Kingdom?</p>
+        <p class="uk-eyebrow">Why study in the UK?</p>
         <h2 class="uk-h2" id="why-title">A world-class degree, a faster route to your career.</h2>
       </div>
       <p class="uk-lead">The UK isn&rsquo;t just a study destination. It&rsquo;s where globally recognised universities, international exposure and real career opportunities come together, and long-term success starts with building the right profile early.</p>
@@ -417,86 +428,10 @@
       <aside class="wy-card wy-cta">
         <svg class="wy-cta-flag" viewBox="0 0 60 30" aria-hidden="true"><use href="#flag-uk"/></svg>
         <h3>Is the UK right for you?</h3>
-        <p>Your first consultation is free. We look at your profile, goals and budget, and tell you honestly.</p>
+        <p>We look at your profile, goals and budget, and tell you honestly.</p>
         <a class="btn btn-red" href="#contact" data-goto data-cta="why" data-intent="Career Consultation" data-track="why"><span>Is the UK right for me?</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </aside>
     </div>
-  </div>
-</section>
-
-<!-- ============================================================ PROBLEMS -->
-<!-- Why families choose us: a bold colour band. Intro on the left, four
-     worry → answer cards on the right, each with its own accent colour. -->
-<section id="worries" class="uk-sec uk-worries wf" data-section aria-labelledby="worries-title">
-  <span class="wf-glow wf-glow-1" aria-hidden="true"></span><span class="wf-glow wf-glow-2" aria-hidden="true"></span><span class="wf-glow wf-glow-3" aria-hidden="true"></span>
-  <div class="wrap wf-wrap">
-    <header class="wf-intro">
-      <p class="wf-eyebrow"><span class="wf-dot" aria-hidden="true"></span>Why families choose us</p>
-      <h2 class="uk-h2" id="worries-title">Every hard part has an <em>answer.</em></h2>
-      <p class="wf-lead">We guide you through every stage with accurate advice, careful documentation and strategic career planning.</p>
-      <div class="wf-actions">
-        <a class="btn btn-lg wf-btn" href="#contact" data-goto data-cta="worries" data-intent="Career Consultation" data-track="worries"><span>Talk to a counsellor</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="wf-wa" href="https://wa.me/917358364959" target="_blank" rel="noopener" data-track="whatsapp"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-wa"/></svg>Or ask on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
-      </div>
-    </header>
-    <ol class="worries-list wf-grid">
-      <li class="worry wf-card wf-coral">
-        <div class="wf-top">
-          <span class="wf-n" aria-hidden="true">01</span>
-          <span class="wf-ic" aria-hidden="true"><svg class="icon"><use href="#i-bank"/></svg></span>
-        </div>
-        <p class="wf-k">The worry</p>
-        <p class="worry-line">Studying in the UK is a major investment.</p>
-        <a class="wf-fix" href="#svc-6">
-          <span class="wf-by">Our answer</span>
-          <b>Financial Aid</b>
-          <span class="wf-detail">Education loans and UK scholarships, matched to your profile.</span>
-          <span class="wf-go" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-arrow"/></svg></span>
-        </a>
-      </li>
-      <li class="worry wf-card wf-amber">
-        <div class="wf-top">
-          <span class="wf-n" aria-hidden="true">02</span>
-          <span class="wf-ic" aria-hidden="true"><svg class="icon"><use href="#i-filepen"/></svg></span>
-        </div>
-        <p class="wf-k">The worry</p>
-        <p class="worry-line">Careful documentation matters at every milestone.</p>
-        <a class="wf-fix" href="#svc-3">
-          <span class="wf-by">Our answer</span>
-          <b>Documentation</b>
-          <span class="wf-detail">Personal Statements, references and transcripts, done right.</span>
-          <span class="wf-go" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-arrow"/></svg></span>
-        </a>
-      </li>
-      <li class="worry wf-card wf-teal">
-        <div class="wf-top">
-          <span class="wf-n" aria-hidden="true">03</span>
-          <span class="wf-ic" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
-        </div>
-        <p class="wf-k">The worry</p>
-        <p class="worry-line">A visa credibility interview can feel daunting without practice.</p>
-        <a class="wf-fix" href="#svc-4">
-          <span class="wf-by">Our answer</span>
-          <b>Student Visa &amp; Interviews</b>
-          <span class="wf-detail">One-on-one mock interviews until you are confident.</span>
-          <span class="wf-go" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-arrow"/></svg></span>
-        </a>
-      </li>
-      <li class="worry wf-card wf-violet">
-        <div class="wf-top">
-          <span class="wf-n" aria-hidden="true">04</span>
-          <span class="wf-ic" aria-hidden="true"><svg class="icon"><use href="#i-house"/></svg></span>
-        </div>
-        <p class="wf-k">The worry</p>
-        <p class="worry-line">Newly arrived students need guidance for settling into a new country.</p>
-        <a class="wf-fix" href="#svc-7">
-          <span class="wf-by">Our answer</span>
-          <b>Post-Landing</b>
-          <span class="wf-detail">Your UK safety net from the day you land.</span>
-          <span class="wf-go" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-arrow"/></svg></span>
-        </a>
-      </li>
-    </ol>
   </div>
 </section>
 
@@ -509,10 +444,10 @@
   <div class="wrap">
     <header class="ug-head" id="welcome">
       <div>
-        <p class="uk-eyebrow">Top-ranked universities</p>
+        <p class="uk-eyebrow">Russell Group universities</p>
         <h2 class="uk-h2" id="unis-title">Find your university. Shortlist your dream.</h2>
       </div>
-      <p class="uk-lead">We help you apply to some of the most prestigious institutions across the United Kingdom. Filter by city, open a university for its details, then heart the ones you'd love to attend.</p>
+      <p class="uk-lead">We help you apply to leading universities across the UK. Filter by city, open a university for its details, then heart the ones you'd love to attend.</p>
     </header>
 
     <div class="ug-bar">
@@ -524,7 +459,7 @@
       <aside class="ug-lead uni-panel">
         <p class="ug-lead-k">Where to start</p>
         <p class="ug-lead-big">12<small>universities</small></p>
-        <p class="ug-lead-t">across 9 cities in England and Scotland, all members of the Russell Group. Heart any you like and we&#39;ll check your chances for each.</p>
+        <p class="ug-lead-t">across 9 cities in England and Scotland. Heart any you like and we&#39;ll check your chances for each.</p>
         <div class="shortlist-bar" data-shortlist-bar hidden>
           <span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"/></svg><b data-sl-count>0</b> shortlisted</span>
           <a class="btn btn-red btn-sm" href="#contact" data-goto data-cta="shortlist" data-intent="University Selection" data-track="shortlist"><span>Check my chances</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -570,7 +505,7 @@
         <h2 class="uk-h2" id="grants-title">Your UK dream shouldn't break the bank.</h2>
       </div>
       <div>
-        <p class="uk-lead">Studying in the UK is a major investment, but you don't have to carry it alone. We identify scholarships, departmental grants and bursaries, and connect you with lending partners for collateral and non-collateral education loans.</p>
+        <p class="uk-lead">You don't have to fund your UK degree alone. We identify scholarships, departmental grants and bursaries, and connect you with lending partners for collateral and non-collateral education loans.</p>
       </div>
     </header>
 
@@ -579,11 +514,7 @@
         <div class="fd-tabs" role="tablist" aria-label="Ways to fund your UK degree">
           <button type="button" role="tab" id="fd-t-merit" aria-controls="fd-p-merit" aria-selected="true" data-fd-tab>
             <span class="fd-tab-ic" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></span>
-            <span class="fd-tab-t"><b>Merit-Based Scholarships</b><small>For strong academic records</small></span>
-          </button>
-          <button type="button" role="tab" id="fd-t-grants" aria-controls="fd-p-grants" aria-selected="false" tabindex="-1" data-fd-tab>
-            <span class="fd-tab-ic" aria-hidden="true"><svg class="icon"><use href="#i-gift"/></svg></span>
-            <span class="fd-tab-t"><b>Full &amp; Partial Grants</b><small>Bursaries matched to you</small></span>
+            <span class="fd-tab-t"><b>Scholarships &amp; Bursaries</b><small>Merit awards and grants</small></span>
           </button>
           <button type="button" role="tab" id="fd-t-apply" aria-controls="fd-p-apply" aria-selected="false" tabindex="-1" data-fd-tab>
             <span class="fd-tab-ic" aria-hidden="true"><svg class="icon"><use href="#i-filepen"/></svg></span>
@@ -597,33 +528,25 @@
         <div class="fd-panel" role="tabpanel" id="fd-p-merit" aria-labelledby="fd-t-merit" data-fd-panel>
           <span class="fd-panel-n" aria-hidden="true">01</span>
           <span class="fd-panel-ic" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></span>
-          <h3>Merit-Based Scholarships</h3>
-          <p>We help students with strong academic backgrounds identify and apply for merit scholarships directly from prestigious UK universities.</p>
-          <ul class="fd-ticks"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>University merit awards</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Departmental scholarships</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Deadlines tracked for you</li></ul>
+          <h3>Scholarships &amp; Bursaries</h3>
+          <p>We match your profile to merit scholarships for strong academic records, institutional bursaries and department-specific scholarships offered directly by UK universities, some of which can cover part or all of your tuition.</p>
+          <ul class="fd-ticks"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>University merit awards</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Institutional and departmental bursaries</li></ul>
           <a class="btn btn-red" href="#contact" data-goto data-cta="funding-merit" data-intent="Scholarships &amp; Grants" data-track="funding-merit"><span>Find my scholarships</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="fd-panel" role="tabpanel" id="fd-p-grants" aria-labelledby="fd-t-grants" hidden data-fd-panel>
-          <span class="fd-panel-n" aria-hidden="true">02</span>
-          <span class="fd-panel-ic" aria-hidden="true"><svg class="icon"><use href="#i-gift"/></svg></span>
-          <h3>Full &amp; Partial Grants</h3>
-          <p>Our experts analyse your profile to match you with institutional bursaries and department-specific scholarships that can cover part or all of your tuition.</p>
-          <ul class="fd-ticks"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Institutional bursaries</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Department-specific scholarships</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Matched to your profile</li></ul>
-          <a class="btn btn-red" href="#contact" data-goto data-cta="funding-grants" data-intent="Scholarships &amp; Grants" data-track="funding-grants"><span>Match me to grants</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
         <div class="fd-panel" role="tabpanel" id="fd-p-apply" aria-labelledby="fd-t-apply" hidden data-fd-panel>
-          <span class="fd-panel-n" aria-hidden="true">03</span>
+          <span class="fd-panel-n" aria-hidden="true">02</span>
           <span class="fd-panel-ic" aria-hidden="true"><svg class="icon"><use href="#i-filepen"/></svg></span>
           <h3>Application Support</h3>
-          <p>Building a compelling narrative is key. We assist in crafting scholarship essays and preparing the supplementary documentation for financial aid.</p>
+          <p>We help you write scholarship essays and prepare the supplementary documents for financial aid.</p>
           <ul class="fd-ticks"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Scholarship essays</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Supplementary documents</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Financial-aid paperwork</li></ul>
           <a class="btn btn-red" href="#contact" data-goto data-cta="funding-apply" data-intent="Scholarships &amp; Grants" data-track="funding-apply"><span>Get application help</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="fd-panel" role="tabpanel" id="fd-p-loans" aria-labelledby="fd-t-loans" hidden data-fd-panel>
-          <span class="fd-panel-n" aria-hidden="true">04</span>
+          <span class="fd-panel-n" aria-hidden="true">03</span>
           <span class="fd-panel-ic" aria-hidden="true"><svg class="icon"><use href="#i-bank"/></svg></span>
           <h3>Education Loans</h3>
           <p>We connect you with our lending partners for collateral and non-collateral education loans that can cover tuition and accommodation.</p>
-          <ul class="fd-ticks"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Non-collateral loans available</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Tuition and accommodation covered</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Twelve lending partners</li></ul>
+          <ul class="fd-ticks"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Non-collateral loans available</li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Tuition and accommodation covered</li></ul>
           <a class="btn btn-red" href="#contact" data-goto data-cta="funding-loans" data-intent="Education Loan" data-track="funding-loans"><span>Check loan eligibility</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
@@ -640,7 +563,6 @@
         <a class="btn btn-red btn-lg fd-finder-cta" href="#contact" data-goto data-cta="funding-check" data-intent="Scholarships &amp; Grants" data-track="funding-check" data-fd-cta><span data-fd-cta-t>Check my scholarships</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <ul class="fd-trust">
           <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Free, no obligation</li>
-          <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Collateral and non-collateral loans</li>
           <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Scholarship deadlines tracked for you</li>
         </ul>
       </aside>
@@ -691,7 +613,7 @@
     <div class="wh-intro">
       <p class="uk-eyebrow">How it works</p>
       <h2 class="uk-h2" id="journey-title">From your city to the UK, step by step.</h2>
-      <p class="wh-lead">Clear expectations from day one: seven stages from your first counselling session to building your profile in the UK, then your career pathway. Turn the wheel: eight steps, one team.</p>
+      <p class="wh-lead">Clear expectations from day one. Turn the wheel: eight steps, one team, from your first counselling session to your career pathway.</p>
       <ul class="wh-legend" aria-label="The three stages">
         <li class="wh-z1"><i aria-hidden="true"></i><b>Before you fly</b><span>Steps 1&ndash;5</span></li>
         <li class="wh-z2"><i aria-hidden="true"></i><b>In the UK</b><span>Steps 6&ndash;7</span></li>
@@ -760,7 +682,7 @@
             <p class="wh-stage">Before you fly</p>
             <p class="wh-n">Step 2 <span>of 8</span></p>
             <h3>University admission</h3>
-            <p class="wh-d">Full profile assessment and Personal Statement and reference guidance. Employability, location and practical course content matter more than overall rank.</p>
+            <p class="wh-d">Full profile assessment, plus Personal Statement and reference guidance for your university applications.</p>
             <button type="button" class="wh-next" data-wh-next>Next: CAS confirmation<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
           <div class="wh-panel wh-z1" role="tabpanel" id="wh-p3" aria-labelledby="wh-t3" hidden data-wh-panel>
@@ -774,7 +696,7 @@
             <p class="wh-stage">Before you fly</p>
             <p class="wh-n">Step 4 <span>of 8</span></p>
             <h3>Student visa</h3>
-            <p class="wh-d">Financial evidence, the Immigration Health Surcharge, biometrics and your eVisa. Genuine students with verified finances and accurate documents make the strongest applications.</p>
+            <p class="wh-d">Financial evidence, the Immigration Health Surcharge, biometrics and your eVisa.</p>
             <button type="button" class="wh-next" data-wh-next>Next: Pre-departure<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
           <div class="wh-panel wh-z1" role="tabpanel" id="wh-p5" aria-labelledby="wh-t5" hidden data-wh-panel>
@@ -795,20 +717,21 @@
             <p class="wh-stage">In the UK</p>
             <p class="wh-n">Step 7 <span>of 8</span></p>
             <h3>Profile building</h3>
-            <p class="wh-d">Degree + strategic profile = career success: strong grades, a UK-format CV and LinkedIn, networking, part-time work, volunteering and certifications.</p>
+            <p class="wh-d">Build the profile UK employers look for: strong grades, a UK-format CV and LinkedIn, networking, part-time work, volunteering and certifications.</p>
             <button type="button" class="wh-next" data-wh-next>Next: Your career pathway<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
           <div class="wh-panel wh-z3" role="tabpanel" id="wh-p8" aria-labelledby="wh-t8" hidden data-wh-panel>
             <p class="wh-stage">After graduation</p>
             <p class="wh-n">Step 8 <span>of 8</span></p>
             <h3>Your career pathway</h3>
-            <p class="wh-d">Graduate Route (two years if you apply by 31 December 2026, 18 months from 1 January 2027, three after a PhD), then a licensed sponsor and a Skilled Worker visa, the main route towards settlement.</p>
+            <p class="wh-d">The Graduate Route, then a licensed sponsor and a Skilled Worker visa, the main route towards settlement.</p>
             <a class="wh-next wh-go" href="#contact" data-goto data-cta="route-wheel" data-intent="Eligibility check" data-track="route-wheel">Start at step one, free<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </div>
+
 </section>
 
 <!-- ======================================================== LIVE UK NEWS -->
@@ -831,7 +754,7 @@
         <p class="uk-eyebrow">What we do</p>
         <h2 class="uk-h2" id="services-title">Nine services. One team. Every step.</h2>
       </div>
-      <p class="uk-lead">Your first career consultation is free. Pick the help you need, or let us handle the whole journey.</p>
+      <p class="uk-lead"><b>Every hard part has an answer.</b> Pick the help you need, or let us handle the whole journey.</p>
     </header>
     <div class="cg" data-cg>
       <div class="cg-film" aria-hidden="true"></div>
@@ -841,8 +764,8 @@
         <h3 class="svc-name">Career Consultation<small>Expert Guidance for Your UK Journey</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/career-760.webp" srcset="./assets/img/services/career-400.webp 400w, ./assets/img/services/career-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Tutee Connect provides an invaluable career consultation free of cost. The results of this consultation will enhance your self-awareness regarding your profile and illuminate potential pathways for career advancement in the United Kingdom. Our skilled consultants will accompany you through each phase of the application process, underscoring our vital role in providing tailored assistance.</p>
-          <div class="svc-extra" id="svc-x0"><p>We take this opportunity to brief you about the UK, including one-year Master's degrees, the Graduate Route work visa, and the clear pathway onward to the Skilled Worker visa and settlement, all aimed at helping applicants understand our services and building confidence within their family.</p></div>
+          <p>Your first career consultation is free. We review your academic profile, English, budget and goals, and show you the realistic pathways for your career in the UK.</p>
+          <div class="svc-extra" id="svc-x0"><p>We also brief you and your family on the UK, including one-year Master's degrees, the Graduate Route work visa, and the possible route onward to the Skilled Worker visa and settlement. The same consultant then stays with you through each phase of your application.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x0" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -854,8 +777,8 @@
         <h3 class="svc-name">Language Test<small>Master IELTS, PTE, and LanguageCert</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/language-760.webp" srcset="./assets/img/services/language-400.webp 400w, ./assets/img/services/language-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Tutee Connect helps every applicant prepare rigorously for the English language tests (IELTS for UKVI, PTE Academic UKVI, LanguageCert Academic SELT) and any admission tests such as the GMAT required by British universities. We offer various training programmes conducted by experts and provide free study materials.</p>
-          <div class="svc-extra" id="svc-x1"><p>To improve language proficiency, students take several mock tests conducted by the Tutee Connect team before appearing for the actual evaluations. Since we are associated with many reputed training institutes for IELTS, PTE, LanguageCert, etc., you may be recommended to join one and train there if needed. Once the training is complete, we will book an official UKVI-approved SELT for you.</p></div>
+          <p>We prepare you for the UK English tests (IELTS for UKVI, PTE Academic UKVI, LanguageCert Academic SELT) and for admission tests such as the GMAT where a British university requires one, with expert-led training and free study materials.</p>
+          <div class="svc-extra" id="svc-x1"><p>You take several mock tests with the Tutee Connect team before the real test. If you need more practice, we may recommend one of our partner training institutes for IELTS, PTE or LanguageCert. Once your training is complete, we book your official UKVI-approved SELT.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x1" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -867,8 +790,8 @@
         <h3 class="svc-name">College Selection<small>Courses Matched to Your Profile</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/college-760.webp" srcset="./assets/img/services/college-400.webp 400w, ./assets/img/services/college-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Based on the applicant's interest and previous academics, our process experts evaluate and suggest the most appropriate courses and universities across England, Scotland, Wales and Northern Ireland.</p>
-          <div class="svc-extra" id="svc-x2"><p>Module structures, credit requirements, placement years, future post-graduation scope, and the universities that offer the perfect programme will be clearly explained to students to help them make the definitive right decision for their British academic needs.</p></div>
+          <p>Based on your interests and previous academics, our counsellors suggest the most suitable courses and universities across England, Scotland, Wales and Northern Ireland.</p>
+          <div class="svc-extra" id="svc-x2"><p>For each programme we explain the module structure, credit requirements, placement years and post-graduation scope, so you can choose the course that fits your goals.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x2" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -880,8 +803,8 @@
         <h3 class="svc-name">Documentation<small>Perfecting Personal Statements</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/documentation-760.webp" srcset="./assets/img/services/documentation-400.webp 400w, ./assets/img/services/documentation-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Proper documentation helps you clear each milestone in the UK university and visa application processes. Our process experts will support you by sharing samples, crystal clear requirements, and the strict formatting for every single crucial document (Personal Statement, academic references, transcripts).</p>
-          <div class="svc-extra" id="svc-x3"><p>We review all the submitted documents multiple times at the pre-apply stage itself, so problems are caught early. In our experience, we have successfully managed many complicated cases, and our UK admission experts will guide you in preparing careful, accurate documentation for both your university applications and the critical visa process.</p></div>
+          <p>Personal Statements, references and transcripts, done right. We share samples, clear requirements and the formatting each document needs for your UK university and visa applications.</p>
+          <div class="svc-extra" id="svc-x3"><p>We review every document several times before you apply, so problems are caught early, and help you prepare careful, accurate documentation for both your university applications and your Student visa.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x3" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -893,8 +816,8 @@
         <h3 class="svc-name">Student Visa &amp; Interviews<small>Prepare for Your Credibility Interview</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/visa-760.webp" srcset="./assets/img/services/visa-400.webp 400w, ./assets/img/services/visa-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Tutee Connect provides all essential UK Student visa assistance. Starting from the documentation (CAS issuance, online application, Immigration Health Surcharge and visa fee payments), we take you through every meticulous step of the complex UKVI immigration criteria.</p>
-          <div class="svc-extra" id="svc-x4"><p>Our processing team will help you put together clear, well-organised financial and sponsor documents for the maintenance funds requirement. We also provide one-on-one mock interview sessions to prepare you for the credibility interview, so you can explain your course, finances and goals clearly to UKVI officers. The visa decision itself always rests with UKVI.</p></div>
+          <p>One-on-one mock interviews until you are confident. We guide every step of your UK Student visa: your CAS, the online application, the Immigration Health Surcharge and the visa fee.</p>
+          <div class="svc-extra" id="svc-x4"><p>Our processing team helps you put together clear, well-organised financial and sponsor documents for the maintenance funds requirement. In the mock interviews you practise explaining your course, finances and goals clearly to UKVI officers. The visa decision itself always rests with UKVI.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x4" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -906,8 +829,8 @@
         <h3 class="svc-name">E2E Settlement<small>From Landing to Settlement</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/settlement-760.webp" srcset="./assets/img/services/settlement-400.webp 400w, ./assets/img/services/settlement-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>We specialise in providing end-to-end immigration and settlement services for our applicants far beyond the immediate Student visa. Apart from your initial Student visa status, we map out long-term strategic pathways for your British career.</p>
-          <div class="svc-extra" id="svc-x5"><p>Our UK experts analyse your profile and study motives to determine your long-term method of settlement. We provide explicit guidance on successfully moving from the Student visa to the Graduate Route, finding employer sponsorship for a Skilled Worker visa, and understanding the overarching pathway to Indefinite Leave to Remain so you can build a beautiful life in the UK.</p></div>
+          <p>We plan beyond your Student visa: the Graduate Route, employer sponsorship for a Skilled Worker visa, and the pathway to Indefinite Leave to Remain.</p>
+          <div class="svc-extra" id="svc-x5"><p>We look at your profile and goals to map your long-term route, then guide you through each move. Each stage and its rules are set out in the Settle in the UK section.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x5" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -919,8 +842,8 @@
         <h3 class="svc-name">Financial Aid<small>Loans &amp; UK Scholarships</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/finance-760.webp" srcset="./assets/img/services/finance-400.webp 400w, ./assets/img/services/finance-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Tutee Connect rigorously helps students and parents who are worried about the maintenance funds required by UKVI alongside expensive tuition fees and accommodation. We work with partner lenders, including national banks and private finance companies, to help students apply for collateral and non-collateral education loans.</p>
-          <div class="svc-extra" id="svc-x6"><p>Besides tuition fees, education loans offered by our partners also finance accommodation during your course time. We will connect you with our partner lenders to discuss your loan application. Students demonstrating academic excellence are also actively guided on how to apply for merit-based scholarships and bursaries directly from their chosen British institutions.</p></div>
+          <p>Education loans and UK scholarships, matched to your profile. We help students and parents plan for tuition fees, accommodation and the maintenance funds required by UKVI.</p>
+          <div class="svc-extra" id="svc-x6"><p>We connect you with our partner lenders, including national banks and private finance companies, for collateral and non-collateral education loans that can cover tuition and accommodation. Students with strong academic records also get guidance on merit-based scholarships and bursaries from their chosen British universities.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x6" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -932,8 +855,8 @@
         <h3 class="svc-name">Post-Landing<small>Your UK Safety Net</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/post-landing-760.webp" srcset="./assets/img/services/post-landing-400.webp 400w, ./assets/img/services/post-landing-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Tutee Connect offers essential post-landing services for students newly arrived in Britain. This service includes all the necessary guidance for settling into a complex foreign country.</p>
-          <div class="svc-extra" id="svc-x7"><p>Once you have landed in the United Kingdom, your dedicated consultant from Tutee Connect will arrange or assist you with secure off-campus accommodation, setting up your eVisa, registering with a GP under the NHS, applying for your National Insurance number, finding permitted term-time part-time jobs, setting up UK bank accounts, and navigating all other immediate needs.</p></div>
+          <p>Your UK safety net from the day you land, with practical help to set up your life in your first weeks.</p>
+          <div class="svc-extra" id="svc-x7"><p>Your dedicated Tutee Connect consultant arranges or assists with secure off-campus accommodation, setting up your eVisa, registering with an NHS GP, applying for your National Insurance number, opening a UK bank account and finding permitted term-time part-time work.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x7" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -945,8 +868,8 @@
         <h3 class="svc-name">Family Migration<small>Bring Your Loved Ones</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/family-760.webp" srcset="./assets/img/services/family-400.webp 400w, ./assets/img/services/family-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>Our services don't stop at the individual applicant: our team works incredibly hard to establish a complete community for you in the United Kingdom by helping your family migrate legally and safely alongside you.</p>
-          <div class="svc-extra" id="svc-x8"><p>We provide expert assistance in navigating complex dependant visa applications. Whether you qualify to bring a partner and children on a Student dependant visa (on a PhD, other doctorate or research-based higher degree, or a government-sponsored course), or you are adding dependants once you move onto a Skilled Worker visa, we support you completely. "We as a sailor of the ship have been motivated to support your safe and smooth landing in some of the world's best lands". Join Tutee Connect to establish your family securely.</p></div>
+          <p>We help your family join you in the UK legally and safely, with the dependant visa applications prepared with you.</p>
+          <div class="svc-extra" id="svc-x8"><p>Whether you qualify to bring a partner and children on a Student dependant visa (on a PhD, other doctorate or research-based higher degree, or a government-sponsored course), or you are adding dependants once you move onto a Skilled Worker visa, we prepare the applications and documents with you.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x8" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -1019,9 +942,9 @@
         <div class="hs-panel hs-pc4" id="hs-p4" role="region" aria-label="Stage 4: Indefinite Leave to Remain" hidden data-hs-panel="4">
           <p class="hs-p-k">Stage 4 of 4</p>
           <h3>Indefinite Leave to Remain</h3>
-          <p class="hs-p-lead">Settle permanently after usually five continuous years on a work route such as Skilled Worker.</p>
+          <p class="hs-p-lead">You may be able to settle after time on a work route such as Skilled Worker, under the rules in force when you apply.</p>
           <p class="hs-p-sub">The rules</p>
-          <ul class="hs-facts"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>You must usually have lived and worked in the UK for five continuous years on a qualifying route, such as Skilled Worker, in a job that keeps meeting the salary requirement.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>Time on the Graduate Route generally does not count towards these years; we confirm how your own time is counted.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>You need to pass the Life in the UK test, meet the English language requirement, follow all UK immigration rules and be of good character.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>The government has consulted on a longer, &ldquo;earned settlement&rdquo; model. It is a proposal and not yet in the Immigration Rules; we check the latest rules for your case.</span></li></ul>
+          <ul class="hs-facts"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>Under current GOV.UK guidance you must usually have lived and worked in the UK for five continuous years on a qualifying route, such as Skilled Worker, in a job that keeps meeting the salary requirement.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>Time on the Graduate Route generally does not count towards these years; we confirm how your own time is counted.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>You need to pass the Life in the UK test, meet the English language requirement, follow all UK immigration rules and be of good character.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>The government announced an &ldquo;earned settlement&rdquo; model on 2 November 2026, with a longer default period and shorter periods for some workers. Check GOV.UK for when the new rules take effect and how they apply to you; we check the latest rules for your case.</span></li></ul>
           <p class="hs-p-sub">How we help</p>
           <p class="hs-help">We track your qualifying years, prepare your ILR application and documents, and keep you updated on any rule changes.</p>
           <p class="hs-next"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg><span><b>Next:</b> After ILR you can usually apply for British citizenship.</span></p>
@@ -1034,7 +957,7 @@
           <ul class="hs-facts"><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>You need a formal job offer from a UK employer with a Home Office sponsor licence.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>The job itself must be at an eligible skill level for the route; we check the current list for your role.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>You must meet the salary requirement for the job and the English language requirement; a UK degree usually covers the English.</span></li><li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span>You can switch from the Graduate Route without leaving the UK.</span></li></ul>
           <p class="hs-p-sub">How we help</p>
           <p class="hs-help">We help you target sponsor-licensed employers, check a job meets the rules and prepare your switch application.</p>
-          <p class="hs-next"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg><span><b>Next:</b> Five continuous years on this route usually lead to Indefinite Leave to Remain.</span></p>
+          <p class="hs-next"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg><span><b>Next:</b> you may be able to apply to settle after time on this route, under the rules in force when you apply.</span></p>
         </div>
         <div class="hs-panel hs-pc2" id="hs-p2" role="region" aria-label="Stage 2: Graduate Route" hidden data-hs-panel="2">
           <p class="hs-p-k">Stage 2 of 4</p>
@@ -1060,21 +983,15 @@
           <button type="button" class="hs-nav" data-hs-step="-1"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg>Previous stage</button>
           <button type="button" class="hs-nav" data-hs-step="1">Next stage<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
-        <p class="hs-checked">Based on GOV.UK (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">Student visa</a>, <a href="https://www.gov.uk/student-visa/family-members" target="_blank" rel="noopener">family members</a>, <a href="https://www.gov.uk/graduate-visa" target="_blank" rel="noopener">Graduate visa</a>) and the Immigration Rules, checked October 2026. Rules change; we confirm what applies to you at your free consultation.</p>
       </div>
     </div>
-    <div class="family">
-      <div class="family-photo"><picture><source type="image/webp" srcset="./assets/img/opt/family-640.webp 640w, ./assets/img/opt/family-960.webp 960w, ./assets/img/opt/family-1400.webp 1400w" sizes="(max-width: 900px) 100vw, 46vw"><img src="./assets/img/photos/family.jpg" alt="Colourful terraced houses in Notting Hill, London" loading="lazy" width="1400" height="1050" decoding="async"></picture></div>
-      <div class="family-copy">
-        <h3 class="uk-h3">Relocating with your family?</h3>
-        <p>We help <b>PhD and research-degree students</b> relocate to the UK with their families. If you study a PhD or other doctorate, a research-based higher degree or a government-sponsored course, you can bring your dependants — your partner and children under 18 — on a Student visa (<a href="https://www.gov.uk/student-visa/family-members" target="_blank" rel="noopener">GOV.UK</a>, checked October 2026).</p>
-        <ul class="ticks">
-          <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><p><b>PhD &amp; research degrees:</b> We confirm your course qualifies as a doctorate or research-based degree, so your family can join you.</p></li>
-          <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><p><b>Dependant visas, handled:</b> We prepare your partner's and children's applications, documents and interview prep.</p></li>
-          <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><p><b>Settle together:</b> Move onto the Graduate Route and a Skilled Worker visa, where dependants have full work rights.</p></li>
-        </ul>
-        <a class="btn btn-red" href="#contact" data-goto data-cta="family" data-intent="Family / Dependant Visa" data-track="family"><span>Plan my family's move</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
+    <!-- Family (Nov 2026): one compact bar, as in the user's mock-up: photo,
+         question, who can bring dependants, and the button. -->
+    <div class="fbar">
+      <div class="fbar-photo"><picture><source type="image/webp" srcset="./assets/img/opt/family-640.webp 640w" sizes="96px"><img src="./assets/img/photos/family.jpg" alt="Colourful terraced houses in Notting Hill, London" loading="lazy" width="1400" height="1050" decoding="async"></picture></div>
+      <h3 class="fbar-t">Relocating with your family?</h3>
+      <p class="fbar-p">We help <b>MRes and PhD students</b> relocate to the UK with their families. As postgraduate research students, you can bring your dependants &mdash; your partner and children under 18 &mdash; on a Student visa.</p>
+      <a class="btn btn-red fbar-btn" href="#contact" data-goto data-cta="family" data-intent="Family / Dependant Visa" data-track="family"><span>Plan my family's move</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
@@ -1088,7 +1005,6 @@
         <h2 class="uk-h2" id="stories-title">What our UK students say.</h2><p class="tc-illustrative">Illustrative examples: placeholder content, not real student reviews.</p>
       </div>
       <div>
-        <p class="uk-lead">Real words from students and parents we've guided to universities across England, Scotland and beyond.</p>
         <a class="btn btn-red" href="#contact" data-goto data-cta="stories" data-track="stories"><span>Be our next success story</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </header>
@@ -1107,11 +1023,11 @@
 </section>
 
 <!-- ================================================================= FAQ -->
-<section id="faq" class="uk-sec faq" data-section aria-labelledby="faq-title">
+<section id="faq" class="uk-sec faq is-short" data-section aria-labelledby="faq-title">
   <div class="wrap faq-grid">
     <div class="faq-head">
       <p class="uk-eyebrow">FAQs</p>
-      <h2 class="uk-h2" id="faq-title">Questions students ask us.</h2>
+      <h2 class="uk-h2" id="faq-title">Questions students ask us about studying in the UK.</h2>
       <p class="uk-lead">Everything you need to know about studying, financing and settling in the UK.</p>
       <div class="help-point">
         <b>Still have a question?</b>
@@ -1140,9 +1056,15 @@
       </div>
 
       <div class="faq-list" data-faq>
-        <div class="faq-item" data-topic="study apply" data-short="Start with your career goal, not the rankings. We shortlist on course, employability, location and fit, so every option moves you towards the job you want."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I choose the right university?</span><span class="faq-tag">Universities</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Start with your career goal, not the ranking table. We shortlist universities on course content, employability, location and fit, so every option on your list moves you towards the job you want.</p></div></div><div class="faq-item" data-topic="study apply" data-short="Most universities accept IELTS, and many accept PTE or other approved tests; some take your school English results. We check each university&rsquo;s rules and help you prepare."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Which English test do I need?</span><span class="faq-tag">English</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Most UK universities accept IELTS, and many also accept PTE Academic and other approved tests. Some may accept your school English results instead. We check what each of your universities asks for and help you prepare.</p></div></div><div class="faq-item" data-topic="apply" data-short="Intakes and deadlines differ by university and course; we confirm them for your shortlist. You can apply for the Student visa up to 6 months before your course starts."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">When are the UK intakes, and when should I apply?</span><span class="faq-tag">Intakes</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Each university sets its own intake months and application deadlines, and they differ by course, so your counsellor will confirm them for every university on your shortlist. Undergraduate applications go through UCAS, which publishes its own application dates (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS for international students</a>). For the Student visa, you can apply from outside the UK as early as 6 months before your course starts (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked October 2026). Start early: you need the CAS from your university before you can apply for the visa.</p></div></div><div class="faq-item" data-topic="apply" data-short="Each university sets its academic requirements; we confirm them for your marks. The visa needs English at level B2 for degree-level study, and IELTS isn&rsquo;t the only accepted test."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Entry requirements: can I study without IELTS?</span><span class="faq-tag">Requirements</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Academic entry requirements, such as your Class 12 or bachelor&rsquo;s marks and any subject requirements, are set by each university and course, so your counsellor will confirm them for your profile. For a Student visa at degree level you must prove your English at CEFR level B2, and nationals of India and the UAE are not exempt (<a href="https://www.gov.uk/student-visa/knowledge-of-english" target="_blank" rel="noopener">GOV.UK</a>, checked October 2026). IELTS is not the only route: we also prepare you for PTE Academic UKVI and LanguageCert Academic SELT, and some universities may accept your school English results. Whether you can apply without a test depends on the university and course; your counsellor will confirm it.</p></div></div><div class="faq-item" data-topic="apply" data-short="For most undergraduate courses, yes: you apply through UCAS. For postgraduate courses we confirm how each university takes applications, and we help with your Personal Statement."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Do I apply through UCAS?</span><span class="faq-tag">UCAS</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>For most full-time undergraduate courses, yes: you apply through UCAS, the UK&rsquo;s admissions service, which has a guide for international students (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS</a>, checked October 2026). For postgraduate courses, your counsellor will confirm how each university takes applications. Either way, we help with your Personal Statement, references and documents, and once you accept an offer your university issues the CAS you need for your Student visa.</p></div></div><div class="faq-item" data-topic="visa" data-short="The UK welcomes genuine students. With verified finances and accurate documents your application stands on firm ground, and we guide every step, including mock interviews."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a strong visa application?</span><span class="faq-tag">Visa</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The UK welcomes genuine students who come to study, succeed and contribute. With verified finances and accurate, well-prepared documents, your application stands on firm ground, and we help you build it step by step, including mock interview practice.</p></div></div><div class="faq-item" data-topic="apply visa" data-short="Yes. From the UAE you apply online, as early as 6 months before your course starts, with your CAS, funds and English. Our Dubai team can guide you: +971 55 379 9068."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I apply for a UK Student visa from the UAE?</span><span class="faq-tag">From the UAE</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. If you live in the UAE you apply from outside the UK, as early as 6 months before your course starts, with the CAS from your university plus proof of your funds and English (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked October 2026). Our Dubai team at Meydan Grandstand can guide you; call <a href="tel:+971553799068">+971 55 379 9068</a>. Your counsellor will confirm where to give your biometrics and the current processing time for your application.</p></div></div><div class="faq-item" data-topic="life" data-short="Yes. At degree level you can usually work up to 20 hours a week in term time and full time in official holidays, which helps with living costs."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I work part-time while I study?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. On a Student visa at degree level you can usually work up to 20 hours a week in term time and full time in official holidays. Students often work in retail, hospitality, logistics, campus admin or tutoring, which helps with living costs.</p></div></div><div class="faq-item" data-topic="life" data-short="Plenty. The UK recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to what employers need and build your CV around it."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">What jobs can international graduates get?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Plenty. The UK actively recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to the skills UK employers are looking for, then build your CV and experience around them from day one.</p></div></div><div class="faq-item" data-topic="life" data-short="Two years on the Graduate Route if you apply by 31 December 2026, 18 months from 1 January 2027, and three years after a PhD, under current Home Office rules."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How long can I work after graduating?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The Graduate Route lets you work in the UK for two years if you apply on or before 31 December 2026, 18 months if you apply from 1 January 2027, and three years after a PhD. We follow official Home Office updates, so your plan is always based on the current rules.</p></div></div><div class="faq-item" data-topic="life" data-short="Plan early, and you won&rsquo;t do it alone. Our counsellors check in as you network, keep strong grades and build a UK-format CV, so you&rsquo;re ready to stay on in your career."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a lasting career in the UK?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It comes down to planning early, and you won&rsquo;t do it alone. With our counsellors guiding and checking in on your progress, you start networking early, keep strong grades, build a UK-format CV and settle into UK work culture, so you&rsquo;re ready to secure a job and stay on in your career.</p></div></div><div class="faq-item" data-topic="money" data-short="Yes. A one-year UK Master&rsquo;s means one less year of tuition and living costs, so you start earning sooner. Scholarships and loans can help too."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Is a UK degree good value?</span><span class="faq-tag">Funding</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes, when you look at the overall return. A one-year UK Master&rsquo;s means one less year of tuition and living costs than a two-year programme elsewhere, so you start earning sooner. Scholarships and education loans can help as well.</p></div></div><div class="faq-item" data-topic="money" data-short="Tuition, living costs, the visa fee and the Immigration Health Surcharge. The visa needs proof of living-cost funds; we build your personal budget in INR or AED."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How much does it cost to study in the UK?</span><span class="faq-tag">Costs</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Your total cost has four main parts: tuition fees (set by each university and course), living costs, the Student visa application fee and the Immigration Health Surcharge (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>). For the visa you must show you can support yourself: GOV.UK sets a monthly amount for living costs, higher in London, for up to 9 months, and the money must have been held for 28 consecutive days (<a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK</a>, checked October 2026). Your counsellor will confirm whether any unpaid course fees must be shown too. We don&rsquo;t quote figures on this page because they change; your counsellor prepares a personal budget in INR or AED for your shortlist.</p></div></div><div class="faq-item" data-topic="visa life" data-short="Only on some courses: a PhD or other doctorate, a research-based higher degree, or a government-sponsored course. We check whether your course qualifies."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I bring my family on a Student visa?</span><span class="faq-tag">Family</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Only on some courses. If your course starts on or after 1 January 2024, you can bring your partner and children only if you study a PhD or other doctorate, a research-based higher degree, or a government-sponsored course (<a href="https://www.gov.uk/student-visa/family-members" target="_blank" rel="noopener">GOV.UK</a>, checked October 2026). On taught Master&rsquo;s and undergraduate courses, family members cannot join you as your dependants. We check whether your course qualifies and prepare the dependant applications.</p></div></div><div class="faq-item" data-topic="life" data-short="Yes, there&rsquo;s a clear pathway: degree, Graduate Route, then a sponsored Skilled Worker visa, which can lead to settlement after five years. We keep your plan on track."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I settle in the UK permanently?</span><span class="faq-tag">Settlement</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes, there is a clear pathway. After your degree and the Graduate Route, a sponsored Skilled Worker visa can lead to Indefinite Leave to Remain, usually after five continuous years. Settlement depends on your career and the rules when you apply, so we keep your plan realistic and on track at every stage.</p></div></div>
+        <div class="faq-item" data-topic="study apply" data-short="Start with your career goal, not the rankings. We shortlist on course, employability, location and fit, so every option moves you towards the job you want."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I choose the right university?</span><span class="faq-tag">Universities</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Start with your career goal, not the ranking table. We shortlist universities on course content, employability, location and fit, so every option on your list moves you towards the job you want.</p></div></div><div class="faq-item" data-topic="study apply" data-short="Most universities accept IELTS, and many accept PTE or other approved tests; some take your school English results. We check each university&rsquo;s rules and help you prepare."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Which English test do I need?</span><span class="faq-tag">English</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Most UK universities accept IELTS, and many also accept PTE Academic and other approved tests. Some may accept your school English results instead. We check what each of your universities asks for and help you prepare.</p></div></div><div class="faq-item" data-topic="apply" data-short="Intakes and deadlines differ by university and course; we confirm them for your shortlist. You can apply for the Student visa up to 6 months before your course starts."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">When are the UK intakes, and when should I apply?</span><span class="faq-tag">Intakes</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Each university sets its own intake months and application deadlines, and they differ by course, so your counsellor will confirm them for every university on your shortlist. Undergraduate applications go through UCAS, which publishes its own application dates (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS for international students</a>). For the Student visa, you can apply from outside the UK as early as 6 months before your course starts (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Start early: you need the CAS from your university before you can apply for the visa.</p></div></div><div class="faq-item" data-topic="apply" data-short="Each university sets its academic requirements; we confirm them for your marks. The visa needs English at level B2 for degree-level study, and IELTS isn&rsquo;t the only accepted test."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Entry requirements: can I study without IELTS?</span><span class="faq-tag">Requirements</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Academic entry requirements, such as your Class 12 or bachelor&rsquo;s marks and any subject requirements, are set by each university and course, so your counsellor will confirm them for your profile. For a Student visa at degree level you must prove your English at CEFR level B2, and nationals of India and the UAE are not exempt (<a href="https://www.gov.uk/student-visa/knowledge-of-english" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). IELTS is not the only route: we also prepare you for PTE Academic UKVI and LanguageCert Academic SELT, and some universities may accept your school English results. Whether you can apply without a test depends on the university and course; your counsellor will confirm it.</p></div></div><div class="faq-item" data-topic="apply" data-short="For most undergraduate courses, yes: you apply through UCAS. For postgraduate courses we confirm how each university takes applications, and we help with your Personal Statement."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Do I apply through UCAS?</span><span class="faq-tag">UCAS</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>For most full-time undergraduate courses, yes: you apply through UCAS, the UK&rsquo;s admissions service, which has a guide for international students (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS</a>, checked November 2026). For postgraduate courses, your counsellor will confirm how each university takes applications. Either way, we help with your Personal Statement, references and documents, and once you accept an offer your university issues the CAS you need for your Student visa.</p></div></div><div class="faq-item" data-topic="visa" data-short="The UK welcomes genuine students. With verified finances and accurate documents your application stands on firm ground, and we guide every step, including mock interviews."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a strong visa application?</span><span class="faq-tag">Visa</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The UK welcomes genuine students who come to study, succeed and contribute. With verified finances and accurate, well-prepared documents, your application stands on firm ground, and we help you build it step by step, including mock interview practice.</p></div></div><div class="faq-item" data-topic="apply visa" data-short="Yes. From the UAE you apply online, as early as 6 months before your course starts, with your CAS, funds and English. Our Dubai team can guide you: +971 55 379 9068."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I apply for a UK Student visa from the UAE?</span><span class="faq-tag">From the UAE</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. If you live in the UAE you apply from outside the UK, as early as 6 months before your course starts, with the CAS from your university plus proof of your funds and English (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Our Dubai team at Meydan Grandstand can guide you; call <a href="tel:+971553799068">+971 55 379 9068</a>. Your counsellor will confirm where to give your biometrics and the current processing time for your application.</p></div></div><div class="faq-item" data-topic="life" data-short="Yes. At degree level you can usually work up to 20 hours a week in term time and full time in official holidays, which helps with living costs."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I work part-time while I study?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. On a Student visa at degree level you can usually work up to 20 hours a week in term time and full time in official holidays. Students often work in retail, hospitality, logistics, campus admin or tutoring, which helps with living costs.</p></div></div><div class="faq-item" data-topic="life" data-short="Plenty. The UK recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to what employers need and build your CV around it."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">What jobs can international graduates get?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Plenty. The UK actively recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to the skills UK employers are looking for, then build your CV and experience around them from day one.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="Two years on the Graduate Route if you apply by 31 December 2026, 18 months from 1 January 2027, and three years after a PhD, under current Home Office rules."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How long can I work after graduating?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The Graduate Route lets you work in the UK for two years if you apply on or before 31 December 2026, 18 months if you apply from 1 January 2027, and three years after a PhD. We follow official Home Office updates, so your plan is always based on the current rules.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="Plan early, and you won&rsquo;t do it alone. Our counsellors check in as you network, keep strong grades and build a UK-format CV, so you&rsquo;re ready to stay on in your career."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a lasting career in the UK?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It comes down to planning early, and you won&rsquo;t do it alone. With our counsellors guiding and checking in on your progress, you start networking early, keep strong grades, build a UK-format CV and settle into UK work culture, so you&rsquo;re ready to secure a job and stay on in your career.</p></div></div><div class="faq-item faq-extra" data-topic="money" data-short="Yes. A one-year UK Master&rsquo;s means one less year of tuition and living costs, so you start earning sooner. Scholarships and loans can help too."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Is a UK degree good value?</span><span class="faq-tag">Funding</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes, when you look at the overall return. A one-year UK Master&rsquo;s means one less year of tuition and living costs than a two-year programme elsewhere, so you start earning sooner. Scholarships and education loans can help as well.</p></div></div><div class="faq-item faq-extra" data-topic="money" data-short="Tuition, living costs, the visa fee and the Immigration Health Surcharge. The visa needs proof of living-cost funds; we build your personal budget in INR or AED."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How much does it cost to study in the UK?</span><span class="faq-tag">Costs</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Your total cost has four main parts: tuition fees (set by each university and course), living costs, the Student visa application fee and the Immigration Health Surcharge (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>). For the visa you must show you can support yourself: GOV.UK sets a monthly amount for living costs, higher in London, for up to 9 months, and the money must have been held for 28 consecutive days (<a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Your counsellor will confirm whether any unpaid course fees must be shown too. We don&rsquo;t quote figures on this page because they change; your counsellor prepares a personal budget in INR or AED for your shortlist.</p></div></div><div class="faq-item faq-extra" data-topic="visa life" data-short="Only on some courses: a PhD or other doctorate, a research-based higher degree, or a government-sponsored course. We check whether your course qualifies."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I bring my family on a Student visa?</span><span class="faq-tag">Family</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Only on some courses. If your course starts on or after 1 January 2024, you can bring your partner and children only if you study a PhD or other doctorate, a research-based higher degree, or a government-sponsored course (<a href="https://www.gov.uk/student-visa/family-members" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). On taught Master&rsquo;s and undergraduate courses, family members cannot join you as your dependants. We check whether your course qualifies and prepare the dependant applications.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="It may be possible: degree, Graduate Route, then a sponsored Skilled Worker visa, which can lead to settlement if you qualify; the qualifying period depends on the rules when you apply. We keep your plan on track."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I settle in the UK permanently?</span><span class="faq-tag">Settlement</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It may be possible, but it depends on a sponsored job, your salary and the rules when you apply. After your degree and the Graduate Route, a sponsored Skilled Worker visa can lead to Indefinite Leave to Remain. Current GOV.UK guidance says you may be able to apply after five years, but the government announced a longer, earned settlement model on 2 November 2026, so the qualifying period depends on your job and the rules when you apply, so we keep your plan realistic and on track at every stage.</p></div></div>
       </div>
     </div>
+    <!-- Phase 13 (20 Nov 2026): questions 10-15 (.faq-extra) wait behind this button. atlas.js
+         builds them as tiles ft-q10 to ft-q15, hidden while #faq has .is-short (set here, in
+         the markup, so nothing shifts on load). All fifteen stay in the markup, the topic filter,
+         the search, the JSON-LD and Tutee AI. Without scripts the static list shows all fifteen
+         and a <noscript> style in <head> hides this button. -->
+    <button class="btn btn-line ft-more" type="button" data-faq-more aria-expanded="false" aria-controls="ft-q10 ft-q11 ft-q12 ft-q13 ft-q14 ft-q15"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg><span>More questions (6)</span></button>
   </div>
 </section>
 
@@ -1183,60 +1105,19 @@
           <div><dt>Reply</dt><dd>Within 2 working days</dd></div>
         </dl>
       </aside>
-      <form data-lead-form novalidate>
+      <form method="post" action="/api/enquiry" data-lead-form novalidate>
           <div class="bp-body" data-form-body>
-            <div class="wiz-top">
-              <ol class="wiz-steps" aria-hidden="true">
-                <li class="is-on" data-wiz-dot="1"><span>1</span>Your plans</li>
-                <li data-wiz-dot="2"><span>2</span>Your details</li>
-              </ol>
-              <div class="wiz-bar"><i data-wiz-bar></i></div>
-            </div>
             <label class="hp" aria-hidden="true">Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
             <input type="hidden" name="subject" value="New Lead from Tutee Connect Landing Page!"><input type="hidden" name="from_name" value="Tutee Connect Notification System"><input type="hidden" name="form_location" value="Contact section"><input type="hidden" name="destination" value="General UK Inquiry" data-destination-input><input type="hidden" name="cta_source" value="direct">
 
-            <fieldset class="wiz-step is-on" data-wiz="1">
-              <legend class="wiz-h" tabindex="-1">Tell us about your plans</legend>
-              <p class="sub">Step 1 of 2 &middot; Fields marked <b>*</b> are required.</p>
-              <div class="lv" role="radiogroup" aria-labelledby="f-level-l" aria-describedby="f-level-msg" data-field="study_level">
-                <span class="lv-l" id="f-level-l">What are you aiming for? *</span>
-                <div class="lv-row"><label class="lv-c"><input type="radio" name="study_level" value="Bachelor's"><span class="lv-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-book"/></svg></span><b>Bachelor's</b></label><label class="lv-c"><input type="radio" name="study_level" value="Master's"><span class="lv-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-cap"/></svg></span><b>Master's</b></label><label class="lv-c"><input type="radio" name="study_level" value="Doctoral"><span class="lv-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-flask"/></svg></span><b>PhD</b></label><label class="lv-c"><input type="radio" name="study_level" value="Not sure"><span class="lv-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-sparkle"/></svg></span><b>Not sure yet</b></label></div>
-                <p class="fl-msg" id="f-level-msg" aria-live="polite"></p>
-              </div>
-              <div class="lv" role="radiogroup" aria-labelledby="f-intake-l">
-                <span class="lv-l" id="f-intake-l">When would you like to start?</span>
-                <div class="pill-row"><label class="pill"><input type="radio" name="intake" value="Next intake" checked><span>Next intake</span></label><label class="pill"><input type="radio" name="intake" value="Within 12 months"><span>Within 12 months</span></label><label class="pill"><input type="radio" name="intake" value="Later"><span>Later / exploring</span></label></div>
-              </div>
-              <div class="fl has-ic">
-                <svg class="fl-ic icon" aria-hidden="true"><use href="#i-book"/></svg>
-                <input id="f-course" name="course" type="text" placeholder=" " autocomplete="off" maxlength="120">
-                <label for="f-course">Subject (e.g. Data Science)</label>
-              </div>
-              <!-- Two optional qualifiers for the counsellor's first call; landing.js
-                   sends them as qualification and english_test (send()). -->
-              <div class="fl has-ic">
-                <svg class="fl-ic icon" aria-hidden="true"><use href="#i-award"/></svg>
-                <input id="f-qual" name="qualification" type="text" placeholder=" " autocomplete="off" maxlength="80">
-                <label for="f-qual">Highest qualification &amp; % (e.g. B.Tech, 72%)</label>
-              </div>
-              <div class="fl fl-select has-ic">
-                <svg class="fl-ic icon" aria-hidden="true"><use href="#i-clipboard"/></svg>
-                <select id="f-english" name="english_test"><option value="" data-placeholder>Select</option><option>Not taken yet</option><option>Test booked</option><option value="Have a score">Have a score (IELTS / PTE / TOEFL / Duolingo)</option></select>
-                <label for="f-english">English test (optional)</label>
-              </div>
-              <!-- Your shortlist: one chip per hearted university (× removes it everywhere);
-                   the hidden field always posts the chips as "A, B, C". landing.js, renderCarry(). -->
-              <div class="sl-chips" data-carry hidden>
-                <input type="hidden" id="f-short" name="shortlist" data-ctx="shortlist" value="">
-                <div class="sl-chips-top"><span class="lv-l" id="f-short-l">Your shortlist <span data-carry-n></span></span><a href="./universities.html" target="_blank" rel="noopener" data-track="form-add-unis">+ Add universities<span class="sr-only"> (opens in a new tab)</span></a></div>
-                <ul class="sl-chips-list" aria-labelledby="f-short-l" data-carry-list></ul>
-              </div>
-              <button class="btn btn-red btn-block" type="button" data-wiz-next><span>Continue</span><svg class="icon"><use href="#i-arrow"/></svg></button>
-            </fieldset>
-
-            <fieldset class="wiz-step" data-wiz="2">
-              <legend class="wiz-h" tabindex="-1">How can we reach you?</legend>
-              <p class="sub">Step 2 of 2 &middot; Fields marked <b>*</b> are required.</p>
+            <!-- One step (Nov 2026): the form asks only for what the Website Leads
+                 sheet records (name, phone, email, state, shortlisted universities,
+                 course and preferred call time; the lead source is added by the
+                 server). Study level, start date, qualification and English test
+                 were removed. -->
+            <fieldset class="wiz-step is-on">
+              <legend class="wiz-h" tabindex="-1">Tell us about you</legend>
+              <p class="sub">Fields marked <b>*</b> are required.</p>
               <div class="fl has-ic" data-field="name">
                 <svg class="fl-ic icon" aria-hidden="true"><use href="#i-user"/></svg>
                 <input id="f-name" name="name" type="text" autocomplete="name" placeholder=" " required maxlength="120" aria-describedby="f-name-msg">
@@ -1264,6 +1145,11 @@
                 <span class="fl-ok" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-check"/></svg></span>
                 <p class="fl-msg" id="f-email-msg" aria-live="polite"></p>
               </div>
+              <div class="fl has-ic">
+                <svg class="fl-ic icon" aria-hidden="true"><use href="#i-book"/></svg>
+                <input id="f-course" name="course" type="text" placeholder=" " autocomplete="off" maxlength="120">
+                <label for="f-course">Course (e.g. Data Science)</label>
+              </div>
               <div class="fl-duo">
                 <div class="fl fl-select has-ic">
                   <svg class="fl-ic icon" aria-hidden="true"><use href="#i-pin"/></svg>
@@ -1276,11 +1162,15 @@
                   <label for="f-call">Preferred call time</label>
                 </div>
               </div>
-              <p class="form-err" role="alert" data-form-err></p>
-              <div class="wiz-row">
-                <button class="btn btn-line" type="button" data-wiz-back><svg class="icon icon-sm wiz-back-ic" aria-hidden="true"><use href="#i-left"/></svg><span>Back</span></button>
-                <button class="btn btn-red btn-submit" type="submit" data-submit><span class="lbl-long">Request my free consultation</span><span class="lbl-short">Submit</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+              <!-- Your shortlist: one chip per hearted university (× removes it everywhere);
+                   the hidden field always posts the chips as "A, B, C". landing.js, renderCarry(). -->
+              <div class="sl-chips" data-carry hidden>
+                <input type="hidden" id="f-short" name="shortlist" data-ctx="shortlist" value="">
+                <div class="sl-chips-top"><span class="lv-l" id="f-short-l">Your shortlist <span data-carry-n></span></span><a href="./universities.html" target="_blank" rel="noopener" data-track="form-add-unis">+ Add universities<span class="sr-only"> (opens in a new tab)</span></a></div>
+                <ul class="sl-chips-list" aria-labelledby="f-short-l" data-carry-list></ul>
               </div>
+              <p class="form-err" role="alert" data-form-err></p>
+              <button class="btn btn-red btn-block btn-submit" type="submit" data-submit><span>Request my free consultation</span><svg class="icon"><use href="#i-arrow"/></svg></button>
               <p class="form-consent">By submitting, you agree that Tutee Connect may contact you by phone, email or WhatsApp about your enquiry. See our <a href="https://tuteeconnect.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a>.</p>
               <p class="form-fine"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>Your details are only shared with your Tutee Connect counsellor.</p>
             </fieldset>
@@ -1326,7 +1216,7 @@
     </div>
     <div class="foot-grid">
       <div class="foot-brand">
-        <a href="./index.html" aria-label="Tutee Connect home"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h61.webp 1x, ./assets/img/opt/logo-h122.webp 2x, ./assets/img/opt/logo-h183.webp 3x"><img decoding="async" loading="lazy" src="./assets/img/opt/logo-h61.png" srcset="./assets/img/opt/logo-h61.png 1x, ./assets/img/opt/logo-h122.png 2x, ./assets/img/opt/logo-h183.png 3x" alt="Tutee Connect — Study in UK" width="139" height="61"></picture></a>
+        <a href="./index.html" aria-label="Tutee Connect home"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h61.webp 1x, ./assets/img/opt/logo-h122.webp 2x, ./assets/img/opt/logo-h183.webp 3x"><img decoding="async" loading="lazy" src="./assets/img/opt/logo-h61.png" srcset="./assets/img/opt/logo-h61.png 1x, ./assets/img/opt/logo-h122.png 2x, ./assets/img/opt/logo-h183.png 3x" alt="Tutee Connect — Study in UK" width="150" height="61"></picture></a>
         <p>Study-abroad and immigration advice for students who want to study, work and settle overseas.</p>
         <div class="socials">
           <a href="https://www.facebook.com/tuteeconnect" target="_blank" rel="noopener" aria-label="Facebook (opens in a new tab)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-fb"/></svg></a>
@@ -1344,7 +1234,7 @@
           <li><a href="./universities.html">All universities</a></li>
           <li><a href="./index.html#journey">How it works</a></li>
           <li><a href="./index.html#scholarships">Funding</a></li>
-          <li><a href="./index.html#relocate">PR &amp; family</a></li>
+          <li><a href="./index.html#relocate">Settlement &amp; family</a></li>
           <li><a href="./index.html#uk-news">In the news</a></li>
           <li><a href="./index.html#faq">FAQ</a></li>
           <li><a href="#contact" data-goto data-cta="footer-explore" data-track="footer-explore">Talk to a counsellor</a></li>
@@ -1392,7 +1282,7 @@
     <div class="foot-bottom">
       <p>© 2026 Tutee Connect. Study | Immigration. <a href="https://tuteeconnect.com/terms-and-conditions.html">Terms</a> · <a href="https://tuteeconnect.com/privacy-policy.html">Privacy</a></p>
       <p>Visa and immigration information reflects UK rules as published on GOV.UK in 2026. Rules change often, so your counsellor confirms them for your case.</p>
-      <p data-photo-credit>Photos via Wikimedia Commons: Palace of Westminster © Mdbeckwith (CC BY-SA 3.0); Union flag © Boaventuravinicius (CC BY 4.0); Radcliffe Camera, Oxford © Julian Herzog (CC BY 4.0); Edinburgh Castle Rock © Saffron Blaze (CC BY-SA 3.0); Cardiff Castle © Ввласенко (CC BY 4.0); Titanic Belfast © Suicasmo (CC BY-SA 4.0); Notting Hill, London © Bex Walton (CC BY 2.0).</p>
+      <p data-photo-credit>Photos via Wikimedia Commons: Palace of Westminster © Mdbeckwith (CC BY-SA 3.0); Union flag © Boaventuravinicius (CC BY 4.0); Radcliffe Camera, Oxford © Julian Herzog (CC BY 4.0); Edinburgh Castle Rock © Saffron Blaze (CC BY-SA 3.0); Cardiff Castle © Ввласенко (CC BY 4.0); Titanic Belfast © Suicasmo (CC BY-SA 4.0); Notting Hill, London © Bex Walton (CC BY 2.0); Heathrow Terminal 5 arrivals © Mr Ignavy (CC BY-SA 2.0).</p>
     </div>
   </div>
 </footer>

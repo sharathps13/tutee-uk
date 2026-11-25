@@ -130,3 +130,50 @@ body { font-weight: 400; }
 .uni-static li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
 .uni-static b { display: block; font-weight: 700; color: var(--ink); }
 .uni-static span + span::before { content: " · "; }
+
+/* Final visual QA (Phase 10, 14 Nov 2026). On short phones (320-375 x 568-700)
+   the fixed bottom dock covered the search field, the page's main action, in
+   the first screen. The hero is tightened so the search sits above the dock;
+   on 320-359 px the dock's "Reserve a call" stays on one line. */
+@media (max-width: 759px) and (max-height: 700px) {
+  .dir-hero { padding-top: calc(var(--header-h) + 20px); }
+  .dir-hero h1 { margin-top: 14px; }
+  .dir-hero .lead { font-size: .95rem; line-height: 1.5; }
+}
+@media (max-width: 359px) {
+  .fab-call .icon { display: none; }
+  .fab-call { font-size: 13.5px; }
+  .fab-call span { white-space: nowrap; }
+}
+
+/* Nov 2026 polish.
+   Search: the button was a rounded rectangle jammed against the pill's
+   right edge. It is now a pill with the same 9px inset on every side.
+   Shortlist tray: the square-cornered button inside a round tray looked
+   bolted on. The tray and button share one radius and an even inset, the
+   count reads as a small badge and the names sit between hairline rules.
+   Sheet: "Ask Tutee AI about this university" replaces the apply button. */
+.dir-search{height: 64px; padding: 0 8px 0 22px;}
+.dir-search .btn{min-height: 48px; height: 48px; padding: 0 26px; border-radius: 999px; font-size: .95rem; box-shadow: none;}
+
+.sl-tray{gap: 0; padding: 7px; border-radius: 999px; background: #0e1828; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .08);}
+.sl-tray .sl-count{display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; font-weight: 700; font-size: .92rem; color: #fff;}
+.sl-tray .sl-count b{display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: #c8102e; color: #fff; font-family: inherit; font-size: .85rem; line-height: 1;}
+.sl-tray .sl-names,.sl-tray .sl-added{padding: 0 16px; border-left: 1px solid rgba(255, 255, 255, .14); font-size: .86rem; line-height: 1.3;}
+.sl-tray .btn{flex: none; min-height: 46px; margin-left: 8px; padding: 0 22px; border-radius: 999px; gap: 10px; font-size: .92rem; box-shadow: none;}
+@media (max-width: 700px){
+  .sl-tray{padding: 6px;}
+  .sl-tray .sl-count{padding: 0 10px 0 6px;}
+  .sl-tray .btn{min-height: 42px; padding: 0 16px;}
+}
+.us-foot .us-ask{gap: 10px;}
+/* below 1180px the names would push the tray under the chat and call
+   buttons; the count and the button stay */
+@media (max-width: 1179px){.sl-tray .sl-names{display: none;}}
+
+/* Tutee Connect emblem (Nov 2026, from the original artwork): the emblem
+   image is already a white disc with the C and bird centred inside, so every
+   round holder shows it edge to edge instead of a square crop. */
+.av > img[src*="emblem-"],.ticket-brand img[src*="emblem-"]{width: 100% !important; height: 100% !important; padding: 0 !important; border-radius: 50%; object-fit: cover; background: #fff; display: block;}
+.av:has(> img[src*="emblem-"]){display: grid; place-items: center; padding: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(14, 24, 40, .12);}
+.ticket-brand img[src*="emblem-"]{width: 26px !important; height: 26px !important; box-shadow: 0 0 0 1px rgba(14, 24, 40, .12);}

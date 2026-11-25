@@ -19,17 +19,21 @@
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   /* ------------------------------------------------------------ scroll */
-  var sraf = 0, idle = 0;
+  var sraf = 0, idle = 0, heroH = 0, moving = false;
+  function scrollPos() { var l = window.__tcLenis; return l ? l.animatedScroll : window.pageYOffset; }
+  // the hero's height is read once (and after a resize), not on every frame:
+  // reading layout while scrolling forced pending restyles to run on the spot
+  window.addEventListener('resize', function () { heroH = 0; }, { passive: true });
   function onScroll() {
     if (sraf) return;
     sraf = requestAnimationFrame(function () {
       sraf = 0;
-      var y = window.pageYOffset, h = hero.offsetHeight;
+      var y = scrollPos(), h = heroH || (heroH = hero.offsetHeight);
       if (y > h) return;
-      photo.classList.add('is-scrolling');
+      if (!moving) { moving = true; photo.classList.add('is-scrolling'); }
       photo.style.setProperty('--sy', (y * 0.33).toFixed(1) + 'px');
       clearTimeout(idle);
-      idle = setTimeout(function () { photo.classList.remove('is-scrolling'); }, 160);
+      idle = setTimeout(function () { moving = false; photo.classList.remove('is-scrolling'); }, 160);
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
