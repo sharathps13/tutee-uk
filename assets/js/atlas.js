@@ -18,6 +18,68 @@
  *   - "You are here" in the header, service "Read more", nation tabs
  *   - a privacy-safe dataLayer event helper (no analytics is configured)
  * ===================================================================== */
+
+/* Dec 2026 (performance): start-up runs one feature per task. The blocks
+ * below used to run back to back in a single ~80 ms task (~330 ms on a slow
+ * phone) that kept the page from responding; each now waits its turn in
+ * the same order, with a yield in between. An error in one no longer stops
+ * the ones after it. motion.js queues its own start-up here too, so it still
+ * runs after these (it animates the FAQ tiles built below). */
+var tcAtlasStep = window.tcAtlasStep = (function () {
+  var q = [], busy = false;
+  function pause() {
+    if (window.scheduler && typeof window.scheduler.yield === 'function') window.scheduler.yield().then(next);
+    else setTimeout(next, 0);
+  }
+  function next() {
+    var fn = q.shift();
+    if (!fn) { busy = false; return; }
+    try { fn(); } catch (e) { setTimeout(function () { throw e; }, 0); }
+    pause();
+  }
+  return function (fn) { q.push(fn); if (!busy) { busy = true; pause(); } };
+})();
+
+/* Dec 2026 (performance): sections below the hero are skipped by
+ * content-visibility while off screen (uk.css). Measuring anything inside
+ * one (offsetWidth, getBoundingClientRect, getComputedStyle, an SVG path's
+ * length) made the browser lay that whole section out first: at start-up,
+ * and again on every resize, including the ones a phone fires as its address
+ * bar slides away during a scroll.
+ * tcFar(el): true while el's section is more than a screen away (and so
+ *   skipped). It measures only the section's own box, which never needs the
+ *   skipped content.
+ * tcNear(el, fn): returns a runner that calls fn straight away unless el is
+ *   far, and otherwise as soon as the browser starts rendering its section
+ *   again (a little before it scrolls into view; the same signal the review
+ *   stage in landing.js waits for). An IntersectionObserver was not used: in
+ *   tests it missed the section after a jump once the sections above had
+ *   been laid out. Without content-visibility or that event, fn runs at
+ *   once, as before. */
+var tcFar = window.tcFar = function (el) {
+  var host = el && el.closest && el.closest('main > section, .site-footer');
+  if (!host || !window.CSS || !CSS.supports('content-visibility', 'auto')) return false;
+  var r = host.getBoundingClientRect(), h = window.innerHeight;
+  if (r.bottom >= -h && r.top <= 2 * h) return false;
+  // (only a section that is actually skipped counts; checked once per section)
+  if (host._tcCv === undefined) host._tcCv = getComputedStyle(host).contentVisibility === 'auto';
+  return host._tcCv;
+};
+var tcNear = window.tcNear = function (el, fn) {
+  var waiting = false;
+  return function () {
+    var host = el && el.closest && el.closest('main > section, .site-footer');
+    if (!host || !('oncontentvisibilityautostatechange' in host) || !tcFar(el)) { fn(); return; }
+    if (waiting) return;
+    waiting = true;
+    host.addEventListener('contentvisibilityautostatechange', function on(e) {
+      if (e.skipped) return;
+      host.removeEventListener('contentvisibilityautostatechange', on);
+      waiting = false; fn();
+    });
+  };
+};
+
 (function () {
   'use strict';
 
@@ -29,6 +91,9 @@
   var SCRIPT_URL = (document.currentScript && document.currentScript.src) || location.href;
   var PHONE_W = 760;   // below this width the world sits above the text
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  // flag.js starts this script after the first paint, which can be after the
+  // load event; then the start-up measuring already sees the loaded page
+  function afterLoad(fn) { if (document.readyState !== 'complete') window.addEventListener('load', fn, { once: true }); }
 
   /* ---------------------------------------------------------- tracking */
   // Events go through window.tcTrack (assets/js/analytics.js: GA4 after
@@ -152,9 +217,11 @@
   } else {
     window.addEventListener('scroll', syncDock, { passive: true });
     window.addEventListener('resize', function () { heroH = 0; syncDock(); });
+    // (with the observer above, its first report sets the starting state, so
+    // the forced layout of measuring the hero here is only needed without it)
+    afterLoad(function () { heroH = 0; syncDock(); });
+    syncDock();
   }
-  window.addEventListener('load', function () { heroH = 0; syncDock(); });
-  syncDock();
   function update() {
     var l = window.__tcLenis, y = l ? l.animatedScroll : window.pageYOffset, mid = y + vh * 0.5, line = y + vh * 0.6;
 
@@ -292,9 +359,10 @@
     setTimeout(show, 1500);   // never wait longer than this for a slow photo
     syncNation();
   }
-  window.addEventListener('resize', function () { placePill(true); });
-  window.addEventListener('load', function () { placePill(true); });
-  placePill(true);
+  var pillSoon = tcNear(nationTabsBox, function () { placePill(true); });
+  window.addEventListener('resize', pillSoon);
+  afterLoad(pillSoon);
+  pillSoon();
   nationTabs.forEach(function (b, i) {
     b.addEventListener('click', function () { chooseNation(b.getAttribute('data-nation')); });
     b.addEventListener('keydown', function (e) {
@@ -439,7 +507,7 @@
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', remeasure);
-    window.addEventListener('load', remeasure);
+    afterLoad(remeasure);
     if (window.ScrollTrigger) ScrollTrigger.addEventListener('refresh', remeasure);
     if ('ResizeObserver' in window) { var t = 0; new ResizeObserver(function () { clearTimeout(t); t = setTimeout(remeasure, 120); }).observe($('main')); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
@@ -451,13 +519,13 @@
     var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(loadWorld, { timeout: 2500 }); };
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else tcAtlasStep(boot);
 })();
 
 /* Funding section: route tabs (arrow keys move between them) and the
  * "free funding check" picker, which updates the button label and the
  * topic the form is opened with. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-fd-tab]'));
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -504,13 +572,13 @@
     });
   });
   sync();
-})();
+});
 
 /* How it works: the journey wheel. Segments are tabs; the marker turns to
  * the chosen segment and the centre shows its step. While the wheel is on
  * screen it advances every 6 s, until the visitor clicks, hovers, focuses
  * or uses the keyboard. Off with reduced motion. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var dial = document.querySelector('[data-wh]');
   if (!dial) return;
@@ -527,7 +595,9 @@
       var on = j === cur, p = document.getElementById(g.getAttribute('aria-controls'));
       g.setAttribute('aria-selected', on ? 'true' : 'false');
       g.setAttribute('tabindex', on ? '0' : '-1');
-      if (p) { p.hidden = !on; if (on && !reduce) { p.classList.remove('is-in'); void p.offsetWidth; p.classList.add('is-in'); } }
+      // (the reflow only restarts the entry animation, so it is skipped when
+      // the panel has not played it yet, as at start-up)
+      if (p) { p.hidden = !on; if (on && !reduce) { if (p.classList.contains('is-in')) { p.classList.remove('is-in'); void p.offsetWidth; } p.classList.add('is-in'); } }
     });
     if (marker) marker.style.transform = 'rotate(' + (turns * 360 + cur * 45 + 22.5) + 'deg)';
     var mid = dial.querySelector('[data-wh-mid]'); if (mid) mid.textContent = (cur < 9 ? '0' : '') + (cur + 1);
@@ -554,12 +624,12 @@
     timer = setInterval(function () { if (auto && visible && !document.hidden) go(cur + 1); }, 6000);
   }
   go(0);
-})();
+});
 
 /* Services: cinematic gallery. The service articles are frames in a
  * sideways reel: drag with the mouse, swipe, or use the arrows; a counter
  * and progress line follow, and the frame nearest the left edge is "on". */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var root = document.querySelector('[data-cg]'), reel = document.querySelector('[data-cg-reel]');
   if (!root || !reel) return;
@@ -572,23 +642,47 @@
     frames.forEach(function (f, i) { var d = Math.abs(f.getBoundingClientRect().left - left); if (d < bd) { bd = d; best = i; } });
     return best;
   }
-  function state() {
-    var c = current(), max = reel.scrollWidth - reel.clientWidth;
-    frames.forEach(function (f, i) { f.classList.toggle('is-on', i === c); });
-    if (iEl) iEl.textContent = (c < 9 ? '0' : '') + (c + 1);
-    if (prog) prog.style.transform = 'scaleX(' + (max > 0 ? Math.max(.08, reel.scrollLeft / max) : 1).toFixed(3) + ')';
-    if (prev) prev.disabled = reel.scrollLeft <= 8;
-    if (next) next.disabled = reel.scrollLeft >= max - 8;
+  // "on" frame: the one nearest the left edge, except at the end of the reel,
+  // where the last frames can never reach the left edge; there the arrows
+  // move the highlight on through the frames already in view
+  var active = 0, target = null, settle = 0;
+  function inView(f) {
+    var r = reel.getBoundingClientRect(), b = f.getBoundingClientRect();
+    return b.left >= r.left - 2 && b.right <= r.right + 2;
   }
+  function state() {
+    var max = reel.scrollWidth - reel.clientWidth, atEnd = reel.scrollLeft >= max - 8, n = frames.length;
+    if (target !== null) active = target;
+    else {
+      var c = current();
+      if (!(atEnd && active > c && inView(frames[active]))) active = c;
+    }
+    frames.forEach(function (f, i) { f.classList.toggle('is-on', i === active); });
+    if (iEl) iEl.textContent = (active < 9 ? '0' : '') + (active + 1);
+    if (prog) prog.style.transform = 'scaleX(' + (n > 1 ? Math.max(.08, active / (n - 1)) : 1).toFixed(3) + ')';
+    if (prev) prev.disabled = active === 0 && reel.scrollLeft <= 8;
+    if (next) next.disabled = active === n - 1;
+  }
+  function release() { target = null; state(); }
   function go(d) {
-    var c = Math.max(0, Math.min(frames.length - 1, current() + d));
-    reel.scrollTo({ left: frames[c].offsetLeft - frames[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    var c = Math.max(0, Math.min(frames.length - 1, active + d));
+    var left = Math.min(frames[c].offsetLeft - frames[0].offsetLeft, reel.scrollWidth - reel.clientWidth);
+    active = c;
+    clearTimeout(settle);
+    if (Math.abs(left - reel.scrollLeft) < 2) { release(); return; }
+    target = c;
+    reel.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+    settle = setTimeout(release, reduce ? 60 : 900);
   }
   if (prev) prev.addEventListener('click', function () { go(-1); });
   if (next) next.addEventListener('click', function () { go(1); });
   reel.addEventListener('keydown', function (e) { if (e.target !== reel) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
   reel.addEventListener('scroll', state, { passive: true });
-  window.addEventListener('resize', state);
+  reel.addEventListener('scrollend', function () { if (target !== null) { clearTimeout(settle); release(); } });
+  var stateSoon = tcNear(reel, state);
+  window.addEventListener('resize', stateSoon);
+  // a swipe or drag hands the highlight back to the scroll position
+  reel.addEventListener('pointerdown', function () { clearTimeout(settle); target = null; }, { passive: true });
   // mouse drag (touch scrolls natively); a drag never counts as a click
   var drag = null, moved = false;
   reel.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('a, button')) return; drag = { x: e.clientX, left: reel.scrollLeft, v: 0, lx: e.clientX, t: performance.now() }; moved = false; });
@@ -611,14 +705,14 @@
   reel.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
   reel.addEventListener('dragstart', function (e) { e.preventDefault(); });
   root.classList.add('is-ready');
-  state();
-})();
+  stateSoon();
+});
 
 /* Services pop-up: "Read more" on a reel frame opens a cinema-style dialog
  * with the photo, full text (including the extra detail) and the Request
  * button; arrows browse the other services. Built on <dialog>, so focus,
  * Escape and the backdrop behave natively. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var reel = document.querySelector('[data-cg-reel]');
   if (!reel || !window.HTMLDialogElement) return;
@@ -692,12 +786,12 @@
     if (x) x.hidden = true;
     if (b) { b.hidden = false; b.setAttribute('aria-haspopup', 'dialog'); b.removeAttribute('aria-expanded'); var s = b.querySelector('span'); if (s) s.textContent = 'Read more'; }
   });
-})();
+});
 
 /* Settle: the house builds itself (floors drop in from the ground up,
  * windows light, roof lands) when it comes into view. A timer check backs
  * up the observer so it can never stay unbuilt. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var hs = document.querySelector('[data-hs]');
   if (!hs) return;
@@ -706,12 +800,19 @@
   hs.classList.add('is-waiting');
   function build() { if (hs.classList.contains('is-built')) return; hs.classList.remove('is-waiting'); hs.classList.add('is-built'); clearInterval(t); }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) build(); }, { threshold: 0.3 }).observe(hs);
-  var t = setInterval(function () { var r = hs.getBoundingClientRect(); if (r.top < window.innerHeight * 0.8 && r.bottom > 0) build(); }, 700);
-})();
+  // (Dec 2026: the backup check skips its measurement while the section is
+  // more than a screen away and so skipped by content-visibility. Measuring
+  // it there made the browser lay out the whole hidden section every 0.7 s
+  // until it was seen.)
+  var t = setInterval(function () {
+    if (tcFar(hs)) return;
+    var r = hs.getBoundingClientRect(); if (r.top < window.innerHeight * 0.8 && r.bottom > 0) build();
+  }, 700);
+});
 
 /* Settle: the four storeys are buttons; choosing one shows its rules in
  * the panel beside the house. Arrow keys move between storeys. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var picks = Array.prototype.slice.call(document.querySelectorAll('[data-hs-pick]'));
   if (!picks.length) return;
@@ -723,7 +824,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-hs-panel]'), function (p) {
       var on = +p.getAttribute('data-hs-panel') === cur;
       p.hidden = !on;
-      if (on && !reduce) { p.classList.remove('is-in'); void p.offsetWidth; p.classList.add('is-in'); }
+      // the reflow only restarts the entry animation: skipped before it first plays
+      if (on && !reduce) { if (p.classList.contains('is-in')) { p.classList.remove('is-in'); void p.offsetWidth; } p.classList.add('is-in'); }
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-hs-step]'), function (b) { var d = +b.getAttribute('data-hs-step'); b.disabled = (d < 0 && cur === 1) || (d > 0 && cur === 4); });
   }
@@ -741,12 +843,12 @@
     b.addEventListener('click', function () { show(cur + (+b.getAttribute('data-hs-step'))); });
   });
   show(1);
-})();
+});
 
 /* Settle game: levels you open become "explored" (gold), the XP bar
  * fills, and exploring all four shows the achievement. Listens to the
  * level buttons' aria-pressed, which the stage picker sets. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var gm = document.querySelector('[data-gm]');
   if (!gm) return;
@@ -764,8 +866,11 @@
   // on a phone); recomputed only if the path is ever edited.
   var PATH_D = 'M22 86 C 46 86, 46 66, 70 66 C 94 66, 54 44, 30 44 C 6 44, 46 22, 70 22 C 92 22, 64 7, 44 7';
   var AT = { 1: 0, 2: 53.36, 3: 114.72, 4: 176.04, 5: 222.49 };
+  // Dec 2026 (performance): the path's length is known too (as measured by
+  // getTotalLength); asking for it laid out the hidden section during load
+  var PATH_LEN = 222.549;
   if (trail && trail.getTotalLength) {
-    total = trail.getTotalLength();
+    total = trail.getAttribute('d') === PATH_D ? PATH_LEN : trail.getTotalLength();
     if (trail.getAttribute('d') === PATH_D) at = AT;
     else Object.keys(STOPS).forEach(function (k) {   // nearest point on the path to each level
       var best = 0, bd = 1e9, p = STOPS[k];
@@ -773,17 +878,32 @@
       at[k] = best;
     });
   }
+  // true while the game's section is skipped by content-visibility (off screen)
+  function offscreen() { return tcFar(gm); }
+  // the point on the path at length L; at a level's own stop it is known
+  // without asking the path (which lays the section out): these are the
+  // values getPointAtLength gives there
+  var AT_PT = { 1: [22, 86], 2: [69.98991394042969, 66.00001525878906], 3: [29.988265991210938, 43.999977111816406], 4: [69.99357604980469, 22.000011444091797], 5: [44.0594482421875, 7.000086784362793] };
+  function pointAt(L) {
+    if (at === AT) for (var k in AT) if (AT[k] === L) return { x: AT_PT[k][0], y: AT_PT[k][1] };
+    return trail.getPointAtLength(L);
+  }
   function place(L) {
     var f = total ? L / total : 0;
     [trail, glow].forEach(function (p) { if (p) p.style.strokeDashoffset = (1000 * (1 - f)).toFixed(1); });
-    if (comet && trail && total) { var q = trail.getPointAtLength(L); comet.style.left = q.x + '%'; comet.style.top = q.y + '%'; }
+    if (comet && trail && total) { var q = pointAt(L); comet.style.left = q.x + '%'; comet.style.top = q.y + '%'; }
   }
   function travel(k) {
     if (!total || at[k] == null) return;
     gm.classList.remove('is-reached');
     var from = pos, to = at[k], t0 = 0, dur = Math.min(1400, 450 + Math.abs(to - from) * 9);
     cancelAnimationFrame(raf);
-    if (reduceG) { pos = to; place(to); gm.classList.toggle('is-reached', k === 5); return; }
+    // Dec 2026 (performance): off screen (its section not rendered yet, as at
+    // start-up when the first level is chosen) the comet goes straight to its
+    // stop. Nobody can see the run there, and each of its frames asked the
+    // path for a point, which made the browser lay out the hidden section
+    // again (~1.4 s of forced layouts during page load).
+    if (reduceG || offscreen()) { pos = to; place(to); gm.classList.remove('is-moving'); gm.classList.toggle('is-reached', k === 5); return; }
     gm.classList.add('is-moving');
     function step(ts) {
       if (!t0) t0 = ts;
@@ -803,7 +923,8 @@
     if (!seen[n]) {
       seen[n] = true;
       b.classList.add('is-done');
-      b.classList.remove('is-pop'); void b.offsetWidth; b.classList.add('is-pop');
+      if (b.classList.contains('is-pop')) { b.classList.remove('is-pop'); void b.offsetWidth; }
+      b.classList.add('is-pop');
     }
     var c = Object.keys(seen).length;
     if (xp) xp.style.transform = 'scaleX(' + (c / lvls.length) + ')';
@@ -816,13 +937,13 @@
     new MutationObserver(function () { if (b.getAttribute('aria-pressed') === 'true') mark(b); }).observe(b, { attributes: true, attributeFilter: ['aria-pressed'] });
     if (b.getAttribute('aria-pressed') === 'true') mark(b);
   });
-})();
+});
 
 /* Student stories: moving reviews. Two rows of review cards drifting in
  * opposite directions; they pause on hover/focus and can be paused with a
  * button. Each row's set is repeated once (aria-hidden) for a seamless loop.
  * Built from the quote figures, which stay as the no-JS fallback. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var rl = document.querySelector('[data-rl]');
   if (!rl) return;
@@ -870,10 +991,10 @@
   btn.addEventListener('click', function () { var p = rl.classList.toggle('is-paused'); btn.setAttribute('aria-pressed', p); btn.textContent = p ? 'Play reviews' : 'Pause reviews'; });
   rl.appendChild(btn);
   rl.hidden = false; if (grid) grid.hidden = true;
-})();
+});
 
 /* UK news ticker: pause / play button (hover and keyboard focus also pause). */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var sec = document.querySelector('.nt'), btn = sec && sec.querySelector('[data-nt-toggle]');
   if (!btn) return;
@@ -881,13 +1002,13 @@
     var p = sec.classList.toggle('is-paused');
     btn.setAttribute('aria-pressed', p); btn.textContent = p ? 'Play' : 'Pause';
   });
-})();
+});
 
 /* FAQ: flip tiles. Each question is a tile (number, icon, question); choosing
  * it flips the tile in 3D to show the answer on the back. One tile open at a
  * time. Built from the .faq-item markup, which stays as the no-JS fallback;
  * answers are copied from that same static markup. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var main = document.querySelector('#faq .faq-main');
   var items = Array.prototype.slice.call(document.querySelectorAll('#faq .faq-item'));
@@ -1000,7 +1121,7 @@
   var dotRaf = 0;
   grid.addEventListener('scroll', function () { if (!dotRaf) dotRaf = requestAnimationFrame(function () { dotRaf = 0; syncDots(); }); }, { passive: true });
   grid.addEventListener('scrollend', function () { var k = openIndex(); if (k > -1) { var b = tiles[k].getBoundingClientRect(), r = grid.getBoundingClientRect(); if (b.right < r.left || b.left > r.right) flip(k, false); } });
-  main.hidden = true; main.parentNode.insertBefore(grid, main.nextSibling); grid.parentNode.insertBefore(dotsEl, grid.nextSibling); requestAnimationFrame(syncDots);
+  main.hidden = true; main.parentNode.insertBefore(grid, main.nextSibling); grid.parentNode.insertBefore(dotsEl, grid.nextSibling); requestAnimationFrame(tcNear(grid, syncDots));
   if (swipe.addEventListener) swipe.addEventListener('change', syncDots);
   // Phase 13: "More questions (6)" shows tiles 10-15 (.ft-extra, hidden while
   // #faq has .is-short, which is in the markup), hides itself and moves focus
@@ -1026,12 +1147,13 @@
     var cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
     tiles.forEach(function (t, i) { t.classList.toggle('is-dark', ((i % cols) + Math.floor(i / cols)) % 2 === 1); });
   }
-  paint(); window.addEventListener('resize', paint);
-})();
+  var paintSoon = tcNear(grid, paint);
+  paintSoon(); window.addEventListener('resize', paintSoon);
+});
 
 /* Contact ticket: the route starts in Dubai for a UAE (+971) number and in
  * India for everything else; it always ends in the UK. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var sel = document.getElementById('f-code'), froms = document.querySelectorAll('[data-tk-from]'), sr = document.querySelector('[data-tk-sr]');
   if (!sel || !froms.length) return;
@@ -1044,13 +1166,13 @@
     if (sr) sr.textContent = 'From ' + (dubai ? 'Dubai' : 'India') + ' to the United Kingdom';
   }
   sel.addEventListener('change', paint); paint();
-})();
+});
 
 /* Universities on phones: a ranked leaderboard. The city chips become one
  * dropdown (it drives the existing filter buttons), only the first six rows
  * of the current filter show until "Show all", and tapping a row opens the
  * existing details sheet. Desktop keeps the rail. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var sec = document.getElementById('universities');
   var grid = sec && sec.querySelector('.ug-grid'), filter = sec && sec.querySelector('.ug-filter');
@@ -1077,7 +1199,7 @@
   });
   // dropdown mirroring the chips
   var wrap = document.createElement('label'); wrap.className = 'ug-select';
-  wrap.innerHTML = '<span class="sr-only">Filter universities by city</span><select></select><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg>';
+  wrap.innerHTML = '<span class="sr-only">Filter universities by region</span><select></select><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg>';
   var sel = wrap.querySelector('select');
   btns.forEach(function (b) {
     var o = document.createElement('option'), n = b.querySelector('span');
@@ -1115,12 +1237,12 @@
   });
   paint();
   }
-})();
+});
 
 /* Settle in the UK on phones: each stage panel shows its summary, and a
  * "See the rules" button opens the full rules, help and next step in place
  * (CSS hides them on phones until .is-open). Desktop shows everything. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   var panels = Array.prototype.slice.call(document.querySelectorAll('#relocate .hs-panel'));
   panels.forEach(function (p, i) {
@@ -1136,12 +1258,12 @@
     var lead = p.querySelector('.hs-p-lead');
     (lead && lead.nextSibling) ? p.insertBefore(b, lead.nextSibling) : p.appendChild(b);
   });
-})();
+});
 
 /* Settle game on phones: each level shows one word (Study, Work, Career,
  * Settle) taken from its "Level n · Word" line; the full name stays for
  * screen readers and in the stage card below. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   Array.prototype.slice.call(document.querySelectorAll('#relocate .gm-txt')).forEach(function (t) {
     var k = t.querySelector('small'); if (!k || t.querySelector('.gm-short')) return;
@@ -1149,14 +1271,14 @@
     var s = document.createElement('span'); s.className = 'gm-short'; s.setAttribute('aria-hidden', 'true'); s.textContent = w;
     t.appendChild(s);
   });
-})();
+});
 
 /* Clicks and taps: twelve fine sparks (red, white, blue) flick out all
  * round the pointer in a quick sweep, the burst turning slightly, then each
  * shrinks to a dot at its tip that twinkles out. Transform and opacity only; keyboard
  * "clicks" (no pointer position) and reduced motion are skipped, and only a
  * few run at once. */
-(function () {
+tcAtlasStep(function () {
   'use strict';
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var live = 0, MAX = 4, COLS = ['ukc-red', 'ukc-wht', 'ukc-blu'], HTML = '';
@@ -1170,4 +1292,4 @@
     document.body.appendChild(b); live++;
     setTimeout(function () { b.remove(); live--; }, 680);
   }, { passive: true });
-})();
+});

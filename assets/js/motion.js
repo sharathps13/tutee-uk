@@ -17,7 +17,9 @@
  *   - header: hides while scrolling down, returns when scrolling up
  *   - section headings: underline draws in
  * ===================================================================== */
-(function () {
+// Dec 2026: queued behind atlas.js start-up (see tcAtlasStep there), which
+// builds the FAQ tiles revealed below; runs straight away where it is absent.
+(window.tcAtlasStep || function (fn) { fn(); })(function () {
   'use strict';
   var root = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -146,4 +148,4 @@
   }, { passive: true });
   // keyboard users always see the header when focus is in it
   if (header) header.addEventListener('focusin', function () { header.classList.remove('is-tucked'); });
-})();
+});

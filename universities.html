@@ -57,12 +57,15 @@
 <link rel="stylesheet" href="./assets/vendor/lenis/lenis.css">
 <link rel="stylesheet" href="./assets/css/landing.css">
 <link rel="stylesheet" href="./assets/css/atlas-directory.css">
+<link rel="stylesheet" href="./assets/css/footer.css">
 <script src="./assets/js/flag.js"></script>
 <script src="./assets/js/placeholders.js"></script>
 </head>
 <body class="page-directory">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -754,67 +757,71 @@
       <a class="btn btn-maroon" href="./index.html#contact" data-goto data-magnet><span>Reserve my free call</span><svg class="icon"><use href="#i-arrow"/></svg></a>
     </div>
 
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a href="./index.html" aria-label="Tutee Connect home"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h61.webp 1x, ./assets/img/opt/logo-h122.webp 2x, ./assets/img/opt/logo-h183.webp 3x"><img src="./assets/img/opt/logo-h61.png" srcset="./assets/img/opt/logo-h61.png 1x, ./assets/img/opt/logo-h122.png 2x, ./assets/img/opt/logo-h183.png 3x" alt="Tutee Connect — Study in UK" width="150" height="61"></picture></a>
-        <p>Study-abroad and immigration advice for students who want to study, work and settle overseas.</p>
-        <div class="socials">
-          <a href="https://www.facebook.com/tuteeconnect" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon icon-sm"><use href="#i-fb"/></svg></a>
-          <a href="https://www.instagram.com/tuteeconnect/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon icon-sm"><use href="#i-ig"/></svg></a>
-          <a href="https://x.com/tuteeconnect" target="_blank" rel="noopener" aria-label="X"><svg class="icon icon-sm"><use href="#i-xlogo"/></svg></a>
-          <a href="https://www.linkedin.com/company/tutee-connect/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon icon-sm"><use href="#i-in"/></svg></a>
-        </div>
+    <div class="tf-grid">
+      <div class="tf-brand">
+        <a class="tf-logo" href="./index.html" aria-label="Tutee Connect home"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h122.webp 1x, ./assets/img/opt/logo-h183.webp 2x"><img decoding="async" loading="lazy" src="./assets/img/opt/logo-h122.png" srcset="./assets/img/opt/logo-h122.png 1x, ./assets/img/opt/logo-h183.png 2x" alt="Tutee Connect, Study | Immigration" width="184" height="75"></picture></a>
+        <p class="tf-about">Plan your move with personalised guidance across Academic Progression, Career Advancement, Family Migration, and Permanent Residency&mdash;from choosing the right pathway to visa and settlement support.</p>
+        <ul class="tf-stats">
+          <li><svg class="icon tf-stat-ic" aria-hidden="true"><use href="#i-users"/></svg><b>10,000+</b><small>Students Guided</small></li>
+          <li><svg class="icon tf-stat-ic" aria-hidden="true"><use href="#i-globe"/></svg><b>14+</b><small>Global Destinations</small></li>
+          <li><svg class="icon tf-stat-ic" aria-hidden="true"><use href="#i-building"/></svg><b>Available in</b><small>India &amp; UAE</small></li>
+        </ul>
       </div>
 
-      <nav class="foot-col" aria-label="Explore">
-        <h3>Explore</h3>
-        <ul>
-          <li><a href="./index.html#why-uk">Why the UK</a></li>
-          <li><a href="./index.html#journey">How it works</a></li>
-          <li><a href="./index.html#universities">Universities</a></li>
-          <li><a href="./universities.html">All 499 institutions</a></li>
-          <li><a href="./index.html#scholarships">Funding</a></li>
-          <li><a href="./index.html#relocate">Pathway to settlement</a></li>
-          <li><a href="./index.html#faq">FAQ</a></li>
+      <nav class="tf-col" aria-labelledby="tf-h-explore">
+        <h3 class="tf-h" id="tf-h-explore"><span class="tf-hic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>Explore</h3>
+        <ul class="tf-links">
+          <li><a href="./index.html#why-uk"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="tf-t">Why the UK</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#journey"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="tf-t">How it works</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#universities"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span><span class="tf-t">Universities</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./universities.html"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg></span><span class="tf-t">All 499 institutions</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#scholarships"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg></span><span class="tf-t">Funding</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#relocate"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-filepen"/></svg></span><span class="tf-t">Path to settlement</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#faq"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></span><span class="tf-t">FAQ</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
         </ul>
       </nav>
 
-      <div class="foot-col">
-        <h3>Destinations</h3>
+      <div class="tf-col">
+        <h3 class="tf-h"><span class="tf-hic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg></span>Destinations</h3>
         <!-- Countries with their own Tutee Connect landing page are links (same tab);
-             the rest are plain text, so no chip sends visitors to a page that is not about it. -->
-        <div class="dest">
-          <a href="https://sgtutee.netlify.app/">Singapore</a>
-          <a href="https://pageus.netlify.app/">USA</a>
-          <a href="./" class="is-here">UK</a>
-          <span>Canada</span>
-          <span>Australia</span>
-          <a href="https://nztutee.netlify.app/">New Zealand</a>
-          <a href="https://irelandtutee.netlify.app/">Ireland</a>
-          <span>Germany</span>
-          <span>France</span>
-          <a href="https://finlandtutee.netlify.app/">Finland</a>
-          <a href="https://polandtutee.netlify.app/">Poland</a>
-          <span>Malaysia</span>
-          <span>UAE</span>
-          <span>Mauritius</span>
-        </div>
+             the rest are plain chips, so none sends visitors to a page that is not about it. -->
+        <ul class="tf-dest">
+          <li><a class="tf-chip" href="https://sgtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/sg.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Singapore</span></a></li>
+          <li><a class="tf-chip" href="https://pageus.netlify.app/"><img class="tf-flag" src="./assets/img/flags/us.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>USA</span></a></li>
+          <li><a class="tf-chip is-here" href="./" aria-current="page"><img class="tf-flag" src="./assets/img/flags/gb.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>UK</span></a></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/ca.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Canada</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/au.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Australia</span></span></li>
+          <li><a class="tf-chip" href="https://nztutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/nz.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>New Zealand</span></a></li>
+          <li><a class="tf-chip" href="https://irelandtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/ie.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Ireland</span></a></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/de.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Germany</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/fr.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>France</span></span></li>
+          <li><a class="tf-chip" href="https://finlandtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/fi.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Finland</span></a></li>
+          <li><a class="tf-chip" href="https://polandtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/pl.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Poland</span></a></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/my.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Malaysia</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/ae.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>UAE</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/mu.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Mauritius</span></span></li>
+        </ul>
       </div>
 
-      <div class="foot-col">
-        <h3>Talk to us</h3>
-        <ul class="talk">
-          <li><a href="https://wa.me/917358364959" target="_blank" rel="noopener"><span class="talk-ic talk-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></span><span><small>WhatsApp</small><b>+91 73583 64959</b></span></a></li>
-          <li><a href="tel:+917358364959"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call Chennai</small><b>+91 73583 64959</b></span></a></li>
-          <li><a href="tel:+971553799068"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call Dubai</small><b>+971 55 379 9068</b></span></a></li>
-          <li><a href="mailto:info@tuteeconnect.com"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-mail"/></svg></span><span><small>Email</small><b>info@tuteeconnect.com</b></span></a></li>
-          <li><a href="https://www.tuteeconnect.com" target="_blank" rel="noopener"><span class="talk-ic"><svg class="icon icon-sm"><use href="#i-globe"/></svg></span><span><small>Website</small><b>www.tuteeconnect.com</b></span></a></li>
-        </ul>
-        <p class="reply"><svg class="icon icon-sm"><use href="#i-clock"/></svg>We reply within two working days</p>
-        <address class="foot-offices">
-          <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Chennai</b>1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu</span></p>
-          <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Dubai</b>Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE</span></p>
-        </address>
+      <div class="tf-col">
+        <h3 class="tf-h"><span class="tf-hic is-solid" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>Talk to us</h3>
+        <!-- Both numbers take calls and WhatsApp: the UAE row has its own WhatsApp button. -->
+        <div class="tf-cards">
+          <ul class="tf-card">
+            <li><a class="tf-row" href="https://wa.me/917358364959" target="_blank" rel="noopener" data-track="whatsapp"><span class="tf-ic tf-wa" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></span><span class="tf-txt"><small>WhatsApp</small><b>+91 73583 64959</b></span><span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a class="tf-row" href="tel:+917358364959"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="tf-txt"><small>Call (India)</small><b>+91 73583 64959</b></span></a></li>
+            <li><a class="tf-row" href="tel:+971553799068"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="tf-txt"><small>Call / WhatsApp (UAE)</small><b>+971 55 379 9068</b></span></a><a class="tf-mini" href="https://wa.me/971553799068" target="_blank" rel="noopener" data-track="whatsapp" aria-label="WhatsApp the UAE office on +971 55 379 9068 (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></a></li>
+          </ul>
+          <ul class="tf-card">
+            <li><div class="tf-row"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="tf-txt"><small>Chennai office</small><b>1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu</b></span></div></li>
+            <li><div class="tf-row"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="tf-txt"><small>Dubai office</small><b>Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE</b></span></div></li>
+          </ul>
+          <ul class="tf-card">
+            <li><a class="tf-row" href="mailto:info@tuteeconnect.com"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="tf-txt"><small>Email</small><b>info@tuteeconnect.com</b></span></a></li>
+            <li><a class="tf-row" href="https://www.tuteeconnect.com" target="_blank" rel="noopener"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="tf-txt"><small>Website</small><b>www.tuteeconnect.com</b></span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+        <p class="tf-reply"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>We reply within 24 hours</span></p>
       </div>
     </div>
 

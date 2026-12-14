@@ -1,0 +1,127 @@
+/* Site footer (index.html and universities.html), built to the reference
+   design: brand + stats, Explore links, destination chips in two columns,
+   and "Talk to us" contact cards. Desktop sizes are the reference's pixels
+   on a 1200px grid (columns 362 / 204 / 263 / 275, 32px gaps); below that
+   the columns scale, then fold to 2x2 (tablet) and one column (phone).
+   Quicksand as in the reference; UK navy text and UK red accents.
+   Self-contained tf-* classes: neither page's older footer rules apply. */
+@font-face{font-family: 'Quicksand'; font-style: normal; font-weight: 300 800; font-display: swap; src: url('../fonts/quicksand-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+/* Fraunces (SIL Open Font License, self-hosted copy of the Singapore
+   site's file) for the footer's big heading, as in the reference */
+@font-face{font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-opsz.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+.site-footer{
+  --tf-red: #c8102e; --tf-red-soft: #fbe9ec; --tf-text: #1f2937; --tf-body: #4b5563; --tf-muted: #6b7280;
+  --tf-rule: #d5d9e0; --tf-sep: #e5e7eb; --tf-shadow: 0 4px 16px rgba(17, 24, 39, .07), 0 1px 2px rgba(17, 24, 39, .04);
+  background: linear-gradient(180deg, #f1f3f6 0%, #eceff3 100%);
+  color: var(--tf-text);
+}
+/* the footer's container is 1200px of content, as in the reference */
+.site-footer > .wrap{max-width: calc(1200px + 2 * var(--gutter, 24px));}
+.site-footer .foot-bottom,.site-footer .foot-bottom p{color: var(--tf-muted);}
+.site-footer .foot-bottom a{color: var(--tf-text);}
+.site-footer .foot-bottom{border-top: 1px solid var(--tf-rule);}
+
+.tf-grid{display: grid; grid-template-columns: minmax(0, 362fr) minmax(0, 204fr) minmax(0, 263fr) minmax(0, 275fr); column-gap: 32px; row-gap: 40px; align-items: start; padding: 36px 0 40px; font-family: 'Quicksand', var(--sans, system-ui), sans-serif;}
+.tf-grid ul{list-style: none; margin: 0; padding: 0;}
+.tf-grid .icon{flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+.tf-grid a{text-decoration: none;}
+.tf-grid a:focus-visible{outline: 3px solid rgba(200, 16, 46, .4); outline-offset: 2px; border-radius: 8px;}
+
+/* brand */
+.tf-logo{display: block; width: fit-content; line-height: 0;}
+.tf-logo img{display: block; width: auto; height: 75px;}
+.tf-about{max-width: 316px; margin: 33px 0 0; font-size: 15px; font-weight: 500; line-height: 23.3px; color: var(--tf-body);}
+.tf-stats{display: flex; margin-top: 23px !important;}
+.tf-stats li{display: flex; flex-direction: column; padding: 0 18px; border-left: 1px solid var(--tf-rule);}
+.tf-stats li:first-child{padding-left: 0; border-left: 0;}
+.tf-stat-ic{width: 22px; height: 22px; color: var(--tf-red); stroke-width: 1.6 !important; margin-bottom: 12px;}
+.tf-stats b{font-size: 17px; font-weight: 800; line-height: 20px; color: var(--tf-text); white-space: nowrap;}
+.tf-stats small{margin-top: 1px; font-size: 11.5px; font-weight: 500; line-height: 15px; color: var(--tf-muted); white-space: nowrap;}
+
+/* column headings: 26px tile, red tracked label, grey rule */
+.tf-h{display: flex; align-items: center; gap: 10px; margin: 0 0 11px; padding: 0 0 10px; border-bottom: 1px solid var(--tf-rule); font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 26px; letter-spacing: .1em; text-transform: uppercase; color: var(--tf-red);}
+.tf-hic{flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--tf-red-soft); color: var(--tf-red);}
+.tf-hic .icon{width: 14px; height: 14px;}
+.tf-hic.is-solid{background: var(--tf-red); color: #fff;}
+
+/* shared icon tile */
+.tf-ic{flex: none; display: grid; place-items: center; background: var(--tf-red-soft); color: var(--tf-red); transition: background-color .2s, color .2s;}
+
+/* Explore: 36px rows */
+.tf-links li + li{border-top: 1px solid var(--tf-sep);}
+.tf-links a{display: flex; align-items: center; gap: 10px; min-height: 35px; padding: 5.5px 0; font-size: 14.5px; font-weight: 500; line-height: 20px; color: #374151; transition: color .2s;}
+.tf-links .tf-ic{width: 24px; height: 24px; border-radius: 6px;}
+.tf-links .tf-ic .icon{width: 13px; height: 13px;}
+.tf-links .tf-t{flex: 1; min-width: 0;}
+.tf-links .tf-chev{width: 14px; height: 14px; margin-right: 4px; color: #9ca3af; transition: transform .2s, color .2s;}
+.tf-links a:hover{color: var(--tf-red);}
+.tf-links a:hover .tf-ic{background: var(--tf-red); color: #fff;}
+.tf-links a:hover .tf-chev{color: var(--tf-red); transform: translateX(2px);}
+
+/* Destinations: two columns of 127 x 30 chips */
+.tf-dest{display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8.4px 9px;}
+.tf-chip{display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 5px; border-radius: 999px; background: #fff; border: 1px solid rgba(17, 24, 39, .04); box-shadow: 0 2px 8px rgba(17, 24, 39, .08); font-size: 12.5px; font-weight: 700; line-height: 1; color: var(--tf-text); white-space: nowrap; transition: transform .2s, box-shadow .2s, color .2s;}
+.tf-chip > span{overflow: hidden; text-overflow: ellipsis;}
+/* flags are pre-framed squares (assets/img/flags): fill, not cover, so no
+   part chosen for the circle is cropped away */
+.tf-flag{flex: none; width: 20px; height: 20px; border-radius: 50%; object-fit: fill; box-shadow: 0 0 0 1px rgba(17, 24, 39, .1);}
+a.tf-chip:hover{transform: translateY(-1px); box-shadow: 0 6px 14px rgba(17, 24, 39, .12); color: var(--tf-red);}
+.tf-chip.is-here,.tf-chip.is-here:hover{background: var(--tf-red); border-color: var(--tf-red); color: #fff; box-shadow: 0 4px 12px rgba(200, 16, 46, .35);}
+.tf-chip.is-here .tf-flag{box-shadow: 0 0 0 1.5px #fff;}
+
+/* Talk to us: white cards, 49px rows */
+.tf-cards{display: grid; gap: 12px;}
+.tf-card{background: #fff; border-radius: 14px; box-shadow: var(--tf-shadow); overflow: hidden;}
+.tf-card li{display: flex; align-items: center;}
+.tf-card li + li{border-top: 1px solid #eef0f3;}
+.tf-row{flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px; padding: 9.5px 12px; color: var(--tf-text); transition: background-color .2s;}
+a.tf-row:hover{background: #f8f9fb;}
+.tf-card .tf-ic{width: 30px; height: 30px; border-radius: 8px;}
+.tf-card .tf-ic .icon{width: 15px; height: 15px;}
+.tf-card .tf-ic.tf-wa{background: #dcfce7; color: #16a34a;}
+.tf-card .tf-ic.tf-wa svg,.tf-mini svg{width: 17px; height: 17px; fill: currentColor; stroke: none;}
+a.tf-row:hover .tf-ic:not(.tf-wa){background: var(--tf-red); color: #fff;}
+a.tf-row:hover .tf-ic.tf-wa{background: #25d366; color: #fff;}
+.tf-txt{min-width: 0; display: block;}
+.tf-txt small{display: block; font-size: 10.5px; font-weight: 700; line-height: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tf-muted);}
+.tf-txt b{display: block; margin-top: 1px; font-size: 14px; font-weight: 700; line-height: 17px; color: #111827; overflow-wrap: break-word;}
+.tf-mini{flex: none; width: 30px; height: 30px; margin-right: 12px; display: grid; place-items: center; border-radius: 50%; background: #dcfce7; color: #16a34a; transition: background-color .2s, color .2s;}
+.tf-mini:hover{background: #25d366; color: #fff;}
+.tf-reply{display: inline-flex; align-items: center; gap: 10px; height: 33px; margin: 11px 0 0; padding: 0 14px; border-radius: 999px; background: #e6e9ee; font-size: 12.5px; font-style: italic; font-weight: 500; color: var(--tf-muted); white-space: nowrap;}
+.tf-reply .icon{width: 13px; height: 13px; color: var(--tf-red);}
+
+/* tablet: 2 x 2 */
+@media (max-width: 1099px){
+  .tf-grid{grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; row-gap: 40px;}
+  .tf-about{max-width: 380px;}
+}
+/* phone: one column */
+@media (max-width: 640px){
+  .tf-grid{grid-template-columns: minmax(0, 1fr); row-gap: 32px; padding: 28px 0 32px;}
+  .tf-logo img{height: 60px;}
+  .tf-about{max-width: none; margin-top: 20px; font-size: 14px; line-height: 22px;}
+  .tf-stats{margin-top: 20px !important;}
+  .tf-stats li{flex: 1 1 auto; min-width: 0; padding: 0 10px;}
+  .tf-stats li:first-child{padding-left: 0;}
+  .tf-stats b{font-size: 16px;}
+  .tf-stats small{font-size: 10.5px;}
+  .tf-stat-ic{margin-bottom: 8px;}
+  .tf-dest{gap: 8px;}
+  .tf-chip{height: 34px; font-size: 13.5px;}
+  .tf-reply{height: auto; min-height: 33px; white-space: normal;}
+}
+@media (prefers-reduced-motion: reduce){.tf-grid *{transition: none !important;}}
+
+/* Footer type, as in the reference: Fraunces (serif) for the call-to-action
+   heading, Quicksand for everything else (text, labels, buttons, legal) */
+.site-footer{font-family: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-weight: 500;}
+.site-footer :is(p, a, span, b, strong, small, em, dt, dd, li, button, label, .btn, h3, h4){font-family: inherit;}
+.site-footer .foot-cta h2{font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 600; font-optical-sizing: auto; letter-spacing: -.01em;}
+.site-footer .foot-cta h2 b{font-family: inherit; font-weight: 700;}
+.site-footer .fc-data dd{font-family: inherit; font-weight: 700;}
+.site-footer .btn{font-weight: 700;}
+/* weights and sizes as in the reference: values and chips bold (700),
+   stat figures extra bold (800), body text medium (500) */
+.site-footer .foot-bottom p{font-size: 13px;}

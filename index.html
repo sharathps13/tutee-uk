@@ -30,10 +30,10 @@
 <link rel="preload" as="image" type="image/webp" href="./assets/img/hero/flag-uk-900.webp" media="(max-width: 759px), (max-height: 500px)" fetchpriority="high">
 <!-- the display font (78 KB) is preloaded on larger screens only: on a phone it would share a slow
      connection with the stylesheet and the hero photo, so there it swaps in over a metric-matched fallback -->
-<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" media="(min-width: 760px)" crossorigin>
-<link rel="preload" href="./assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" media="(min-width: 760px)" crossorigin><link rel="preload" href="./assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/css/atlas.css">
 <link rel="stylesheet" href="./assets/css/uk.css">
+<link rel="stylesheet" href="./assets/css/footer.css">
 <noscript><style>#faq [data-faq-more]{display:none !important}</style></noscript><!-- Phase 13: without scripts the FAQ list shows all fifteen questions and no "More questions" button -->
 <script type="application/ld+json" data-ld="tc">
 {
@@ -118,7 +118,7 @@
      "name": "Do I apply through UCAS?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "For most full-time undergraduate courses, yes: you apply through UCAS, the UK’s admissions service, which has a guide for international students (UCAS, checked November 2026). For postgraduate courses, your counsellor will confirm how each university takes applications. Either way, we help with your Personal Statement, references and documents, and once you accept an offer your university issues the CAS you need for your Student visa."
+      "text": "For undergraduate (Bachelor’s) degrees, yes: you apply through UCAS, where a single application lets you choose up to five courses across UK universities (with key deadlines in October for Oxford, Cambridge and Medicine, and January for most courses). For Master’s and postgraduate degrees, you apply directly through each university’s portal, and we manage the entire submission for you."
      }
     },
     {
@@ -150,7 +150,7 @@
      "name": "What jobs can international graduates get?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Plenty. The UK actively recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to the skills UK employers are looking for, then build your CV and experience around them from day one."
+      "text": "Plenty. The UK actively recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to the skills UK employers are looking for, then build your CV and experience around them from day one. Many top UK employers open graduate trainee intake 9–12 months in advance, so we help you prepare your UK-style CV as soon as you land."
      }
     },
     {
@@ -212,6 +212,9 @@
 <body class="page-uk">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -279,11 +282,21 @@
     <a href="#universities" data-nav="universities">Universities</a>
     <a href="#journey" data-nav="journey">How it works</a>
     <a href="#relocate" data-nav="relocate">Settle</a>
-    <a href="#testimonials" data-nav="testimonials" data-placeholder-content>Reviews</a>
+    <a href="#testimonials" data-nav="testimonials">Reviews</a>
     <a href="#faq" data-nav="faq">FAQ</a>
   </nav>
   <div class="head-actions">
-    <a class="head-phone" href="tel:+917358364959"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg><span>+91 73583 64959</span></a>
+    <!-- Office switcher (Dec 2026): India / UAE. flag.js picks the office before the
+         first paint (the visitor's last choice, else the UAE for a Gulf time zone),
+         landing.js wires the two buttons; without scripts both numbers show. -->
+    <div class="head-call" data-head-call>
+      <div class="hc-seg" role="group" aria-label="Choose an office to call">
+        <button type="button" aria-pressed="true" data-office-btn="in">IND</button>
+        <button type="button" aria-pressed="false" data-office-btn="ae">UAE</button>
+      </div>
+      <a class="head-phone hc-in" href="tel:+917358364959" aria-label="Call our Chennai office, +91 73583 64959"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg><span>+91 73583 64959</span></a>
+      <a class="head-phone hc-ae" href="tel:+971553799068" aria-label="Call our Dubai office, +971 55 379 9068"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg><span>+971 55 379 9068</span></a>
+    </div>
     <a class="btn btn-red btn-sm" href="#contact" data-goto data-cta="header" data-intent="Career Consultation" data-track="header"><span>Free consultation</span></a>
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-menu-open><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
   </div>
@@ -303,15 +316,16 @@
         <li><a href="#journey" data-menu-link><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-clipboard"/></svg></span><span class="toc-n">04</span><span class="toc-t">How it works</span><span class="toc-d">Eight steps to the UK</span></a></li>
         <li><a href="#services" data-menu-link><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-briefcase"/></svg></span><span class="toc-n">05</span><span class="toc-t">Services</span><span class="toc-d">Nine services, one team</span></a></li>
         <li><a href="#relocate" data-menu-link><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-house"/></svg></span><span class="toc-n">06</span><span class="toc-t">Settle</span><span class="toc-d">Graduate Route to ILR, family</span></a></li>
-        <li><a href="#testimonials" data-menu-link data-placeholder-content><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></span><span class="toc-n">07</span><span class="toc-t">Reviews</span><span class="toc-d">What our students say</span></a></li>
+        <li><a href="#testimonials" data-menu-link><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></span><span class="toc-n">07</span><span class="toc-t">Reviews</span><span class="toc-d">What our students say</span></a></li>
         <li><a href="#faq" data-menu-link><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-msg"/></svg></span><span class="toc-n">08</span><span class="toc-t">FAQ</span><span class="toc-d">Visa, funding, family, work</span></a></li>
         <li class="toc-cta"><a href="#contact" data-menu-link data-goto data-cta="menu"><span class="toc-ic" aria-hidden="true"><svg class="icon"><use href="#i-send"/></svg></span><span class="toc-n">09</span><span class="toc-t">Free evaluation</span><span class="toc-d">Book your consultation</span></a></li>
       </ol>
     </nav>
     <div class="menu-foot">
-      <a href="tel:+917358364959"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg>+91 73583 64959</a>
+      <a href="tel:+917358364959"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg>India +91 73583 64959</a>
+      <a href="tel:+971553799068"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg>UAE +971 55 379 9068</a>
       <a href="mailto:info@tuteeconnect.com"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-mail"/></svg>info@tuteeconnect.com</a>
-      <a href="https://wa.me/917358364959" target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+      <a href="https://wa.me/917358364959" data-office-wa target="_blank" rel="noopener"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
     </div>
   </div>
 </div>
@@ -340,20 +354,18 @@
 
   <div class="wrap uk-stage">
     <p class="uk-kicker"><svg class="uk-kicker-flag" viewBox="0 0 60 30" aria-hidden="true"><use href="#flag-uk"/></svg><span>United Kingdom</span><span class="uk-kicker-sep" aria-hidden="true"></span><span>UK education experts</span></p>
-    <h1 class="uk-h1" id="hero-title">
-      <span class="uk-h1-pre">Study in the</span>
-      <span class="uk-h1-big">UK</span>
-      <span class="uk-h1-post">with UK education consultants <em>in Chennai &amp; Dubai.</em></span>
-    </h1>
-    <p class="uk-hero-sub">University shortlist, Student visa, Graduate Route and settlement. One expert counsellor team beside you at every step, and your first consultation is free.</p>
+    <!-- One h1, one sentence: the spans only size the words (the big "UK" is styled in CSS),
+         so the heading reads "Study in the UK with UK education consultants in Chennai & Dubai." -->
+    <h1 class="uk-h1" id="hero-title"><span class="uk-h1-pre">Study in the </span><span class="uk-h1-big">UK</span> <span class="uk-h1-post">with UK education consultants <em>in Chennai &amp; Dubai.</em></span></h1>
+    <p class="uk-hero-sub">From Russell Group and career-focused university shortlists to scholarships, education loans and UK Student visas, our Chennai and Dubai advisors guide you end to end, starting with a free 1-on-1 profile review.</p>
     <div class="uk-hero-actions">
-      <a class="btn btn-red btn-lg" href="#contact" data-goto data-cta="hero" data-intent="Career Consultation" data-track="hero"><span>Book a free consultation</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-lg uk-btn-ghost" href="https://wa.me/917358364959" target="_blank" rel="noopener" data-track="whatsapp"><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a>
+      <a class="btn btn-red btn-lg" href="#contact" data-goto data-cta="hero" data-intent="Free UK Shortlist" data-track="hero"><span>Get my free UK shortlist</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-lg uk-btn-ghost" href="https://wa.me/917358364959" data-office-wa target="_blank" rel="noopener" data-track="whatsapp"><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp us</span><span class="sr-only"> (opens in a new tab)</span></a>
     </div>
     <ul class="uk-proof" aria-label="Why start here">
-      <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>First consultation free</li>
-      <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Admissions to settlement</li>
-      <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>England, Scotland, Wales &amp; Northern Ireland</li>
+      <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>100% free first consultation</li>
+      <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Scholarships &amp; 12 loan partners</li>
+      <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>England, Scotland, Wales &amp; N. Ireland</li>
     </ul>
   </div>
 
@@ -376,8 +388,8 @@
   <div class="wrap">
     <div class="wy-head">
       <div>
-        <p class="uk-eyebrow">Why study in the UK?</p>
-        <h2 class="uk-h2" id="why-title">A world-class degree, a faster route to your career.</h2>
+        <p class="uk-eyebrow">Why the UK</p>
+        <h2 class="uk-h2" id="why-title">Study in the UK: world-class degrees, faster career ROI.</h2>
       </div>
       <p class="uk-lead">The UK isn&rsquo;t just a study destination. It&rsquo;s where globally recognised universities, international exposure and real career opportunities come together, and long-term success starts with building the right profile early.</p>
     </div>
@@ -417,11 +429,15 @@
         </ol>
       </article>
 
+      <!-- Dec 2026: replaces "Four nations to choose from", which repeated the
+           nation tabs on the photo card. Student visa work rules: GOV.UK. -->
       <article class="wy-card wy-c3">
-        <p class="wy-num"><span data-count="4">4</span><small>nations</small></p>
-        <h3>Four nations to choose from</h3>
-        <ul class="wy-chips" aria-label="The four nations">
-          <li>England</li><li>Scotland</li><li>Wales</li><li>Northern Ireland</li>
+        <p class="wy-num"><span data-count="20">20</span><small>hrs/wk</small></p>
+        <h3>Part-time work during term</h3>
+        <p>Earn while you study at a licensed UK student sponsor: up to 20 hours a week in term time on a degree-level course, and full time during official vacations.</p>
+        <ul class="wy-work" aria-label="When you can work">
+          <li><span>Term time</span><i style="--w: 50%"></i><b>20 h</b></li>
+          <li><span>Vacations</span><i style="--w: 100%"></i><b>Full time</b></li>
         </ul>
       </article>
 
@@ -429,14 +445,14 @@
         <svg class="wy-cta-flag" viewBox="0 0 60 30" aria-hidden="true"><use href="#flag-uk"/></svg>
         <h3>Is the UK right for you?</h3>
         <p>We look at your profile, goals and budget, and tell you honestly.</p>
-        <a class="btn btn-red" href="#contact" data-goto data-cta="why" data-intent="Career Consultation" data-track="why"><span>Is the UK right for me?</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-red" href="#contact" data-goto data-cta="why" data-intent="Eligibility check" data-track="why"><span>Check my UK eligibility</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </aside>
     </div>
   </div>
 </section>
 
 <!-- ======================================================== UNIVERSITIES -->
-<!-- University showcase: a filterable grid of twelve leading universities,
+<!-- University showcase: a filterable grid of all 24 Russell Group universities,
      led by a dark summary card. The cards are static HTML written by
      scripts/build-static-html.mjs from assets/js/universities-data.js;
      landing.js (initUniGrid) adds the city filter, hearts and details sheet. -->
@@ -445,42 +461,49 @@
     <header class="ug-head" id="welcome">
       <div>
         <p class="uk-eyebrow">Russell Group universities</p>
-        <h2 class="uk-h2" id="unis-title">Find your university. Shortlist your dream.</h2>
+        <h2 class="uk-h2" id="unis-title">Explore top Russell Group &amp; UK universities.</h2>
       </div>
-      <p class="uk-lead">We help you apply to leading universities across the UK. Filter by city, open a university for its details, then heart the ones you'd love to attend.</p>
+      <p class="uk-lead">We help you apply to leading universities across the UK. Filter by region, open a university for its entry requirements from India and the UAE, then shortlist the ones you'd love to attend.</p>
     </header>
 
     <div class="ug-bar">
-      <div class="ug-filter" role="group" aria-label="Filter by city" data-uni-filter></div>
+      <div class="ug-filter" role="group" aria-label="Filter by region" data-uni-filter></div>
       <p class="ug-count" aria-live="polite" data-uni-count></p>
     </div>
 
     <div class="ug-layout">
       <aside class="ug-lead uni-panel">
         <p class="ug-lead-k">Where to start</p>
-        <p class="ug-lead-big">12<small>universities</small></p>
-        <p class="ug-lead-t">across 9 cities in England and Scotland. Heart any you like and we&#39;ll check your chances for each.</p>
-        <div class="shortlist-bar" data-shortlist-bar hidden>
-          <span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"/></svg><b data-sl-count>0</b> shortlisted</span>
-          <a class="btn btn-red btn-sm" href="#contact" data-goto data-cta="shortlist" data-intent="University Selection" data-track="shortlist"><span>Check my chances</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-        <a class="ug-all" href="./universities.html"><span>Browse all 499 UK institutions</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <p class="ug-lead-big">24<small>Russell Group universities</small></p>
+        <p class="ug-lead-t">The whole group, across 20 cities in England, Scotland, Wales and Northern Ireland. Heart any you like and we&#39;ll check your chances for each.</p>
       </aside>
       <div class="ug-railbox">
         <ol class="ug-grid" data-uni-grid aria-label="Leading UK universities" tabindex="0">
 <!-- static:top-unis -->
-<li class="ug-card" data-city="oxford" data-uni="University of Oxford"><div class="ug-top"><span class="ug-crest" aria-hidden="true">O</span><span class="ug-place"><b>Oxford</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Oxford</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>PPE</li><li>Computer Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Oxford"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="cambridge" data-uni="University of Cambridge"><div class="ug-top"><span class="ug-crest" aria-hidden="true">C</span><span class="ug-place"><b>Cambridge</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Cambridge</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Mathematics</li><li>Natural Sciences</li><li>Engineering</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Cambridge"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="london" data-uni="Imperial College London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">IC</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Imperial College London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Engineering</li><li>Medicine</li><li>Computing</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Imperial College London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="london" data-uni="University College London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">UCL</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University College London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Architecture</li><li>Education</li><li>Neuroscience</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University College London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="london" data-uni="London School of Economics and Political Science"><div class="ug-top"><span class="ug-crest" aria-hidden="true">LSE</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">London School of Economics and Political Science</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Economics</li><li>Law</li><li>Politics</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist London School of Economics and Political Science"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="edinburgh" data-uni="University of Edinburgh"><div class="ug-top"><span class="ug-crest" aria-hidden="true">E</span><span class="ug-place"><b>Edinburgh</b>Scotland</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Edinburgh</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Informatics</li><li>Medicine</li><li>Veterinary Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Edinburgh"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="london" data-uni="King's College London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">KCL</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">King's College London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>Dentistry</li><li>War Studies</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist King's College London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="manchester" data-uni="University of Manchester"><div class="ug-top"><span class="ug-crest" aria-hidden="true">M</span><span class="ug-place"><b>Manchester</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Manchester</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Materials Science</li><li>Engineering</li><li>Business</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Manchester"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="bristol" data-uni="University of Bristol"><div class="ug-top"><span class="ug-crest" aria-hidden="true">B</span><span class="ug-place"><b>Bristol</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Bristol</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Aerospace Engineering</li><li>Law</li><li>Veterinary Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Bristol"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="coventry" data-uni="University of Warwick"><div class="ug-top"><span class="ug-crest" aria-hidden="true">W</span><span class="ug-place"><b>Coventry</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Warwick</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Mathematics</li><li>Economics</li><li>Business</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Warwick"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="glasgow" data-uni="University of Glasgow"><div class="ug-top"><span class="ug-crest" aria-hidden="true">G</span><span class="ug-place"><b>Glasgow</b>Scotland</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Glasgow</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>Law</li><li>Engineering</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Glasgow"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
-<li class="ug-card" data-city="durham" data-uni="Durham University"><div class="ug-top"><span class="ug-crest" aria-hidden="true">D</span><span class="ug-place"><b>Durham</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Durham University</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Law</li><li>Theology</li><li>Physics</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Durham University"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="oxford" data-region="south" data-uni="University of Oxford"><div class="ug-top"><span class="ug-crest" aria-hidden="true">O</span><span class="ug-place"><b>Oxford</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Oxford</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>PPE</li><li>Computer Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Oxford"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="cambridge" data-region="south" data-uni="University of Cambridge"><div class="ug-top"><span class="ug-crest" aria-hidden="true">C</span><span class="ug-place"><b>Cambridge</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Cambridge</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Mathematics</li><li>Natural Sciences</li><li>Engineering</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Cambridge"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="london" data-region="london" data-uni="Imperial College London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">IC</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Imperial College London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Engineering</li><li>Medicine</li><li>Computing</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Imperial College London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="london" data-region="london" data-uni="University College London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">UCL</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University College London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Architecture</li><li>Education</li><li>Neuroscience</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University College London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="london" data-region="london" data-uni="London School of Economics and Political Science"><div class="ug-top"><span class="ug-crest" aria-hidden="true">LSE</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">London School of Economics and Political Science</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Economics</li><li>Law</li><li>Politics</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist London School of Economics and Political Science"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="edinburgh" data-region="celtic" data-uni="University of Edinburgh"><div class="ug-top"><span class="ug-crest" aria-hidden="true">E</span><span class="ug-place"><b>Edinburgh</b>Scotland</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Edinburgh</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Informatics</li><li>Medicine</li><li>Veterinary Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Edinburgh"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="london" data-region="london" data-uni="King's College London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">KCL</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">King's College London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>Dentistry</li><li>War Studies</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist King's College London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="manchester" data-region="north" data-uni="University of Manchester"><div class="ug-top"><span class="ug-crest" aria-hidden="true">M</span><span class="ug-place"><b>Manchester</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Manchester</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Materials Science</li><li>Engineering</li><li>Business</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Manchester"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="bristol" data-region="south" data-uni="University of Bristol"><div class="ug-top"><span class="ug-crest" aria-hidden="true">B</span><span class="ug-place"><b>Bristol</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Bristol</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Aerospace Engineering</li><li>Law</li><li>Veterinary Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Bristol"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="coventry" data-region="midlands" data-uni="University of Warwick"><div class="ug-top"><span class="ug-crest" aria-hidden="true">W</span><span class="ug-place"><b>Coventry</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Warwick</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Mathematics</li><li>Economics</li><li>Business</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Warwick"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="glasgow" data-region="celtic" data-uni="University of Glasgow"><div class="ug-top"><span class="ug-crest" aria-hidden="true">G</span><span class="ug-place"><b>Glasgow</b>Scotland</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Glasgow</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>Law</li><li>Engineering</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Glasgow"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="durham" data-region="north" data-uni="Durham University"><div class="ug-top"><span class="ug-crest" aria-hidden="true">D</span><span class="ug-place"><b>Durham</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Durham University</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Law</li><li>Theology</li><li>Physics</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Durham University"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="leeds" data-region="north" data-uni="University of Leeds"><div class="ug-top"><span class="ug-crest" aria-hidden="true">L</span><span class="ug-place"><b>Leeds</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Leeds</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Textiles</li><li>Medicine</li><li>Business</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Leeds"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="sheffield" data-region="north" data-uni="University of Sheffield"><div class="ug-top"><span class="ug-crest" aria-hidden="true">S</span><span class="ug-place"><b>Sheffield</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Sheffield</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Materials Engineering</li><li>Architecture</li><li>Dentistry</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Sheffield"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="southampton" data-region="south" data-uni="University of Southampton"><div class="ug-top"><span class="ug-crest" aria-hidden="true">S</span><span class="ug-place"><b>Southampton</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Southampton</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Ocean Engineering</li><li>Electronics</li><li>Audiology</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Southampton"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="birmingham" data-region="midlands" data-uni="University of Birmingham"><div class="ug-top"><span class="ug-crest" aria-hidden="true">B</span><span class="ug-place"><b>Birmingham</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Birmingham</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Chemical Engineering</li><li>Medicine</li><li>Sport Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Birmingham"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="nottingham" data-region="midlands" data-uni="University of Nottingham"><div class="ug-top"><span class="ug-crest" aria-hidden="true">N</span><span class="ug-place"><b>Nottingham</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Nottingham</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Pharmacy</li><li>Veterinary Medicine</li><li>Engineering</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Nottingham"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="exeter" data-region="south" data-uni="University of Exeter"><div class="ug-top"><span class="ug-crest" aria-hidden="true">E</span><span class="ug-place"><b>Exeter</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Exeter</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Geography</li><li>Business</li><li>Environmental Science</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Exeter"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="york" data-region="north" data-uni="University of York"><div class="ug-top"><span class="ug-crest" aria-hidden="true">Y</span><span class="ug-place"><b>York</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of York</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Archaeology</li><li>Computer Science</li><li>Social Policy</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of York"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="london" data-region="london" data-uni="Queen Mary University of London"><div class="ug-top"><span class="ug-crest" aria-hidden="true">QM</span><span class="ug-place"><b>London</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Queen Mary University of London</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>Law</li><li>Dentistry</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Queen Mary University of London"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="newcastle upon tyne" data-region="north" data-uni="Newcastle University"><div class="ug-top"><span class="ug-crest" aria-hidden="true">N</span><span class="ug-place"><b>Newcastle upon Tyne</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Newcastle University</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Medicine</li><li>Marine Technology</li><li>Architecture</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Newcastle University"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="cardiff" data-region="celtic" data-uni="Cardiff University"><div class="ug-top"><span class="ug-crest" aria-hidden="true">C</span><span class="ug-place"><b>Cardiff</b>Wales</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Cardiff University</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Journalism</li><li>Architecture</li><li>Optometry</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Cardiff University"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="liverpool" data-region="north" data-uni="University of Liverpool"><div class="ug-top"><span class="ug-crest" aria-hidden="true">L</span><span class="ug-place"><b>Liverpool</b>England</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">University of Liverpool</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Veterinary Science</li><li>Medicine</li><li>Architecture</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist University of Liverpool"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
+<li class="ug-card" data-city="belfast" data-region="celtic" data-uni="Queen's University Belfast"><div class="ug-top"><span class="ug-crest" aria-hidden="true">QUB</span><span class="ug-place"><b>Belfast</b>N. Ireland</span></div><p class="ug-r">Russell Group</p><h3 class="ug-name">Queen's University Belfast</h3><p class="ug-k">Known for</p><ul class="ug-tags"><li>Pharmacy</li><li>Law</li><li>Civil Engineering</li></ul><div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="heart" type="button" aria-pressed="false" aria-label="Shortlist Queen's University Belfast"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div></li>
 <!-- /static:top-unis -->
         </ol>
         <div class="ug-nav">
@@ -489,6 +512,7 @@
           <button type="button" class="ug-arrow" data-uni-next aria-label="More universities"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
       </div>
+      <a class="ug-all" href="./universities.html"><span>Browse all 499 UK institutions</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
@@ -505,7 +529,7 @@
         <h2 class="uk-h2" id="grants-title">Your UK dream shouldn't break the bank.</h2>
       </div>
       <div>
-        <p class="uk-lead">You don't have to fund your UK degree alone. We identify scholarships, departmental grants and bursaries, and connect you with lending partners for collateral and non-collateral education loans.</p>
+        <p class="uk-lead">Cut your UK tuition and living costs through merit scholarships, departmental bursaries, and up to 100% collateral or non-collateral education loans across India and the UAE.</p>
       </div>
     </header>
 
@@ -559,7 +583,7 @@
           <button type="button" aria-pressed="false" data-need="grants"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-gift"/></svg>Grants</button>
           <button type="button" aria-pressed="false" data-need="loan"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bank"/></svg>Education loan</button>
         </div>
-        <p class="fd-finder-note">Pick one or more. A counsellor reviews your profile and tells you what you can apply for.</p>
+        <p class="fd-finder-note">Select what you need&mdash;our finance desk maps the exact scholarships and loan options your profile qualifies for within 24 hours.</p>
         <a class="btn btn-red btn-lg fd-finder-cta" href="#contact" data-goto data-cta="funding-check" data-intent="Scholarships &amp; Grants" data-track="funding-check" data-fd-cta><span data-fd-cta-t>Check my scholarships</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <ul class="fd-trust">
           <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>Free, no obligation</li>
@@ -569,7 +593,7 @@
     </div>
 
     <div class="fd-lenders lenders" role="region" aria-label="Lending partners">
-      <p class="fd-lenders-k"><b>12</b> lending partners</p>
+      <p class="fd-lenders-k"><b>12</b> lending partners<span class="fd-lenders-sub">India-based and international lending partners supporting students from India, the UAE and South Asia.</span></p>
       <div class="fd-marquee">
         <ul class="logo-track fd-track">
         <li><img decoding="async" src="./assets/img/loan-partner/icici.png" alt="ICICI Bank" loading="lazy" width="190" height="80"></li>
@@ -696,7 +720,7 @@
             <p class="wh-stage">Before you fly</p>
             <p class="wh-n">Step 4 <span>of 8</span></p>
             <h3>Student visa</h3>
-            <p class="wh-d">Financial evidence, the Immigration Health Surcharge, biometrics and your eVisa.</p>
+            <p class="wh-d">Financial evidence, the Immigration Health Surcharge (IHS), VFS biometrics and your digital UK eVisa.</p>
             <button type="button" class="wh-next" data-wh-next>Next: Pre-departure<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
           <div class="wh-panel wh-z1" role="tabpanel" id="wh-p5" aria-labelledby="wh-t5" hidden data-wh-panel>
@@ -774,20 +798,20 @@
       </article>
       <article class="svc-item" id="svc-1" data-svc-item data-svc-i="1">
         <span class="svc-no" aria-hidden="true">02</span>
-        <h3 class="svc-name">Language Test<small>Master IELTS, PTE, and LanguageCert</small></h3>
+        <h3 class="svc-name">Language Test<small>UKVI English Tests &amp; Board Waivers</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/language-760.webp" srcset="./assets/img/services/language-400.webp 400w, ./assets/img/services/language-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>We prepare you for the UK English tests (IELTS for UKVI, PTE Academic UKVI, LanguageCert Academic SELT) and for admission tests such as the GMAT where a British university requires one, with expert-led training and free study materials.</p>
-          <div class="svc-extra" id="svc-x1"><p>You take several mock tests with the Tutee Connect team before the real test. If you need more practice, we may recommend one of our partner training institutes for IELTS, PTE or LanguageCert. Once your training is complete, we book your official UKVI-approved SELT.</p></div>
+          <p><b>You may not need IELTS at all.</b> Many UK universities waive IELTS or PTE for CBSE/ISC Class 12 English (often 70&ndash;75%+) or for IB and IGCSE students, so we check the waiver for each of your universities before we recommend any test prep.</p>
+          <div class="svc-extra" id="svc-x1"><p>If you do need a test, we prepare you for the UKVI English tests (IELTS for UKVI, PTE Academic UKVI, LanguageCert Academic SELT) and for admission tests such as the GMAT where a British university requires one, with expert-led training, free study materials and several mock tests. Once you&rsquo;re ready, we book your official UKVI-approved SELT.</p></div>
         </div>
         <div class="svc-actions">
           <button class="svc-btn" type="button" aria-expanded="true" aria-controls="svc-x1" hidden><span>Read more</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg></button>
-          <a class="svc-req" href="#contact" data-goto data-cta="services-language-test" data-intent="Language Test (IELTS / PTE / LanguageCert)">Request this service<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="svc-req" href="#contact" data-goto data-cta="services-language-test" data-intent="English Test or Waiver Check">Request this service<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </article>
       <article class="svc-item" id="svc-2" data-svc-item data-svc-i="2">
         <span class="svc-no" aria-hidden="true">03</span>
-        <h3 class="svc-name">College Selection<small>Courses Matched to Your Profile</small></h3>
+        <h3 class="svc-name">University &amp; Course Shortlisting<small>Courses Matched to Your Profile</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/college-760.webp" srcset="./assets/img/services/college-400.webp 400w, ./assets/img/services/college-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
           <p>Based on your interests and previous academics, our counsellors suggest the most suitable courses and universities across England, Scotland, Wales and Northern Ireland.</p>
@@ -816,7 +840,7 @@
         <h3 class="svc-name">Student Visa &amp; Interviews<small>Prepare for Your Credibility Interview</small></h3>
         <img class="svc-img-inline" src="./assets/img/services/visa-760.webp" srcset="./assets/img/services/visa-400.webp 400w, ./assets/img/services/visa-760.webp 760w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw" alt="" loading="lazy" decoding="async" width="760" height="880">
         <div class="svc-text">
-          <p>One-on-one mock interviews until you are confident. We guide every step of your UK Student visa: your CAS, the online application, the Immigration Health Surcharge and the visa fee.</p>
+          <p>One-on-one mock interviews until you are confident. We guide every step of your UK Student visa: your CAS, the online UKVI application, the Immigration Health Surcharge, VFS biometrics and your eVisa set-up.</p>
           <div class="svc-extra" id="svc-x4"><p>Our processing team helps you put together clear, well-organised financial and sponsor documents for the maintenance funds requirement. In the mock interviews you practise explaining your course, finances and goals clearly to UKVI officers. The visa decision itself always rests with UKVI.</p></div>
         </div>
         <div class="svc-actions">
@@ -935,7 +959,7 @@
         <div class="gm-win" data-gm-win hidden>
           <span class="gm-win-k">Achievement unlocked</span>
           <b>Settled in the UK</b>
-          <a class="btn btn-red" href="#contact" data-goto data-cta="settle-game" data-intent="Settlement / Graduate Route" data-track="settle-game"><span>Plan my route, free</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-red" href="#contact" data-goto data-cta="settle-game" data-intent="Settlement / Graduate Route" data-track="settle-game"><span>Map my UK study-to-work route</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
       <div class="hs-detail" data-hs-detail aria-live="polite">
@@ -997,28 +1021,112 @@
 </section>
 
 <!-- ============================================================= STORIES -->
-<section id="testimonials" class="uk-sec uk-stories" data-section aria-labelledby="stories-title" data-placeholder-content>
+<section id="testimonials" class="uk-sec uk-stories" data-section aria-labelledby="stories-title">
   <div class="wrap">
-    <header class="uk-head uk-head-split">
+    <!-- Real reviews only, quoted word for word (spelling as written, cuts
+         marked with an ellipsis, staff names left out), each linked to where
+         it was posted. Checked 7 December 2026:
+           - Google Maps, Chennai office: 4.8 from 95 reviews (84 five-star,
+             7 four, 1 three, 0 two, 3 one); Baktho and Dhanush Sivakumar.
+           - bharatbz.com listing for the Chennai office (public reviews,
+             5 stars each): Kanth, Krathik, Angel, Melina.
+         Only positive UK reviews are shown. Update the figures if you
+         re-check. No Review / AggregateRating markup (see placeholders.js). -->
+    <header class="uk-head uk-head-split rv-head">
       <div>
-        <p class="uk-eyebrow">Student stories</p>
-        <h2 class="uk-h2" id="stories-title">What our UK students say.</h2><p class="tc-illustrative">Illustrative examples: placeholder content, not real student reviews.</p>
+        <p class="uk-eyebrow">Testimonials</p>
+        <h2 class="uk-h2" id="stories-title">What our UK students say.</h2>
       </div>
-      <div>
+      <div class="rv-side">
+        <a class="rv-badge" href="https://www.google.com/maps/place/Tutee+Connect/@13.0474233,80.1947789,17z/data=!3m1!4b1!4m6!3m5!1s0x3a526767b6281c3b:0xa7cc09894af9a2d3!8m2!3d13.0474233!4d80.1947789!16s%2Fg%2F11tnnk7_zz" target="_blank" rel="noopener"><b>4.8</b><span><span class="rv-stars" role="img" aria-label="4.8 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><small>95 Google reviews</small></span><span class="sr-only"> (opens in a new tab)</span></a>
         <a class="btn btn-red" href="#contact" data-goto data-cta="stories" data-track="stories"><span>Be our next success story</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </header>
-    <div class="rl" data-rl hidden></div>
-    <ul class="postcards uk-quote-grid" aria-label="Student testimonials">
-        <li><figure class="quote"><span class="postmark" aria-hidden="true">UK</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"My son has gotten the Visa for his higher studies in one of the reputed British universities. Despite his complicated profile, the team made this happen."</blockquote><figcaption><b>Ramana S.</b><span>Parent of Student</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="london"><span class="postmark" aria-hidden="true">London</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"Tutee Connect helped me perfectly prepare for my credibility interview, and thanks to them my UK Student visa was approved in the very first attempt!"</blockquote><figcaption><b>Priya K.</b><span>Masters Student, London</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="birmingham"><span class="postmark" aria-hidden="true">Birmingham</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"I had a previous visa refusal and was losing hope. My Tutee Connect coordinator completely turned it around and guided me through the entire documentation process successfully."</blockquote><figcaption><b>Sneha R.</b><span>Graduate Student, Birmingham</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="glasgow"><span class="postmark" aria-hidden="true">Glasgow</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"The comprehensive counselling at Tutee Connect opened my eyes to universities I hadn't even considered. Now I'm loving my term in Glasgow!"</blockquote><figcaption><b>Karthik N.</b><span>Computer Science, Glasgow</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="manchester"><span class="postmark" aria-hidden="true">Manchester</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"They didn't just help with the admission. The post-landing support for getting my accommodation in Manchester was a lifesaver."</blockquote><figcaption><b>Vishal M.</b><span>Undergrad, Manchester</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="leeds"><span class="postmark" aria-hidden="true">Leeds</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"The non-collateral education loan assistance is 100% genuine. They connected me directly with their banking partners and got my financials sorted in record time."</blockquote><figcaption><b>Rahul V.</b><span>Engineering Major, Leeds</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="warwick"><span class="postmark" aria-hidden="true">Warwick</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"Beyond just the Student visa, their career consultation for the Graduate Route and future Skilled Worker pathways gave me the exact clarity I needed before flying out."</blockquote><figcaption><b>Anita D.</b><span>MBA Candidate, Warwick</span></figcaption></figure></li>
-        <li><figure class="quote" data-city="edinburgh"><span class="postmark" aria-hidden="true">Edinburgh</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span><blockquote>"From application essays to final visa prep, the entire journey felt so personalised. Highly recommended for anyone aiming for the UK."</blockquote><figcaption><b>Divya P.</b><span>Data Science, Edinburgh</span></figcaption></figure></li>
-    </ul>
+    <div class="rv-pc" data-rv-pc>
+      <div class="pc-board">
+        <article class="pc" data-slot="0" style="--h:352">
+          <div class="pc-face">
+            <div class="pc-msg"><div class="pc-top"><span class="pc-head" aria-hidden="true">Post card</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“…we took our time with research and finalised UK for me. In which i got into a great russel group uni (didnt have to pay application fee for most UK unis). From the start of it all till i got my visa and even further beyond, tutee was absolutely worth the investment for me.”</blockquote></div>
+            <div class="pc-addr">
+              <span class="pc-stamp" aria-hidden="true"><b>Russell Group<small>UK</small></b></span>
+              <span class="pc-post" aria-hidden="true"><small>Tutee Connect</small><b>Nov 2026</b></span>
+              <p class="pc-to" aria-hidden="true"><small>To</small><b>You</b><span>next to study in the UK</span></p>
+              <p class="pc-from"><small>From</small><b>Baktho</b><span>Student, Russell Group university, UK</span><a class="rv-src" href="https://www.google.com/maps/place/Tutee+Connect/@13.0474233,80.1947789,17z/data=!3m1!4b1!4m6!3m5!1s0x3a526767b6281c3b:0xa7cc09894af9a2d3!8m2!3d13.0474233!4d80.1947789!16s%2Fg%2F11tnnk7_zz" target="_blank" rel="noopener">Google review &middot; Nov 2026<span class="sr-only"> (opens in a new tab)</span></a></p>
+            </div>
+          </div>
+          <span class="pc-tag" aria-hidden="true"><b>Baktho</b><small>Russell Group</small></span>
+          <button type="button" class="pc-hit" data-k="0" aria-label="Read Baktho’s postcard" hidden></button>
+        </article>
+        <article class="pc" data-slot="1" style="--h:214">
+          <div class="pc-face" aria-hidden="true" inert>
+            <div class="pc-msg"><div class="pc-top"><span class="pc-head" aria-hidden="true">Post card</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“I have received an offer for MSc Medical Imaging at Nottingham Trent University, UK, and I had a great experience with the entire Tutee Connect team.”</blockquote></div>
+            <div class="pc-addr">
+              <span class="pc-stamp" aria-hidden="true"><b>Nottingham<small>UK</small></b></span>
+              <span class="pc-post" aria-hidden="true"><small>Tutee Connect</small><b>Oct 2026</b></span>
+              <p class="pc-to" aria-hidden="true"><small>To</small><b>You</b><span>next to study in the UK</span></p>
+              <p class="pc-from"><small>From</small><b>Dhanush Sivakumar</b><span>MSc Medical Imaging, Nottingham Trent University</span><a class="rv-src" href="https://www.google.com/maps/place/Tutee+Connect/@13.0474233,80.1947789,17z/data=!3m1!4b1!4m6!3m5!1s0x3a526767b6281c3b:0xa7cc09894af9a2d3!8m2!3d13.0474233!4d80.1947789!16s%2Fg%2F11tnnk7_zz" target="_blank" rel="noopener">Google review &middot; Oct 2026<span class="sr-only"> (opens in a new tab)</span></a></p>
+            </div>
+          </div>
+          <span class="pc-tag" aria-hidden="true"><b>Dhanush</b><small>Nottingham</small></span>
+          <button type="button" class="pc-hit" data-k="1" aria-label="Read Dhanush’s postcard"></button>
+        </article>
+        <article class="pc" data-slot="2" style="--h:160">
+          <div class="pc-face" aria-hidden="true" inert>
+            <div class="pc-msg"><div class="pc-top"><span class="pc-head" aria-hidden="true">Post card</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“I would like to share my sincere appreciation for Tutee Connect for their outstanding support throughout my entire journey to the UK. … Tutee Connect supported me end-to-end — from university applications, financial documentation, and visa processing to post-landing assistance in the UK.”</blockquote></div>
+            <div class="pc-addr">
+              <span class="pc-stamp" aria-hidden="true"><b>London<small>UK</small></b></span>
+              <span class="pc-post" aria-hidden="true"><small>Tutee Connect</small><b>Feb 2026</b></span>
+              <p class="pc-to" aria-hidden="true"><small>To</small><b>You</b><span>next to study in the UK</span></p>
+              <p class="pc-from"><small>From</small><b>Kanth</b><span>Master’s in International Project Management, York St John University, London</span><a class="rv-src" href="https://bharatbz.com/tamil-nadu/tutee-connect-1605524" target="_blank" rel="noopener">Public review &middot; Feb 2026<span class="sr-only"> (opens in a new tab)</span></a></p>
+            </div>
+          </div>
+          <span class="pc-tag" aria-hidden="true"><b>Kanth</b><small>London</small></span>
+          <button type="button" class="pc-hit" data-k="2" aria-label="Read Kanth’s postcard"></button>
+        </article>
+        <article class="pc" data-slot="3" style="--h:28">
+          <div class="pc-face" aria-hidden="true" inert>
+            <div class="pc-msg"><div class="pc-top"><span class="pc-head" aria-hidden="true">Post card</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“Choosing them to navigate my study abroad process for the University of Hertfordshire in the UK was the best decision I could have made! The level of service, professionalism, and personal attention I received was truly outstanding—it went far beyond what I expected.”</blockquote></div>
+            <div class="pc-addr">
+              <span class="pc-stamp" aria-hidden="true"><b>Herts<small>UK</small></b></span>
+              <span class="pc-post" aria-hidden="true"><small>Tutee Connect</small><b>Dec 2025</b></span>
+              <p class="pc-to" aria-hidden="true"><small>To</small><b>You</b><span>next to study in the UK</span></p>
+              <p class="pc-from"><small>From</small><b>Krathik</b><span>University of Hertfordshire, UK</span><a class="rv-src" href="https://bharatbz.com/tamil-nadu/tutee-connect-1605524" target="_blank" rel="noopener">Public review &middot; Dec 2025<span class="sr-only"> (opens in a new tab)</span></a></p>
+            </div>
+          </div>
+          <span class="pc-tag" aria-hidden="true"><b>Krathik</b><small>Hertfordshire</small></span>
+          <button type="button" class="pc-hit" data-k="3" aria-label="Read Krathik’s postcard"></button>
+        </article>
+        <article class="pc" data-slot="4" style="--h:268">
+          <div class="pc-face" aria-hidden="true" inert>
+            <div class="pc-msg"><div class="pc-top"><span class="pc-head" aria-hidden="true">Post card</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“With support of Tutee connect I have fulfilled my dream to study in UK at the University of Brighton for Mres Program. The cherry on the top is that I have moved to UK along with my dependents all thanks to you guys”</blockquote></div>
+            <div class="pc-addr">
+              <span class="pc-stamp" aria-hidden="true"><b>Brighton<small>UK</small></b></span>
+              <span class="pc-post" aria-hidden="true"><small>Tutee Connect</small><b>Oct 2025</b></span>
+              <p class="pc-to" aria-hidden="true"><small>To</small><b>You</b><span>next to study in the UK</span></p>
+              <p class="pc-from"><small>From</small><b>Angel</b><span>MRes, University of Brighton, with dependants</span><a class="rv-src" href="https://bharatbz.com/tamil-nadu/tutee-connect-1605524" target="_blank" rel="noopener">Public review &middot; Oct 2025<span class="sr-only"> (opens in a new tab)</span></a></p>
+            </div>
+          </div>
+          <span class="pc-tag" aria-hidden="true"><b>Angel</b><small>Brighton</small></span>
+          <button type="button" class="pc-hit" data-k="4" aria-label="Read Angel’s postcard"></button>
+        </article>
+        <article class="pc" data-slot="5" style="--h:190">
+          <div class="pc-face" aria-hidden="true" inert>
+            <div class="pc-msg"><div class="pc-top"><span class="pc-head" aria-hidden="true">Post card</span><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“I had a fabulous stress-free experience with the entire team of Tutee Connect in relation to my UK visa issuance. I approached Tutee Connect a couple of months back for UK study plus placement guidance, and my entire journey with them was super smooth…”</blockquote></div>
+            <div class="pc-addr">
+              <span class="pc-stamp" aria-hidden="true"><b>UK visa<small>UK</small></b></span>
+              <span class="pc-post" aria-hidden="true"><small>Tutee Connect</small><b>Sep 2025</b></span>
+              <p class="pc-to" aria-hidden="true"><small>To</small><b>You</b><span>next to study in the UK</span></p>
+              <p class="pc-from"><small>From</small><b>Melina</b><span>UK study and placement</span><a class="rv-src" href="https://bharatbz.com/tamil-nadu/tutee-connect-1605524" target="_blank" rel="noopener">Public review &middot; Sep 2025<span class="sr-only"> (opens in a new tab)</span></a></p>
+            </div>
+          </div>
+          <span class="pc-tag" aria-hidden="true"><b>Melina</b><small>UK visa</small></span>
+          <button type="button" class="pc-hit" data-k="5" aria-label="Read Melina’s postcard"></button>
+        </article>
+      </div>
+      <div class="rv-foot">
+        <div class="rv-ctl"><span class="rv-prog" aria-hidden="true"><i></i></span><button type="button" class="rv-play" data-rv-play aria-pressed="false" aria-label="Pause reviews"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pause"/></svg></button></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1056,7 +1164,7 @@
       </div>
 
       <div class="faq-list" data-faq>
-        <div class="faq-item" data-topic="study apply" data-short="Start with your career goal, not the rankings. We shortlist on course, employability, location and fit, so every option moves you towards the job you want."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I choose the right university?</span><span class="faq-tag">Universities</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Start with your career goal, not the ranking table. We shortlist universities on course content, employability, location and fit, so every option on your list moves you towards the job you want.</p></div></div><div class="faq-item" data-topic="study apply" data-short="Most universities accept IELTS, and many accept PTE or other approved tests; some take your school English results. We check each university&rsquo;s rules and help you prepare."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Which English test do I need?</span><span class="faq-tag">English</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Most UK universities accept IELTS, and many also accept PTE Academic and other approved tests. Some may accept your school English results instead. We check what each of your universities asks for and help you prepare.</p></div></div><div class="faq-item" data-topic="apply" data-short="Intakes and deadlines differ by university and course; we confirm them for your shortlist. You can apply for the Student visa up to 6 months before your course starts."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">When are the UK intakes, and when should I apply?</span><span class="faq-tag">Intakes</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Each university sets its own intake months and application deadlines, and they differ by course, so your counsellor will confirm them for every university on your shortlist. Undergraduate applications go through UCAS, which publishes its own application dates (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS for international students</a>). For the Student visa, you can apply from outside the UK as early as 6 months before your course starts (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Start early: you need the CAS from your university before you can apply for the visa.</p></div></div><div class="faq-item" data-topic="apply" data-short="Each university sets its academic requirements; we confirm them for your marks. The visa needs English at level B2 for degree-level study, and IELTS isn&rsquo;t the only accepted test."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Entry requirements: can I study without IELTS?</span><span class="faq-tag">Requirements</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Academic entry requirements, such as your Class 12 or bachelor&rsquo;s marks and any subject requirements, are set by each university and course, so your counsellor will confirm them for your profile. For a Student visa at degree level you must prove your English at CEFR level B2, and nationals of India and the UAE are not exempt (<a href="https://www.gov.uk/student-visa/knowledge-of-english" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). IELTS is not the only route: we also prepare you for PTE Academic UKVI and LanguageCert Academic SELT, and some universities may accept your school English results. Whether you can apply without a test depends on the university and course; your counsellor will confirm it.</p></div></div><div class="faq-item" data-topic="apply" data-short="For most undergraduate courses, yes: you apply through UCAS. For postgraduate courses we confirm how each university takes applications, and we help with your Personal Statement."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Do I apply through UCAS?</span><span class="faq-tag">UCAS</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>For most full-time undergraduate courses, yes: you apply through UCAS, the UK&rsquo;s admissions service, which has a guide for international students (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS</a>, checked November 2026). For postgraduate courses, your counsellor will confirm how each university takes applications. Either way, we help with your Personal Statement, references and documents, and once you accept an offer your university issues the CAS you need for your Student visa.</p></div></div><div class="faq-item" data-topic="visa" data-short="The UK welcomes genuine students. With verified finances and accurate documents your application stands on firm ground, and we guide every step, including mock interviews."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a strong visa application?</span><span class="faq-tag">Visa</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The UK welcomes genuine students who come to study, succeed and contribute. With verified finances and accurate, well-prepared documents, your application stands on firm ground, and we help you build it step by step, including mock interview practice.</p></div></div><div class="faq-item" data-topic="apply visa" data-short="Yes. From the UAE you apply online, as early as 6 months before your course starts, with your CAS, funds and English. Our Dubai team can guide you: +971 55 379 9068."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I apply for a UK Student visa from the UAE?</span><span class="faq-tag">From the UAE</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. If you live in the UAE you apply from outside the UK, as early as 6 months before your course starts, with the CAS from your university plus proof of your funds and English (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Our Dubai team at Meydan Grandstand can guide you; call <a href="tel:+971553799068">+971 55 379 9068</a>. Your counsellor will confirm where to give your biometrics and the current processing time for your application.</p></div></div><div class="faq-item" data-topic="life" data-short="Yes. At degree level you can usually work up to 20 hours a week in term time and full time in official holidays, which helps with living costs."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I work part-time while I study?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. On a Student visa at degree level you can usually work up to 20 hours a week in term time and full time in official holidays. Students often work in retail, hospitality, logistics, campus admin or tutoring, which helps with living costs.</p></div></div><div class="faq-item" data-topic="life" data-short="Plenty. The UK recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to what employers need and build your CV around it."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">What jobs can international graduates get?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Plenty. The UK actively recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to the skills UK employers are looking for, then build your CV and experience around them from day one.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="Two years on the Graduate Route if you apply by 31 December 2026, 18 months from 1 January 2027, and three years after a PhD, under current Home Office rules."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How long can I work after graduating?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The Graduate Route lets you work in the UK for two years if you apply on or before 31 December 2026, 18 months if you apply from 1 January 2027, and three years after a PhD. We follow official Home Office updates, so your plan is always based on the current rules.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="Plan early, and you won&rsquo;t do it alone. Our counsellors check in as you network, keep strong grades and build a UK-format CV, so you&rsquo;re ready to stay on in your career."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a lasting career in the UK?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It comes down to planning early, and you won&rsquo;t do it alone. With our counsellors guiding and checking in on your progress, you start networking early, keep strong grades, build a UK-format CV and settle into UK work culture, so you&rsquo;re ready to secure a job and stay on in your career.</p></div></div><div class="faq-item faq-extra" data-topic="money" data-short="Yes. A one-year UK Master&rsquo;s means one less year of tuition and living costs, so you start earning sooner. Scholarships and loans can help too."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Is a UK degree good value?</span><span class="faq-tag">Funding</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes, when you look at the overall return. A one-year UK Master&rsquo;s means one less year of tuition and living costs than a two-year programme elsewhere, so you start earning sooner. Scholarships and education loans can help as well.</p></div></div><div class="faq-item faq-extra" data-topic="money" data-short="Tuition, living costs, the visa fee and the Immigration Health Surcharge. The visa needs proof of living-cost funds; we build your personal budget in INR or AED."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How much does it cost to study in the UK?</span><span class="faq-tag">Costs</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Your total cost has four main parts: tuition fees (set by each university and course), living costs, the Student visa application fee and the Immigration Health Surcharge (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>). For the visa you must show you can support yourself: GOV.UK sets a monthly amount for living costs, higher in London, for up to 9 months, and the money must have been held for 28 consecutive days (<a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Your counsellor will confirm whether any unpaid course fees must be shown too. We don&rsquo;t quote figures on this page because they change; your counsellor prepares a personal budget in INR or AED for your shortlist.</p></div></div><div class="faq-item faq-extra" data-topic="visa life" data-short="Only on some courses: a PhD or other doctorate, a research-based higher degree, or a government-sponsored course. We check whether your course qualifies."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I bring my family on a Student visa?</span><span class="faq-tag">Family</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Only on some courses. If your course starts on or after 1 January 2024, you can bring your partner and children only if you study a PhD or other doctorate, a research-based higher degree, or a government-sponsored course (<a href="https://www.gov.uk/student-visa/family-members" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). On taught Master&rsquo;s and undergraduate courses, family members cannot join you as your dependants. We check whether your course qualifies and prepare the dependant applications.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="It may be possible: degree, Graduate Route, then a sponsored Skilled Worker visa, which can lead to settlement if you qualify; the qualifying period depends on the rules when you apply. We keep your plan on track."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I settle in the UK permanently?</span><span class="faq-tag">Settlement</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It may be possible, but it depends on a sponsored job, your salary and the rules when you apply. After your degree and the Graduate Route, a sponsored Skilled Worker visa can lead to Indefinite Leave to Remain. Current GOV.UK guidance says you may be able to apply after five years, but the government announced a longer, earned settlement model on 2 November 2026, so the qualifying period depends on your job and the rules when you apply, so we keep your plan realistic and on track at every stage.</p></div></div>
+        <div class="faq-item" data-topic="study apply" data-short="Start with your career goal, not the rankings. We shortlist on course, employability, location and fit, so every option moves you towards the job you want."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I choose the right university?</span><span class="faq-tag">Universities</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Start with your career goal, not the ranking table. We shortlist universities on course content, employability, location and fit, so every option on your list moves you towards the job you want.</p></div></div><div class="faq-item" data-topic="study apply" data-short="Most universities accept IELTS, and many accept PTE or other approved tests; some take your school English results. We check each university&rsquo;s rules and help you prepare."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Which English test do I need?</span><span class="faq-tag">English</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Most UK universities accept IELTS, and many also accept PTE Academic and other approved tests. Some may accept your school English results instead. We check what each of your universities asks for and help you prepare.</p></div></div><div class="faq-item" data-topic="apply" data-short="Intakes and deadlines differ by university and course; we confirm them for your shortlist. You can apply for the Student visa up to 6 months before your course starts."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">When are the UK intakes, and when should I apply?</span><span class="faq-tag">Intakes</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Each university sets its own intake months and application deadlines, and they differ by course, so your counsellor will confirm them for every university on your shortlist. Undergraduate applications go through UCAS, which publishes its own application dates (<a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS for international students</a>). For the Student visa, you can apply from outside the UK as early as 6 months before your course starts (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Start early: you need the CAS from your university before you can apply for the visa.</p></div></div><div class="faq-item" data-topic="apply" data-short="Each university sets its academic requirements; we confirm them for your marks. The visa needs English at level B2 for degree-level study, and IELTS isn&rsquo;t the only accepted test."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Entry requirements: can I study without IELTS?</span><span class="faq-tag">Requirements</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Academic entry requirements, such as your Class 12 or bachelor&rsquo;s marks and any subject requirements, are set by each university and course, so your counsellor will confirm them for your profile. For a Student visa at degree level you must prove your English at CEFR level B2, and nationals of India and the UAE are not exempt (<a href="https://www.gov.uk/student-visa/knowledge-of-english" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). IELTS is not the only route: we also prepare you for PTE Academic UKVI and LanguageCert Academic SELT, and some universities may accept your school English results. Whether you can apply without a test depends on the university and course; your counsellor will confirm it.</p></div></div><div class="faq-item" data-topic="apply" data-short="Bachelor&rsquo;s: yes, one UCAS form covers up to five courses (October deadline for Oxford, Cambridge and Medicine; January for most). Master&rsquo;s: apply to each university directly; we handle it for you."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Do I apply through UCAS?</span><span class="faq-tag">UCAS</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>For undergraduate (Bachelor&rsquo;s) degrees, yes: you apply through <a href="https://www.ucas.com/international/international-students" target="_blank" rel="noopener">UCAS</a>, where a single application lets you choose up to five courses across UK universities (with key deadlines in October for Oxford, Cambridge and Medicine, and January for most courses). For Master&rsquo;s and postgraduate degrees, you apply directly through each university&rsquo;s portal, and we manage the entire submission for you.</p></div></div><div class="faq-item" data-topic="visa" data-short="The UK welcomes genuine students. With verified finances and accurate documents your application stands on firm ground, and we guide every step, including mock interviews."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a strong visa application?</span><span class="faq-tag">Visa</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The UK welcomes genuine students who come to study, succeed and contribute. With verified finances and accurate, well-prepared documents, your application stands on firm ground, and we help you build it step by step, including mock interview practice.</p></div></div><div class="faq-item" data-topic="apply visa" data-short="Yes. From the UAE you apply online, as early as 6 months before your course starts, with your CAS, funds and English. Our Dubai team can guide you: +971 55 379 9068."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I apply for a UK Student visa from the UAE?</span><span class="faq-tag">From the UAE</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. If you live in the UAE you apply from outside the UK, as early as 6 months before your course starts, with the CAS from your university plus proof of your funds and English (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Our Dubai team at Meydan Grandstand can guide you; call <a href="tel:+971553799068">+971 55 379 9068</a>. Your counsellor will confirm where to give your biometrics and the current processing time for your application.</p></div></div><div class="faq-item" data-topic="life" data-short="Yes. At degree level you can usually work up to 20 hours a week in term time and full time in official holidays, which helps with living costs."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I work part-time while I study?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes. On a Student visa at degree level you can usually work up to 20 hours a week in term time and full time in official holidays. Students often work in retail, hospitality, logistics, campus admin or tutoring, which helps with living costs.</p></div></div><div class="faq-item" data-topic="life" data-short="Plenty: the UK recruits in healthcare, engineering, AI, cybersecurity, finance and construction. Many top employers open graduate schemes 9&ndash;12 months ahead, so we start your UK-style CV as soon as you land."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">What jobs can international graduates get?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Plenty. The UK actively recruits in healthcare, engineering, AI, cybersecurity, finance and construction. We match your course to the skills UK employers are looking for, then build your CV and experience around them from day one. Many top UK employers open graduate trainee intake 9&ndash;12 months in advance, so we help you prepare your UK-style CV as soon as you land.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="Two years on the Graduate Route if you apply by 31 December 2026, 18 months from 1 January 2027, and three years after a PhD, under current Home Office rules."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How long can I work after graduating?</span><span class="faq-tag">Work</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>The Graduate Route lets you work in the UK for two years if you apply on or before 31 December 2026, 18 months if you apply from 1 January 2027, and three years after a PhD. We follow official Home Office updates, so your plan is always based on the current rules.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="Plan early, and you won&rsquo;t do it alone. Our counsellors check in as you network, keep strong grades and build a UK-format CV, so you&rsquo;re ready to stay on in your career."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How do I build a lasting career in the UK?</span><span class="faq-tag">Careers</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It comes down to planning early, and you won&rsquo;t do it alone. With our counsellors guiding and checking in on your progress, you start networking early, keep strong grades, build a UK-format CV and settle into UK work culture, so you&rsquo;re ready to secure a job and stay on in your career.</p></div></div><div class="faq-item faq-extra" data-topic="money" data-short="Yes. A one-year UK Master&rsquo;s means one less year of tuition and living costs, so you start earning sooner. Scholarships and loans can help too."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Is a UK degree good value?</span><span class="faq-tag">Funding</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Yes, when you look at the overall return. A one-year UK Master&rsquo;s means one less year of tuition and living costs than a two-year programme elsewhere, so you start earning sooner. Scholarships and education loans can help as well.</p></div></div><div class="faq-item faq-extra" data-topic="money" data-short="Tuition, living costs, the visa fee and the Immigration Health Surcharge. The visa needs proof of living-cost funds; we build your personal budget in INR or AED."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">How much does it cost to study in the UK?</span><span class="faq-tag">Costs</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Your total cost has four main parts: tuition fees (set by each university and course), living costs, the Student visa application fee and the Immigration Health Surcharge (<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK</a>). For the visa you must show you can support yourself: GOV.UK sets a monthly amount for living costs, higher in London, for up to 9 months, and the money must have been held for 28 consecutive days (<a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). Your counsellor will confirm whether any unpaid course fees must be shown too. We don&rsquo;t quote figures on this page because they change; your counsellor prepares a personal budget in INR or AED for your shortlist.</p></div></div><div class="faq-item faq-extra" data-topic="visa life" data-short="Only on some courses: a PhD or other doctorate, a research-based higher degree, or a government-sponsored course. We check whether your course qualifies."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I bring my family on a Student visa?</span><span class="faq-tag">Family</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>Only on some courses. If your course starts on or after 1 January 2024, you can bring your partner and children only if you study a PhD or other doctorate, a research-based higher degree, or a government-sponsored course (<a href="https://www.gov.uk/student-visa/family-members" target="_blank" rel="noopener">GOV.UK</a>, checked November 2026). On taught Master&rsquo;s and undergraduate courses, family members cannot join you as your dependants. We check whether your course qualifies and prepare the dependant applications.</p></div></div><div class="faq-item faq-extra" data-topic="life" data-short="It may be possible: degree, Graduate Route, then a sponsored Skilled Worker visa, which can lead to settlement if you qualify; the qualifying period depends on the rules when you apply. We keep your plan on track."><button class="faq-q" type="button" aria-expanded="false"><span class="faq-t">Can I settle in the UK permanently?</span><span class="faq-tag">Settlement</span><span class="faq-x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plus"/></svg></span></button><div class="faq-a"><p>It may be possible, but it depends on a sponsored job, your salary and the rules when you apply. After your degree and the Graduate Route, a sponsored Skilled Worker visa can lead to Indefinite Leave to Remain. Current GOV.UK guidance says you may be able to apply after five years, but the government announced a longer, earned settlement model on 2 November 2026, so the qualifying period depends on your job and the rules when you apply, so we keep your plan realistic and on track at every stage.</p></div></div>
       </div>
     </div>
     <!-- Phase 13 (20 Nov 2026): questions 10-15 (.faq-extra) wait behind this button. atlas.js
@@ -1084,16 +1192,16 @@
         <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-award"/></svg><span><b>Funding options</b> scholarships, bursaries and loans</span></li>
       </ul>
       <div class="uk-talk">
-        <a href="https://wa.me/917358364959" target="_blank" rel="noopener" data-track="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span><small>WhatsApp</small><b>+91 73583 64959</b></span><span class="sr-only"> (opens in a new tab)</span></a>
-        <a href="tel:+971553799068"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span><small>Call Dubai</small><b>+971 55 379 9068</b></span></a>
+        <a href="https://wa.me/917358364959" target="_blank" rel="noopener" data-track="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span><small>WhatsApp &middot; India</small><b>+91 73583 64959</b></span><span class="sr-only"> (opens in a new tab)</span></a>
+        <a href="https://wa.me/971553799068" target="_blank" rel="noopener" data-track="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span><small>WhatsApp &middot; Dubai</small><b>+971 55 379 9068</b></span><span class="sr-only"> (opens in a new tab)</span></a>
         <a href="mailto:info@tuteeconnect.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span><small>Email</small><b>info@tuteeconnect.com</b></span></a>
       </div>
-      <!-- Both offices, Chennai (+91, also WhatsApp) and Dubai (+971). -->
+      <!-- Both offices; both numbers take calls and WhatsApp: Chennai (+91) and Dubai (+971). -->
       <address class="ct-offices">
         <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Chennai</b>1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu · <a href="tel:+917358364959">+91 73583 64959</a></span></p>
         <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Dubai</b>Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE · <a href="tel:+971553799068">+971 55 379 9068</a></span></p>
       </address>
-      <p class="contact-alt">We reply within two working days.</p>
+      <p class="contact-alt">We reply within 24 hours.</p>
     </div>
 
     <div class="apply" data-form-card>
@@ -1101,8 +1209,10 @@
         <div class="ticket-top"><span class="ticket-brand"><img decoding="async" src="./assets/img/opt/emblem-64.png" srcset="./assets/img/opt/emblem-64.png 1x, ./assets/img/opt/emblem-128.png 2x" alt="" width="26" height="26">Your enquiry</span><span class="ticket-class">Free consultation</span></div>
         <dl class="ticket-data" data-bp>
           <div><dt>Passenger</dt><dd data-bp-k="name" data-empty="Your name">Your name</dd></div>
-          <div class="ticket-route"><dt>Route</dt><dd><span class="tk-end" data-tk-from><img src="https://flagcdn.com/in.svg" width="20" height="14" alt="" decoding="async"><b>India</b></span><span class="tk-line" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plane"/></svg></span><span class="tk-end"><img src="https://flagcdn.com/gb.svg" width="20" height="14" alt="" decoding="async"><b>UK</b></span><span class="sr-only" data-tk-sr>From India to the United Kingdom</span></dd></div>
-          <div><dt>Reply</dt><dd>Within 2 working days</dd></div>
+          <div class="ticket-route"><dt>Route</dt><dd><span class="tk-end" data-tk-from><img src="https://flagcdn.com/in.svg" width="20" height="14" alt="" decoding="async" loading="lazy"><b>India</b></span><span class="tk-line" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plane"/></svg></span><span class="tk-end"><img src="https://flagcdn.com/gb.svg" width="20" height="14" alt="" decoding="async" loading="lazy"><b>UK</b></span><span class="sr-only" data-tk-sr>From India to the United Kingdom</span></dd></div>
+          <!-- Topic: the service, university or step the visitor came from (the
+               hidden destination field, set by every [data-goto] button). -->
+          <div class="ticket-topic"><dt>Topic</dt><dd data-bp-k="topic" data-empty="Free consultation">Free consultation</dd></div>
         </dl>
       </aside>
       <form method="post" action="/api/enquiry" data-lead-form novalidate>
@@ -1171,6 +1281,7 @@
               </div>
               <p class="form-err" role="alert" data-form-err></p>
               <button class="btn btn-red btn-block btn-submit" type="submit" data-submit><span>Request my free consultation</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+              <p class="form-assure"><span>100% free</span><span>Zero spam</span><span>Expect a call or WhatsApp from our Chennai or Dubai desk within 24 hours.</span></p>
               <p class="form-consent">By submitting, you agree that Tutee Connect may contact you by phone, email or WhatsApp about your enquiry. See our <a href="https://tuteeconnect.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a>.</p>
               <p class="form-fine"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>Your details are only shared with your Tutee Connect counsellor.</p>
             </fieldset>
@@ -1180,13 +1291,13 @@
             <svg class="check-draw" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" data-check-c/><path d="M24 41l11 11 22-24" data-check-p/></svg>
             <span class="done-kick">Form completed</span>
             <h3>Thank you<span data-done-name></span>!</h3>
-            <p>Your UK profile is with our team. A counsellor will call you<span data-done-time></span> within two working days.</p>
+            <p>Your UK profile is with our team. A counsellor will call or WhatsApp you<span data-done-time></span> within 24 hours.</p>
             <ul class="done-next">
               <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg>Keep your phone handy for our call</li>
               <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-mail"/></svg>Check your inbox for a follow-up email</li>
             </ul>
             <div class="done-row">
-              <a class="btn btn-red btn-sm" href="https://wa.me/917358364959" target="_blank" rel="noopener"><span>Chat with us on WhatsApp</span></a>
+              <a class="btn btn-red btn-sm" href="https://wa.me/917358364959" data-office-wa target="_blank" rel="noopener"><span>Chat with us on WhatsApp</span></a>
             </div>
             <button class="done-again" type="button" data-form-again>+ Submit another enquiry</button>
           </div>
@@ -1200,85 +1311,88 @@
 <!-- ============================================================ FOOTER -->
 <footer class="site-footer">
   <div class="wrap">
-    <div class="foot-cta fc">
-      <svg class="fc-route" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M10 185 C 160 40, 380 10, 590 70" /></svg>
-      <svg class="fc-plane icon" aria-hidden="true"><use href="#i-plane"/></svg>
-      <div class="fc-copy">
-        <span class="fc-kicker"><i></i>Boarding now</span>
-        <h2>Ready to start your <b>UK journey?</b></h2>
-        <p>Your first consultation is free, and there's no obligation.</p>
+    <!-- Dec 2026: replaces the second boarding pass ("Boarding now"), which sat right
+         under the form's own boarding pass. A plain "what happens next" strip instead:
+         no new claims, only the steps the contact section already promises. -->
+    <section class="fnext" aria-labelledby="fnext-title">
+      <div class="fnext-head">
+        <p class="fnext-k">After you send the form</p>
+        <h2 id="fnext-title">What happens <b>next</b></h2>
       </div>
-      <div class="fc-pass">
-        <div class="fc-route-row"><span class="fc-end" data-tk-from><img src="https://flagcdn.com/in.svg" width="22" height="16" alt="" decoding="async" loading="lazy"><b>India</b></span><span class="fc-line" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-plane"/></svg></span><span class="fc-end"><img src="https://flagcdn.com/gb.svg" width="22" height="16" alt="" decoding="async" loading="lazy"><b>UK</b></span></div>
-        <dl class="fc-data"><div><dt>Class</dt><dd>Free consultation</dd></div><div><dt>Obligation</dt><dd>None</dd></div></dl>
-        <a class="btn btn-red btn-lg fc-btn" href="#contact" data-goto data-cta="footer" data-track="footer"><span>Reserve my free call</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-    </div>
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a href="./index.html" aria-label="Tutee Connect home"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h61.webp 1x, ./assets/img/opt/logo-h122.webp 2x, ./assets/img/opt/logo-h183.webp 3x"><img decoding="async" loading="lazy" src="./assets/img/opt/logo-h61.png" srcset="./assets/img/opt/logo-h61.png 1x, ./assets/img/opt/logo-h122.png 2x, ./assets/img/opt/logo-h183.png 3x" alt="Tutee Connect — Study in UK" width="150" height="61"></picture></a>
-        <p>Study-abroad and immigration advice for students who want to study, work and settle overseas.</p>
-        <div class="socials">
-          <a href="https://www.facebook.com/tuteeconnect" target="_blank" rel="noopener" aria-label="Facebook (opens in a new tab)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-fb"/></svg></a>
-          <a href="https://www.instagram.com/tuteeconnect/" target="_blank" rel="noopener" aria-label="Instagram (opens in a new tab)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ig"/></svg></a>
-          <a href="https://x.com/tuteeconnect" target="_blank" rel="noopener" aria-label="X (opens in a new tab)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-xlogo"/></svg></a>
-          <a href="https://www.linkedin.com/company/tutee-connect/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-in"/></svg></a>
-        </div>
+      <ol class="fnext-steps">
+        <li><span class="fnext-n" aria-hidden="true">01</span><span class="fnext-ic" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span><b>We call or WhatsApp you</b><span>Within 24 hours, from our Chennai or Dubai desk, at a time that suits you.</span></li>
+        <li><span class="fnext-n" aria-hidden="true">02</span><span class="fnext-ic" aria-hidden="true"><svg class="icon"><use href="#i-clipboard"/></svg></span><b>Free 1-on-1 profile review</b><span>Your marks, English, budget and goals, checked against UK entry and Student visa rules.</span></li>
+        <li><span class="fnext-n" aria-hidden="true">03</span><span class="fnext-ic" aria-hidden="true"><svg class="icon"><use href="#i-cap"/></svg></span><b>Your UK shortlist and plan</b><span>Universities you can realistically get into, with scholarship, loan and visa steps.</span></li>
+      </ol>
+    </section>
+    <div class="tf-grid">
+      <div class="tf-brand">
+        <a class="tf-logo" href="./index.html" aria-label="Tutee Connect home"><picture><source type="image/webp" srcset="./assets/img/opt/logo-h122.webp 1x, ./assets/img/opt/logo-h183.webp 2x"><img decoding="async" loading="lazy" src="./assets/img/opt/logo-h122.png" srcset="./assets/img/opt/logo-h122.png 1x, ./assets/img/opt/logo-h183.png 2x" alt="Tutee Connect, Study | Immigration" width="184" height="75"></picture></a>
+        <p class="tf-about">Plan your move with personalised guidance across Academic Progression, Career Advancement, Family Migration, and Permanent Residency&mdash;from choosing the right pathway to visa and settlement support.</p>
+        <ul class="tf-stats">
+          <li><svg class="icon tf-stat-ic" aria-hidden="true"><use href="#i-users"/></svg><b>10,000+</b><small>Students Guided</small></li>
+          <li><svg class="icon tf-stat-ic" aria-hidden="true"><use href="#i-globe"/></svg><b>14+</b><small>Global Destinations</small></li>
+          <li><svg class="icon tf-stat-ic" aria-hidden="true"><use href="#i-building"/></svg><b>Available in</b><small>India &amp; UAE</small></li>
+        </ul>
       </div>
 
-      <nav class="foot-col" aria-label="Explore">
-        <h3>Explore</h3>
-        <ul>
-          <li><a href="./index.html#why-uk">Why the UK</a></li>
-          <li><a href="./index.html#universities">Universities</a></li>
-          <li><a href="./universities.html">All universities</a></li>
-          <li><a href="./index.html#journey">How it works</a></li>
-          <li><a href="./index.html#scholarships">Funding</a></li>
-          <li><a href="./index.html#relocate">Settlement &amp; family</a></li>
-          <li><a href="./index.html#uk-news">In the news</a></li>
-          <li><a href="./index.html#faq">FAQ</a></li>
-          <li><a href="#contact" data-goto data-cta="footer-explore" data-track="footer-explore">Talk to a counsellor</a></li>
+      <nav class="tf-col" aria-labelledby="tf-h-explore">
+        <h3 class="tf-h" id="tf-h-explore"><span class="tf-hic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>Explore</h3>
+        <ul class="tf-links">
+          <li><a href="./index.html#why-uk"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="tf-t">Why the UK</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#journey"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="tf-t">How it works</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#universities"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg></span><span class="tf-t">Universities</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./universities.html"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg></span><span class="tf-t">All 499 institutions</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#scholarships"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg></span><span class="tf-t">Funding</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#relocate"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-filepen"/></svg></span><span class="tf-t">Path to settlement</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+          <li><a href="./index.html#faq"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></span><span class="tf-t">FAQ</span><svg class="icon tf-chev" aria-hidden="true"><use href="#i-right"/></svg></a></li>
         </ul>
       </nav>
 
-      <div class="foot-col">
-        <h3>Destinations</h3>
+      <div class="tf-col">
+        <h3 class="tf-h"><span class="tf-hic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg></span>Destinations</h3>
         <!-- Countries with their own Tutee Connect landing page are links (same tab);
-             the rest are plain text, so no chip sends visitors to a page that is not about it. -->
-        <ul class="dest">
-          <li><a href="https://sgtutee.netlify.app/">Singapore</a></li>
-          <li><a href="https://pageus.netlify.app/">USA</a></li>
-          <li><a href="./" class="is-here" aria-current="page">UK</a></li>
-          <li><span>Canada</span></li>
-          <li><span>Australia</span></li>
-          <li><a href="https://nztutee.netlify.app/">New Zealand</a></li>
-          <li><a href="https://irelandtutee.netlify.app/">Ireland</a></li>
-          <li><span>Germany</span></li>
-          <li><span>France</span></li>
-          <li><a href="https://finlandtutee.netlify.app/">Finland</a></li>
-          <li><a href="https://polandtutee.netlify.app/">Poland</a></li>
-          <li><span>Malaysia</span></li>
-          <li><span>UAE</span></li>
-          <li><span>Mauritius</span></li>
+             the rest are plain chips, so none sends visitors to a page that is not about it. -->
+        <ul class="tf-dest">
+          <li><a class="tf-chip" href="https://sgtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/sg.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Singapore</span></a></li>
+          <li><a class="tf-chip" href="https://pageus.netlify.app/"><img class="tf-flag" src="./assets/img/flags/us.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>USA</span></a></li>
+          <li><a class="tf-chip is-here" href="./" aria-current="page"><img class="tf-flag" src="./assets/img/flags/gb.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>UK</span></a></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/ca.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Canada</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/au.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Australia</span></span></li>
+          <li><a class="tf-chip" href="https://nztutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/nz.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>New Zealand</span></a></li>
+          <li><a class="tf-chip" href="https://irelandtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/ie.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Ireland</span></a></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/de.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Germany</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/fr.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>France</span></span></li>
+          <li><a class="tf-chip" href="https://finlandtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/fi.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Finland</span></a></li>
+          <li><a class="tf-chip" href="https://polandtutee.netlify.app/"><img class="tf-flag" src="./assets/img/flags/pl.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Poland</span></a></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/my.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Malaysia</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/ae.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>UAE</span></span></li>
+          <li><span class="tf-chip"><img class="tf-flag" src="./assets/img/flags/mu.svg" width="20" height="20" alt="" loading="lazy" decoding="async"><span>Mauritius</span></span></li>
         </ul>
       </div>
 
-      <div class="foot-col">
-        <h3>Talk to us</h3>
-        <ul class="talk">
-          <li><a href="https://wa.me/917358364959" target="_blank" rel="noopener"><span class="talk-ic talk-wa" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></span><span><small>WhatsApp</small><b>+91 73583 64959</b></span></a></li>
-          <li><a href="tel:+917358364959"><span class="talk-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call Chennai</small><b>+91 73583 64959</b></span></a></li>
-          <li><a href="tel:+971553799068"><span class="talk-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-phone"/></svg></span><span><small>Call Dubai</small><b>+971 55 379 9068</b></span></a></li>
-          <li><a href="mailto:info@tuteeconnect.com"><span class="talk-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-mail"/></svg></span><span><small>Email</small><b>info@tuteeconnect.com</b></span></a></li>
-          <li><a href="https://www.tuteeconnect.com" target="_blank" rel="noopener"><span class="talk-ic" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-globe"/></svg></span><span><small>Website</small><b>www.tuteeconnect.com</b></span></a></li>
-        </ul>
-        <p class="reply"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg>We reply within two working days</p>
-        <address class="foot-offices">
-          <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Chennai</b>1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu</span></p>
-          <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Dubai</b>Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE</span></p>
-        </address>
+      <div class="tf-col">
+        <h3 class="tf-h"><span class="tf-hic is-solid" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>Talk to us</h3>
+        <!-- Both numbers take calls and WhatsApp: the UAE row has its own WhatsApp button. -->
+        <div class="tf-cards">
+          <ul class="tf-card">
+            <li><a class="tf-row" href="https://wa.me/917358364959" target="_blank" rel="noopener" data-track="whatsapp"><span class="tf-ic tf-wa" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></span><span class="tf-txt"><small>WhatsApp</small><b>+91 73583 64959</b></span><span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a class="tf-row" href="tel:+917358364959"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="tf-txt"><small>Call (India)</small><b>+91 73583 64959</b></span></a></li>
+            <li><a class="tf-row" href="tel:+971553799068"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="tf-txt"><small>Call / WhatsApp (UAE)</small><b>+971 55 379 9068</b></span></a><a class="tf-mini" href="https://wa.me/971553799068" target="_blank" rel="noopener" data-track="whatsapp" aria-label="WhatsApp the UAE office on +971 55 379 9068 (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></a></li>
+          </ul>
+          <ul class="tf-card">
+            <li><div class="tf-row"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="tf-txt"><small>Chennai office</small><b>1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu</b></span></div></li>
+            <li><div class="tf-row"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="tf-txt"><small>Dubai office</small><b>Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE</b></span></div></li>
+          </ul>
+          <ul class="tf-card">
+            <li><a class="tf-row" href="mailto:info@tuteeconnect.com"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="tf-txt"><small>Email</small><b>info@tuteeconnect.com</b></span></a></li>
+            <li><a class="tf-row" href="https://www.tuteeconnect.com" target="_blank" rel="noopener"><span class="tf-ic" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="tf-txt"><small>Website</small><b>www.tuteeconnect.com</b></span><span class="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+        <p class="tf-reply"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>We reply within 24 hours</span></p>
       </div>
     </div>
+
     <div class="foot-bottom">
       <p>© 2026 Tutee Connect. Study | Immigration. <a href="https://tuteeconnect.com/terms-and-conditions.html">Terms</a> · <a href="https://tuteeconnect.com/privacy-policy.html">Privacy</a></p>
       <p>Visa and immigration information reflects UK rules as published on GOV.UK in 2026. Rules change often, so your counsellor confirms them for your case.</p>
@@ -1293,7 +1407,7 @@
     <span class="av"><img decoding="async" src="./assets/img/opt/emblem-64.png" srcset="./assets/img/opt/emblem-64.png 1x, ./assets/img/opt/emblem-128.png 2x" alt="" width="26" height="26"></span>
     <span class="dock-t">Ask Tutee AI</span>
   </button>
-  <a class="dock-wa" href="https://wa.me/917358364959" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp (opens in a new tab)" data-track="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></a>
+  <a class="dock-wa" href="https://wa.me/917358364959" data-office-wa target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp (opens in a new tab)" data-track="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></a>
   <a class="dock-cta btn btn-red" href="#contact" data-goto data-cta="dock" data-intent="Career Consultation" data-track="dock"><span>Free consultation</span></a>
 </div>
 <!-- Shortlist reminder: shows once a university is hearted, follows the visitor
@@ -1334,15 +1448,17 @@
   <p class="chat-fine">Answers come from this page. For anything else, our advisors are a message away.</p>
 </aside>
 
-<script src="./assets/js/analytics.js" data-country="United Kingdom" data-form-section="contact" defer></script>
-<script src="./assets/vendor/gsap/gsap.min.js" defer></script>
-<script src="./assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
-<script src="./assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
-<script src="./assets/vendor/gsap/SplitText.min.js" defer></script>
-<script src="./assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="./assets/js/landing.js" defer></script>
-<script src="./assets/js/atlas.js" defer></script>
-<script src="./assets/js/motion.js" defer></script>
-<script src="./assets/js/hero.js" defer></script>
+<!-- Enhancement scripts: started by flag.js, in this order, once the page has
+     painted (type="text/tc-later" keeps the browser from fetching them before
+     that). SplitText is not loaded here: nothing on this page uses it. -->
+<script type="text/tc-later" data-src="./assets/js/analytics.js" data-country="United Kingdom" data-form-section="contact"></script>
+<script type="text/tc-later" data-src="./assets/vendor/gsap/gsap.min.js"></script>
+<script type="text/tc-later" data-src="./assets/vendor/gsap/ScrollTrigger.min.js"></script>
+<script type="text/tc-later" data-src="./assets/vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script type="text/tc-later" data-src="./assets/vendor/lenis/lenis.min.js"></script>
+<script type="text/tc-later" data-src="./assets/js/landing.js"></script>
+<script type="text/tc-later" data-src="./assets/js/atlas.js"></script>
+<script type="text/tc-later" data-src="./assets/js/motion.js"></script>
+<script type="text/tc-later" data-src="./assets/js/hero.js"></script>
 </body>
 </html>

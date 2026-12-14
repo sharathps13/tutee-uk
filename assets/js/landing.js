@@ -48,6 +48,39 @@
 
   function enquiryPage() { try { return location.host + location.pathname; } catch (e) { return ''; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // The home page starts this script after its first paint (flag.js), which
+  // can be after the window's load event: then fn runs straight away.
+  function onLoad(fn) { if (document.readyState === 'complete') setTimeout(fn, 0); else window.addEventListener('load', fn, { once: true }); }
+  // Dec 2026 (performance): near(el, fn) returns a runner that calls fn
+  // straight away unless el's section is more than a screen away, and
+  // otherwise as soon as the browser starts rendering that section again (a
+  // little before it scrolls into view; the review stage below waits for the
+  // same event). Off-screen sections are skipped by content-visibility
+  // (uk.css); measuring inside one made the browser lay that whole section
+  // out first, at start-up and on every resize (phones fire those as the
+  // address bar slides away). Only the section's own box is measured here,
+  // which never needs the skipped content. Same rule as tcNear in atlas.js.
+  function near(el, fn) {
+    var waiting = false, host = el && el.closest && el.closest('main > section, .site-footer');
+    function far() {
+      if (!host || !('oncontentvisibilityautostatechange' in host) || !window.CSS || !CSS.supports('content-visibility', 'auto')) return false;
+      var r = host.getBoundingClientRect(), h = window.innerHeight;
+      if (r.bottom >= -h && r.top <= 2 * h) return false;
+      // (only a section that is actually skipped counts; checked once per section)
+      if (host._tcCv === undefined) host._tcCv = getComputedStyle(host).contentVisibility === 'auto';
+      return host._tcCv;
+    }
+    return function () {
+      if (!far()) { fn(); return; }
+      if (waiting) return;
+      waiting = true;
+      host.addEventListener('contentvisibilityautostatechange', function on(e) {
+        if (e.skipped) return;
+        host.removeEventListener('contentvisibilityautostatechange', on);
+        waiting = false; fn();
+      });
+    };
+  }
 
   if (hasGsap) {
     ['ScrollTrigger', 'SplitText', 'DrawSVGPlugin', 'MotionPathPlugin', 'Flip'].forEach(function (n) { if (window[n]) G.registerPlugin(window[n]); });
@@ -388,7 +421,7 @@
     if (contact && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { contactOn = es[0].isIntersecting; update(); }, { rootMargin: '0px 0px -15% 0px' }).observe(contact);
     if (lenis) lenis.on('scroll', update); else window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', function () { measure(); update(); });
-    window.addEventListener('load', measure);
+    onLoad(measure);
     if (hasGsap) ScrollTrigger.addEventListener('refresh', measure);
     measure(); update();
     if (toTop) toTop.addEventListener('click', function () { if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
@@ -728,18 +761,38 @@
    * ================================================================= */
   var GB = [[-5.0,58.62],[-4.75,58.57],[-3.5,58.6],[-3.03,58.64],[-3.09,58.44],[-3.65,58.12],[-4.0,57.85],[-4.2,57.5],[-3.87,57.59],[-3.28,57.72],[-2.0,57.69],[-1.78,57.5],[-2.08,57.15],[-2.47,56.71],[-2.9,56.45],[-2.58,56.28],[-3.0,56.08],[-3.2,56.0],[-2.52,56.0],[-2.13,55.9],[-2.0,55.77],[-1.6,55.6],[-1.42,55.02],[-1.2,54.69],[-0.61,54.49],[-0.08,54.12],[0.12,53.58],[0.34,53.14],[0.2,52.9],[0.5,52.95],[1.3,52.93],[1.73,52.6],[1.75,52.47],[1.35,51.96],[1.15,51.79],[0.7,51.53],[1.44,51.38],[1.33,51.12],[0.97,50.91],[0.25,50.73],[-0.14,50.82],[-0.79,50.73],[-1.1,50.8],[-1.5,50.75],[-1.88,50.71],[-2.45,50.58],[-2.94,50.72],[-3.4,50.62],[-3.64,50.22],[-4.14,50.36],[-5.2,49.96],[-5.71,50.07],[-5.48,50.21],[-5.07,50.42],[-4.53,51.02],[-4.12,51.21],[-3.47,51.2],[-2.98,51.35],[-2.7,51.5],[-3.0,51.55],[-3.17,51.45],[-3.94,51.6],[-4.32,51.56],[-4.7,51.67],[-5.3,51.88],[-4.98,52.0],[-4.66,52.1],[-4.08,52.41],[-4.06,52.72],[-4.77,52.79],[-4.3,53.13],[-4.68,53.31],[-4.33,53.41],[-3.83,53.33],[-3.49,53.32],[-3.1,53.38],[-3.05,53.45],[-3.02,53.65],[-3.05,53.82],[-2.87,54.07],[-3.23,54.11],[-3.64,54.49],[-3.57,54.64],[-3.3,54.95],[-4.05,54.8],[-4.86,54.64],[-5.12,54.84],[-5.05,54.95],[-4.86,55.24],[-4.63,55.46],[-4.87,55.8],[-4.76,55.95],[-5.6,55.43],[-5.8,55.29],[-5.65,55.8],[-5.47,56.41],[-5.7,56.7],[-6.22,56.73],[-5.83,57.0],[-5.71,57.28],[-5.82,57.45],[-5.7,57.73],[-5.16,57.9],[-5.24,58.15]];
   var NI = [[-7.3,55.0],[-6.95,55.17],[-6.66,55.21],[-6.15,55.23],[-5.8,54.85],[-5.9,54.65],[-5.45,54.45],[-5.55,54.3],[-5.88,54.2],[-6.2,54.05],[-6.6,54.05],[-7.0,54.3],[-7.6,54.15],[-8.15,54.45],[-7.75,54.6],[-7.55,54.75]];
-  var CITIES = [
-    { id: 'london', name: 'London', nation: 'England', ll: [-0.13, 51.51], lx: 12, ly: 16, unis: [[3, 'Imperial College London'], [4, 'University College London'], [5, 'London School of Economics and Political Science'], [7, "King's College London"]] },
-    { id: 'oxford', name: 'Oxford', nation: 'England', ll: [-1.26, 51.75], lx: -52, ly: 4, unis: [[1, 'University of Oxford']] },
-    { id: 'cambridge', name: 'Cambridge', nation: 'England', ll: [0.12, 52.2], lx: 12, ly: 0, unis: [[2, 'University of Cambridge']] },
-    { id: 'edinburgh', name: 'Edinburgh', nation: 'Scotland', ll: [-3.19, 55.95], lx: 12, ly: 4, unis: [[6, 'University of Edinburgh']] },
-    { id: 'manchester', name: 'Manchester', nation: 'England', ll: [-2.24, 53.48], lx: 12, ly: 4, unis: [[8, 'University of Manchester']] },
-    { id: 'coventry', name: 'Coventry', nation: 'England', ll: [-1.56, 52.38], lx: -66, ly: 4, unis: [[10, 'University of Warwick']] },
-    { id: 'bristol', name: 'Bristol', nation: 'England', ll: [-2.59, 51.45], lx: -50, ly: 12, unis: [[9, 'University of Bristol']] },
-    { id: 'glasgow', name: 'Glasgow', nation: 'Scotland', ll: [-4.25, 55.86], lx: -56, ly: 16, unis: [[11, 'University of Glasgow']] },
-    { id: 'durham', name: 'Durham', nation: 'England', ll: [-1.57, 54.78], lx: 12, ly: 4, unis: [[12, 'Durham University']] }
+  // The 24 Russell Group universities, by city. `region` drives the home
+  // page filter (five regions read better than twenty city chips).
+  var REGIONS = [
+    { id: 'london', name: 'London' },
+    { id: 'south', name: 'South of England' },
+    { id: 'midlands', name: 'Midlands' },
+    { id: 'north', name: 'North of England' },
+    { id: 'celtic', name: 'Scotland, Wales & NI' }
   ];
-  // details for the map's universities (same as universities-data.js)
+  var CITIES = [
+    { id: 'london', region: 'london', name: 'London', nation: 'England', ll: [-0.13, 51.51], lx: 12, ly: 16, unis: [[3, 'Imperial College London'], [4, 'University College London'], [5, 'London School of Economics and Political Science'], [7, "King's College London"], [23, 'Queen Mary University of London']] },
+    { id: 'oxford', region: 'south', name: 'Oxford', nation: 'England', ll: [-1.26, 51.75], lx: -52, ly: 4, unis: [[1, 'University of Oxford']] },
+    { id: 'cambridge', region: 'south', name: 'Cambridge', nation: 'England', ll: [0.12, 52.2], lx: 12, ly: 0, unis: [[2, 'University of Cambridge']] },
+    { id: 'edinburgh', region: 'celtic', name: 'Edinburgh', nation: 'Scotland', ll: [-3.19, 55.95], lx: 12, ly: 4, unis: [[6, 'University of Edinburgh']] },
+    { id: 'manchester', region: 'north', name: 'Manchester', nation: 'England', ll: [-2.24, 53.48], lx: 12, ly: 4, unis: [[8, 'University of Manchester']] },
+    { id: 'coventry', region: 'midlands', name: 'Coventry', nation: 'England', ll: [-1.56, 52.38], lx: -66, ly: 4, unis: [[10, 'University of Warwick']] },
+    { id: 'bristol', region: 'south', name: 'Bristol', nation: 'England', ll: [-2.59, 51.45], lx: -50, ly: 12, unis: [[9, 'University of Bristol']] },
+    { id: 'glasgow', region: 'celtic', name: 'Glasgow', nation: 'Scotland', ll: [-4.25, 55.86], lx: -56, ly: 16, unis: [[11, 'University of Glasgow']] },
+    { id: 'durham', region: 'north', name: 'Durham', nation: 'England', ll: [-1.57, 54.78], lx: 12, ly: 4, unis: [[12, 'Durham University']] },
+    { id: 'leeds', region: 'north', name: 'Leeds', nation: 'England', ll: [-1.55, 53.8], lx: 12, ly: 4, unis: [[14, 'University of Leeds']] },
+    { id: 'sheffield', region: 'north', name: 'Sheffield', nation: 'England', ll: [-1.47, 53.38], lx: 12, ly: 4, unis: [[15, 'University of Sheffield']] },
+    { id: 'southampton', region: 'south', name: 'Southampton', nation: 'England', ll: [-1.4, 50.9], lx: 12, ly: 4, unis: [[16, 'University of Southampton']] },
+    { id: 'birmingham', region: 'midlands', name: 'Birmingham', nation: 'England', ll: [-1.9, 52.48], lx: -70, ly: 4, unis: [[17, 'University of Birmingham']] },
+    { id: 'nottingham', region: 'midlands', name: 'Nottingham', nation: 'England', ll: [-1.15, 52.95], lx: 12, ly: 4, unis: [[18, 'University of Nottingham']] },
+    { id: 'exeter', region: 'south', name: 'Exeter', nation: 'England', ll: [-3.53, 50.72], lx: -50, ly: 4, unis: [[19, 'University of Exeter']] },
+    { id: 'york', region: 'north', name: 'York', nation: 'England', ll: [-1.08, 53.96], lx: 12, ly: 4, unis: [[22, 'University of York']] },
+    { id: 'newcastle', region: 'north', name: 'Newcastle', nation: 'England', ll: [-1.61, 54.97], lx: 12, ly: 4, unis: [[24, 'Newcastle University']] },
+    { id: 'cardiff', region: 'celtic', name: 'Cardiff', nation: 'Wales', ll: [-3.18, 51.48], lx: -50, ly: 4, unis: [[25, 'Cardiff University']] },
+    { id: 'liverpool', region: 'north', name: 'Liverpool', nation: 'England', ll: [-2.98, 53.41], lx: -60, ly: 4, unis: [[26, 'University of Liverpool']] },
+    { id: 'belfast', region: 'celtic', name: 'Belfast', nation: 'Northern Ireland', ll: [-5.93, 54.6], lx: -54, ly: 4, unis: [[30, "Queen's University Belfast"]] }
+  ];
+  // details for the home page's universities (same as universities-data.js)
   var UNI_INFO = {
     'University of Oxford': ['Oxford, England', 'Medicine, PPE, Computer Science'],
     'University of Cambridge': ['Cambridge, England', 'Mathematics, Natural Sciences, Engineering'],
@@ -752,14 +805,26 @@
     'University of Bristol': ['Bristol, England', 'Aerospace Engineering, Law, Veterinary Science'],
     'University of Warwick': ['Coventry, England', 'Mathematics, Economics, Business'],
     'University of Glasgow': ['Glasgow, Scotland', 'Medicine, Law, Engineering'],
-    'Durham University': ['Durham, England', 'Law, Theology, Physics']
+    'Durham University': ['Durham, England', 'Law, Theology, Physics'],
+    'University of Leeds': ['Leeds, England', 'Textiles, Medicine, Business'],
+    'University of Sheffield': ['Sheffield, England', 'Materials Engineering, Architecture, Dentistry'],
+    'University of Southampton': ['Southampton, England', 'Ocean Engineering, Electronics, Audiology'],
+    'University of Birmingham': ['Birmingham, England', 'Chemical Engineering, Medicine, Sport Science'],
+    'University of Nottingham': ['Nottingham, England', 'Pharmacy, Veterinary Medicine, Engineering'],
+    'University of Exeter': ['Exeter, England', 'Geography, Business, Environmental Science'],
+    'University of York': ['York, England', 'Archaeology, Computer Science, Social Policy'],
+    'Queen Mary University of London': ['London, England', 'Medicine, Law, Dentistry'],
+    'Newcastle University': ['Newcastle upon Tyne, England', 'Medicine, Marine Technology, Architecture'],
+    'Cardiff University': ['Cardiff, Wales', 'Journalism, Architecture, Optometry'],
+    'University of Liverpool': ['Liverpool, England', 'Veterinary Science, Medicine, Architecture'],
+    "Queen's University Belfast": ['Belfast, N. Ireland', 'Pharmacy, Law, Civil Engineering']
   };
   function uniInfo(u) { var i = UNI_INFO[u[1]] || []; return { name: u[1], rank: u[0], ranked: true, type: 'Russell Group', location: i[0] || '', programs: i[1] || '' }; }
   function proj(p) { return [((p[0] + 8.4) * 34.8).toFixed(1), ((59 - p[1]) * 60).toFixed(1)]; }
   function pathOf(pts) { return 'M' + pts.map(function (p) { return proj(p).join(' '); }).join('L') + 'Z'; }
 
-  /* University showcase (home page): a filterable grid of twelve leading
-   * universities, sharing the shortlist and the details sheet with the rest
+  /* University showcase (home page): a filterable grid of all 24 Russell
+   * Group universities, sharing the shortlist and the details sheet with the rest
    * of the site. The cards are static HTML in index.html (written by
    * scripts/build-static-html.mjs from universities-data.js, data-uni = name);
    * this attaches their behaviour, and builds a card from CITIES / UNI_INFO
@@ -771,16 +836,35 @@
     CITIES.forEach(function (c) { c.unis.forEach(function (u) { all.push({ u: u, city: c }); }); });
     all.sort(function (a, b) { return a.u[0] - b.u[0]; });
     // crest monogram: the familiar abbreviation, or the place name's initial
-    var ABBR = { 'Imperial College London': 'IC', 'University College London': 'UCL', 'London School of Economics and Political Science': 'LSE', "King's College London": 'KCL' };
+    var ABBR = { 'Imperial College London': 'IC', 'University College London': 'UCL', 'London School of Economics and Political Science': 'LSE', "King's College London": 'KCL', 'Queen Mary University of London': 'QM', "Queen's University Belfast": 'QUB' };
     function initials(name) { return ABBR[name] || name.replace(/^University of\s+|\s+University$/g, '').charAt(0).toUpperCase(); }
     var stat = {};
     $$('.ug-card[data-uni]', grid).forEach(function (li) { stat[li.getAttribute('data-uni')] = li; });
+    // Dec 2026 (performance): a static card already in its place is left where
+    // it is. Re-appending all 24 (the old way, same final order) rebuilt every
+    // card's layout during start-up, one ~250 ms layout on a slow phone. The
+    // spaces between the cards are not drawn (block-level cards), so leaving
+    // them changes nothing on screen.
+    var slot = 0;
+    function put(li) {
+      var kids = grid.children, want = kids[slot];
+      if (want !== li) grid.insertBefore(li, want ? want : null);
+      slot++;
+    }
+    // anything in the list that is not one of these universities stays in
+    // front of them, in its own order, as before
+    var listed = {};
+    all.forEach(function (it) { listed[it.u[1]] = true; });
+    Array.prototype.slice.call(grid.children).forEach(function (el) { if (!listed[el.getAttribute('data-uni')]) put(el); });
     all.forEach(function (it, i) {
       var u = it.u, info = UNI_INFO[u[1]] || [], progs = (info[1] || '').split(/,\s*/).filter(Boolean);
       var li = stat[u[1]];
-      if (li) { li.style.setProperty('--i', i); grid.appendChild(li); hookCard(li, u); return; }
+      if (li) {
+        if (li.getAttribute('data-region') !== it.city.region) li.setAttribute('data-region', it.city.region);
+        li.style.setProperty('--i', i); put(li); hookCard(li, u); return;
+      }
       li = document.createElement('li');
-      li.className = 'ug-card'; li.setAttribute('data-city', it.city.id); li.setAttribute('data-uni', u[1]);
+      li.className = 'ug-card'; li.setAttribute('data-city', it.city.id); li.setAttribute('data-region', it.city.region); li.setAttribute('data-uni', u[1]);
       li.style.setProperty('--i', i);
       li.innerHTML = '<div class="ug-top"><span class="ug-crest" aria-hidden="true">' + esc(initials(u[1])) + '</span>' +
         '<span class="ug-place"><b>' + esc(it.city.name) + '</b>' + esc(it.city.nation) + '</span></div>' +
@@ -789,7 +873,7 @@
         (progs.length ? '<p class="ug-k">Known for</p><ul class="ug-tags">' + progs.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="ug-foot"><button class="ug-open" type="button">Details<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>' +
         '<button class="heart" type="button" aria-pressed="false" aria-label="Shortlist ' + esc(u[1]) + '"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button></div>';
-      grid.appendChild(li);
+      put(li);
       hookCard(li, u);
     });
     function hookCard(li, u) {
@@ -801,8 +885,10 @@
         if (hasGsap && !reduce) G.fromTo(h, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
       });
     }
-    // filter bar: All + one chip per city
-    var opts = [{ id: 'all', name: 'All cities', n: all.length }].concat(CITIES.map(function (c) { return { id: c.id, name: c.name, n: c.unis.length }; }));
+    // filter bar: All + one chip per region
+    var opts = [{ id: 'all', name: 'All', n: all.length }].concat(REGIONS.map(function (r) {
+      return { id: r.id, name: r.name, n: all.filter(function (it) { return it.city.region === r.id; }).length };
+    }));
     opts.forEach(function (o) {
       var b = document.createElement('button');
       b.type = 'button'; b.setAttribute('aria-pressed', o.id === 'all' ? 'true' : 'false'); b.setAttribute('data-f', o.id);
@@ -811,17 +897,18 @@
       bar.appendChild(b);
     });
     var live = $('[data-uni-count]'), settled = false;
+    function setLive(t) { if (live && live.textContent !== t) live.textContent = t; }
     var filter = function (id) {
       $$('button', bar).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === id ? 'true' : 'false'); });
       var shown = 0;
       $$('.ug-card', grid).forEach(function (card) {
-        var on = id === 'all' || card.getAttribute('data-city') === id;
+        var on = id === 'all' || card.getAttribute('data-region') === id;
         // the static cards are already on screen at start-up: only a filter change replays the entrance
         if (on) { card.hidden = false; card.style.setProperty('--i', shown++); if (settled) { card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in'); } }
         else card.hidden = true;
       });
       settled = true;
-      if (live) live.textContent = shown + (shown === 1 ? ' university' : ' universities');
+      setLive(shown + (shown === 1 ? ' university' : ' universities'));
     };
     // rail: arrows page by the visible width, a line shows how far along you are
     var prev = $('[data-uni-prev]'), next = $('[data-uni-next]'), prog = $('[data-uni-prog]');
@@ -867,10 +954,17 @@
     window.addEventListener('pointercancel', endDrag);
     grid.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
     grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    window.addEventListener('resize', railState);
+    var railSoon = near(grid, railState);
+    window.addEventListener('resize', railSoon);
     var baseFilter = filter;
     filter = function (id) { baseFilter(id); grid.scrollLeft = 0; railState(); };
-    filter('all');
+    // Dec 2026 (performance): at start-up only the cards are set; the rail's
+    // progress line and arrows are measured once the section is about to come
+    // into view. Measuring them here made the browser lay out the whole
+    // off-screen section (skipped by content-visibility) during page load.
+    // The rail starts at its left edge, so there is nothing to scroll back.
+    baseFilter('all');
+    railSoon();
     paintShortlist();
     onShortlist(function () { $$('.heart', grid).forEach(function (h) { h.setAttribute('aria-pressed', isShort(h._uni) ? 'true' : 'false'); }); });
   }
@@ -1031,6 +1125,43 @@
     Private: 'Private higher-education provider',
     College: 'Higher-education college'
   };
+  /* Entry from India & the UAE (Dec 2026) for the 24 Russell Group
+   * universities, shown in the details sheet. Typical published figures from
+   * each university's own India / entry-requirements pages, checked December
+   * 2026; every course sets its own, so the sheet says so and links the source.
+   * No fees or other money (README rule). UAE students mostly take CBSE,
+   * A-levels or the IB, so the same rows serve them.
+   * ug: Class 12 (CBSE / ISC) for undergraduate; ib; al: A-levels;
+   * pg: an Indian bachelor's for a taught Master's; en: Class 12 English
+   * instead of IELTS; src: the page the figures come from.
+   * Re-check before each intake; marked "re-check" = read from search
+   * extracts of the university's pages, not the full page. */
+  var UNI_ENTRY = {
+    'University of Oxford': { ug: 'Top marks only (e.g. ISC 90%+ or CBSE A1 grades), plus subject rules and an admissions test', ib: '38–40 points, with 6s and 7s at Higher Level', al: 'A*A*A–AAA, depending on course', pg: 'Usually 65–70%+ from a 3-year degree; higher for some courses', en: 'No Class 12 waiver published; an approved English test is usually needed', src: 'https://www.ox.ac.uk/admissions/undergraduate/courses/admissions-requirements/international-qualifications' }, // re-check
+    'University of Cambridge': { ug: 'Class 12 alone isn’t enough for most courses; add A-levels, IB or AP scores to A1 grades', ib: '41–42 points, with 776 at Higher Level', al: 'A*A*A–A*AA, set per course', pg: '2:1 = 70% (CGPA 7.3) from a 4-year degree; many courses ask for more', en: 'No Class 12 waiver published; an approved English test is needed', src: 'https://www.undergraduate.study.cam.ac.uk/international-students/international-entry-requirements' },
+    'Imperial College London': { ug: 'CBSE/ISC 90%+ overall and in relevant subjects; some courses 95% in Maths/Physics', ib: '39–42 points, depending on course', al: 'A*A*A for most courses (some A*AA)', pg: 'Set by department (e.g. Business School: 70% or CGPA 8.0)', en: 'CBSE/ISC Class 12 English is listed as accepted; the mark is set per course', src: 'https://www.imperial.ac.uk/study/apply/undergraduate/entry-requirements/accepted-qualifications/' }, // re-check
+    'University College London': { ug: 'CBSE/ISC about 85–95% across five subjects, with subject marks, by course', ib: '34–40 points, depending on course', al: 'A*A*A–ABB; most courses A*AA', pg: '2:1 = 60% (CGPA 7.5); first = 65–70% (CGPA 8.0–8.5), by institution', en: 'Yes, at all levels: 85% in CBSE English Core or ISC English', src: 'https://www.ucl.ac.uk/study/international/region/south-asia/india' }, // re-check
+    'London School of Economics and Political Science': { ug: 'CBSE/ISC about 90–95% average across five subjects; Maths marks for some programmes', ib: '37–39 points (666–766 at Higher Level)', al: 'A*AA, AAA or AAB, set per programme', pg: '2:1 = CGPA 7.6/10; first = 8.5/10, from a 3+ year degree', en: 'No Class 12 waiver published; your counsellor confirms the test you need', src: 'https://www.lse.ac.uk/study-at-lse/international-students/india' },
+    'University of Edinburgh': { ug: 'CBSE/ISC 80% overall, with 75–80% in required subjects (Medicine 85%)', ib: '34–40 points, depending on programme', al: 'ABB–A*AA, depending on programme', pg: '2:1 = 55–60%; first = 65–75%, depending on your university', en: 'Yes for undergraduate: CBSE/ISC Class 12 English 75%', src: 'https://www.ed.ac.uk/studying/international/country/asia/south-asia/india' },
+    "King's College London": { ug: 'Only CBSE or CISCE accepted; the percentage is set per course', ib: 'Set per course (e.g. 38–39 points for Business or Computer Science)', al: 'Set per course (e.g. A*AA–A*A*A)', pg: 'Set per course, from your final percentage or GPA', en: 'No Class 12 waiver published; your counsellor confirms the test you need', src: 'https://www.kcl.ac.uk/study/international/region/south-asia' },
+    'University of Manchester': { ug: 'CBSE/ISC typically 80–95% overall, with subject requirements', ib: '34–38 points, with set Higher Level scores', al: 'A*A*A–ABB, depending on course', pg: 'Typically 60–80% from a 3-year degree, depending on the institution', en: 'Class 12 English may be accepted, depending on board and mark; we confirm it', src: 'https://www.manchester.ac.uk/study/international/country-specific-information/india/' },
+    'University of Bristol': { ug: 'CBSE/CISCE typically 80% (ABB) to 90% (A*AA), by course', ib: '32–40 points, depending on course', al: 'ABB–A*AA, depending on course', pg: '2:1 equivalent: usually 60% or CGPA 6/10 (Law 55–60%)', en: 'Yes for undergraduate: CBSE/CISCE English 70–85%, by course', src: 'https://www.bristol.ac.uk/international/countries/india.html' },
+    'University of Warwick': { ug: 'CBSE/ISC best five subjects: 80% (ABB) to 92% (A*A*A)', ib: 'Set per course; your counsellor confirms it', al: 'A*A*A–ABB, depending on course', pg: '2:1 = 60–70%; first = 65–80%, depending on the institution', en: 'Yes for undergraduate: CBSE/ISC Class 12 English 75–85%, by course', src: 'https://warwick.ac.uk/study/international/countryinformation/southasia/india/india-entry-requirements/' },
+    'University of Glasgow': { ug: 'CBSE or ISC accepted; the percentage is set on each degree page', ib: 'Set per degree; your counsellor confirms it', al: 'Set per degree; your counsellor confirms it', pg: 'Set per programme; your counsellor confirms it', en: 'CBSE/ISC English can count for undergraduate entry (80% on degree pages)', src: 'https://www.gla.ac.uk/international/country/india/' }, // re-check
+    'Durham University': { ug: 'Best four subjects: 80% (AAB) to 89% (A*A*A); CBSE, CISCE and some state boards', ib: '31–38 points, depending on offer level', al: 'A*A*A–BBB, depending on course', pg: '55–65% from an approved Indian university, depending on the institution', en: 'Yes for undergraduate: Class 12 English 80%+ at first attempt', src: 'https://www.durham.ac.uk/study/international/regional-pages/central--south-asia-/' },
+    'University of Leeds': { ug: 'Standard XII usually 60–85% overall, with 75–90% in two relevant subjects', ib: 'Around 34–35 points (16–17 at Higher Level), by course', al: 'AAA–AAB for many courses; some lower', pg: '2:1 = 60% (CGPA 6/10); first = 65% (6.5/10)', en: 'Yes, undergraduate and postgraduate: Class 12 English 70–75% (by board; not NIOS)', src: 'https://www.leeds.ac.uk/admissions-qualifications/21864/india' },
+    'University of Sheffield': { ug: 'Standard XII usually 75% overall and 75–80% in four key subjects', ib: '32–38 points, depending on course', al: 'BBB–A*AA, depending on course', pg: 'Most courses: 2:1 equivalent (about 60%); some accept 55%', en: 'Yes: Class 12 English 75%+ is generally accepted (some departments higher)', src: 'https://www.sheffield.ac.uk/international/entry-requirements/india' },
+    'University of Southampton': { ug: 'CBSE, CISCE or recognised state board: at least 75%, plus course subject rules', ib: 'Set per course (e.g. 34 points with 17 at Higher Level)', al: 'For example ABB–AAB, depending on course', pg: '2:1 = 60–70%, depending on your university', en: 'Yes for undergraduate: Class 12 English 70%+ (CBSE, ISC, some state boards)', src: 'https://www.southampton.ac.uk/international/entry-qualification-equivalencies/india' },
+    'University of Birmingham': { ug: 'CBSE/ISC 75% (BBB) to 90% (A*AA), by course', ib: 'Typically 32 points with 6,6,5 at Higher Level; more for some courses', al: 'ABB–A*AA; AAB is common', pg: '2:1 equivalent: normally 55–60%+ from a 3–4 year degree', en: 'Not published on its India page; your counsellor confirms it', src: 'https://www.birmingham.ac.uk/international/students/country/india' },
+    'University of Nottingham': { ug: 'CBSE/CISCE best four subjects: 75% (BCC) to 93% (A*AA)', ib: '32–36 points, depending on course', al: 'BBB–A*AA, depending on course', pg: '2:1 = 60–70%, depending on your university', en: 'Yes, undergraduate and postgraduate: CBSE/CISCE English 70–80% by course (not state boards)', src: 'https://www.nottingham.ac.uk/studywithus/international-applicants/country-info/countryinformation/india.aspx' },
+    'University of Exeter': { ug: 'CBSE/ICSE Standard XII: 80% aggregate minimum; other boards usually 85%+', ib: '30–36 points, depending on course', al: 'BBB–AAA, depending on course', pg: 'UK 2:1 or 2:2 equivalent, depending on course', en: 'Standard XII English (CBSE/ISC) at 70% is listed as an accepted English qualification', src: 'https://www.exeter.ac.uk/international-students/india/' },
+    'University of York': { ug: 'CBSE/ISC 75–85% overall (best four subjects), depending on course', ib: '31–36 points, depending on course', al: 'BBB–AAA, depending on course', pg: 'Usually a 2:2 or above (60% counts as a 2:1, 50% as a 2:2)', en: 'Yes: Class 12 English 75%+ (CBSE, ICSE, listed state boards), within 7 years', src: 'https://www.york.ac.uk/study/international/your-country/india/' },
+    'Queen Mary University of London': { ug: 'CBSE/ISC 70% (BBB) to 90% (A*AA); other boards 5–10% higher', ib: '30–36 points, depending on course', al: 'BBB–A*AA, depending on course', pg: '2:1 = 60–70% from a 3-year degree, depending on your university', en: 'Yes: CBSE/ISC Class 12 English 55–80% by course, within 7 years', src: 'https://www.qmul.ac.uk/international-students/regions/south-asia/entry-requirements/india/' },
+    'Newcastle University': { ug: 'Set per course; your counsellor confirms it', ib: '30–36 points, depending on course', al: 'ABB–AAA for most courses', pg: 'Set per course; your counsellor confirms it', en: 'Yes: CBSE/ISC Class 12 English 75%+, taken within 5 years', src: 'https://www.ncl.ac.uk/international/country/india/' },
+    'Cardiff University': { ug: 'Typically about 78–81% across your best four subjects, by programme', ib: 'About 30–36 points, depending on course', al: 'ABB–AAA for most courses', pg: 'About 55–60% from a recognised university, by course', en: 'Yes: Class 12 English 70–75% by course (not for some health courses)', src: 'https://www.cardiff.ac.uk/study/international/your-country/asia/india/entry-requirements' }, // re-check
+    'University of Liverpool': { ug: 'About 70–85% in your best four subjects (incl. English), by course and board', ib: 'Accepted for all courses; points set per programme', al: 'Set per programme', pg: '55% or CGPA 5.5/10 from a bachelor’s degree; some courses higher', en: 'Yes, undergraduate and Master’s: Class 12 English 75%+ (CBSE/CISCE) or 80%+ (state boards)', src: 'https://www.liverpool.ac.uk/international/countries/india.php' },
+    "Queen's University Belfast": { ug: 'Typical offers 70% (BBC) to 85% (AAB), with 75%+ in key subjects', ib: 'About 30–36 points, depending on course', al: 'Mostly ABB–AAA; some courses BBB', pg: '2:1 equivalent: about 53–55% (CGPA 5.5–6.0), by institution', en: 'Not confirmed on its pages; your counsellor checks it', src: 'https://www.qub.ac.uk/Study/international-students/your-country/india/' } // re-check
+  };
   var uniSheet = null;
   function buildSheet() {
     var el = document.createElement('div');
@@ -1051,6 +1182,7 @@
         '<div class="us-body">' +
           '<dl class="us-facts" data-us-facts></dl>' +
           '<section class="us-block" data-us-prog-wrap><h4>Known for</h4><div class="us-chips" data-us-prog></div></section>' +
+          '<section class="us-block us-entry"><h4>Entry from India &amp; the UAE</h4><dl class="us-entry-list" data-us-entry></dl><p class="us-entry-note" data-us-entry-note></p></section>' +
           '<section class="us-block"><h4>How we help you get in</h4><ul class="us-help">' +
             '<li><svg class="icon icon-sm"><use href="#i-check"/></svg>Course and entry-requirement check against your profile</li>' +
             '<li><svg class="icon icon-sm"><use href="#i-check"/></svg>Personal Statement, references and documents</li>' +
@@ -1060,6 +1192,7 @@
           '<section class="us-block us-sl"><h4>Your shortlist <span data-us-count></span></h4><div class="us-sl-list" data-us-list></div><p class="us-sl-empty" data-us-empty>Nothing yet — add this university to start your list.</p></section>' +
         '</div>' +
         '<div class="us-foot">' +
+          '<button class="btn btn-red us-go" type="button" data-us-go data-track="uni-sheet-shortlist"><span>Shortlist this university</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>' +
           '<button class="btn btn-line us-heart" type="button" aria-pressed="false" data-us-heart><svg class="icon icon-sm"><use href="#i-heart"/></svg><span data-us-heart-label>Add to shortlist</span></button>' +
           '<button class="btn btn-maroon us-ask" type="button" data-us-ask data-track="uni-sheet-ask"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Ask Tutee AI about it</span></button>' +
         '</div>' +
@@ -1098,6 +1231,21 @@
       var progs = String(u.programs || '').split(',').map(function (p) { return p.trim(); }).filter(Boolean);
       $('[data-us-prog]', el).innerHTML = progs.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('');
       $('[data-us-prog-wrap]', el).hidden = !progs.length;
+      // entry from India & the UAE: the researched rows for the Russell Group,
+      // a general note for everyone else. Fees are never quoted (README rule).
+      var e = UNI_ENTRY[u.name], rows = e ? [
+        ['Class 12 (CBSE / ISC)', e.ug], ['IB Diploma', e.ib], ['A-levels', e.al],
+        ['Master’s (Indian bachelor’s)', e.pg], ['English test waiver', e.en]
+      ] : [
+        ['Class 12, IB or A-levels', 'Set per course; we check your marks against it'],
+        ['English test waiver', 'Some universities accept Class 12 English instead of IELTS; we confirm it for this course']
+      ];
+      rows.push(['Tuition fees', 'Set per course and year; your counsellor sends the current fees in INR or AED']);
+      $('[data-us-entry]', el).innerHTML = rows.map(function (r, i) { return '<div' + (i === rows.length - 1 ? ' class="is-fee"' : '') + '><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+      var note = $('[data-us-entry-note]', el);
+      note.innerHTML = e
+        ? 'Typical published requirements, checked December 2026. Each course sets its own, and UAE schools (CBSE, A-levels, IB) follow the same rules. <a href="' + esc(e.src) + '" target="_blank" rel="noopener">Source: ' + esc(u.name) + '<span class="sr-only"> (opens in a new tab)</span></a>'
+        : 'Your counsellor checks this university’s current requirements for your course.';
       paintHeart(); paintList();
       $('.us-panel', el).scrollTop = 0;
     }
@@ -1126,6 +1274,17 @@
       setShort(cur.name, !isShort(cur.name));
       if (hasGsap && !reduce) G.fromTo($('[data-us-heart] .icon', el), { scale: 0.5 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
     });
+    // Dec 2026: "Shortlist this university" adds it (if it isn't already) and
+    // takes the visitor to the form, where it shows as a shortlist chip; on
+    // universities.html it carries the shortlist over to the home page's form.
+    $('[data-us-go]', el).addEventListener('click', function () {
+      if (!cur) return;
+      var name = cur.name;
+      if (!isShort(name)) setShort(name, true);
+      opener = null;
+      close();
+      setTimeout(function () { goToForm('University Selection'); }, reduce ? 0 : 300);
+    });
     // Nov 2026: instead of "Apply with my shortlist", the sheet hands this
     // university to Tutee AI, which opens and tells the visitor about it;
     // they can then ask their own questions. The form stays one tap away in the chat.
@@ -1150,6 +1309,7 @@
    * reduced motion the wall is a still grid.
    * ================================================================= */
   function initStories() {
+    initReviewStage();
     var wall = $('[data-wall]');
     if (!wall) return;
     var toggle = $('[data-wall-toggle]'), icon = $('[data-wall-icon] use'), label = $('[data-wall-label]');
@@ -1171,6 +1331,188 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onscreen = es[0].isIntersecting; sync(); }).observe(wall);
     var phone = window.innerWidth <= 760;
     if (hasGsap) G.from($$('.wall-col', wall), { y: phone ? 20 : 60, opacity: 0, stagger: phone ? 0.08 : 0.15, duration: phone ? 0.6 : 1.1, ease: 'expo.out', scrollTrigger: { trigger: wall, start: phone ? 'top 98%' : 'top 85%', once: true } });
+  }
+
+  // reviews as postcards: the one on show sits in front (slot 0); the rest
+  // lie in a pile beside it (desktop) or in a fanned row under it, and a
+  // click on one brings it to the front. Each stays up
+  // for a time that follows its length (the red line fills meanwhile), then
+  // the next comes forward. Hover, keyboard focus, Pause, a hidden tab or
+  // scrolling away stop it; reduced motion starts paused. A swipe on the
+  // card moves one review; arrow keys move through the pile.
+  function initReviewStage() {
+    var stage = $('[data-rv-pc]');
+    if (!stage) return;
+    var cards = $$('.pc', stage), n = cards.length;
+    if (!n) return;
+    var play = $('[data-rv-play]', stage), bar = $('.rv-prog i', stage);
+    var cur = 0, userPaused = reduce, onscreen = false, settle = 0;
+    // a few px over is only the last line's spacing: no fade for that
+    function clip(q) { q.classList.toggle('is-clipped', q.scrollHeight - q.clientHeight - q.scrollTop > 8); }
+    function front() { return $('blockquote', cards[cur]); }
+    // the message fills its card: the largest size (up to a cap) at which
+    // the whole review fits, so a short review leaves no empty card
+    function fit(q) {
+      if (!q) return;
+      fitSize(q);
+      // what is left (less than a line) goes into the line spacing
+      spread(q);
+    }
+    function fitSize(q) {
+      var w = window.innerWidth, lo = 13, hi = w < 760 ? 24 : (w < 1024 ? 30 : 32);
+      q.style.lineHeight = '';
+      q.style.fontSize = hi + 'px';
+      if (q.scrollHeight <= q.clientHeight) return;
+      while (hi - lo > 0.5) {
+        var mid = (lo + hi) / 2;
+        q.style.fontSize = mid + 'px';
+        if (q.scrollHeight <= q.clientHeight) lo = mid; else hi = mid;
+      }
+      q.style.fontSize = lo + 'px';
+    }
+    function spread(q) {
+      // the largest line spacing (up to 1.65) at which the text still fits
+      q.style.lineHeight = '';
+      var fs = parseFloat(q.style.fontSize), lo = parseFloat(getComputedStyle(q).lineHeight) / fs, hi = 1.65;
+      if (!(lo > 0) || lo >= hi) return;
+      q.style.lineHeight = hi;
+      if (q.scrollHeight <= q.clientHeight) return;
+      while (hi - lo > 0.01) {
+        var mid = (lo + hi) / 2;
+        q.style.lineHeight = mid;
+        if (q.scrollHeight <= q.clientHeight) lo = mid; else hi = mid;
+      }
+      q.style.lineHeight = lo.toFixed(3);
+    }
+    // Dec 2026 (performance): the reviews section is skipped by the browser
+    // (content-visibility: auto in uk.css) until it nears the screen, and the
+    // scripts now start after the first paint, when it already is. Measured
+    // while skipped, every size "fits" and the text came out at the largest
+    // size, far too big for its card. So the front card is fitted:
+    //  - after load, while the page is idle and the visitor is not
+    //    scrolling (warm-up, below), with the section rendered just for the
+    //    measuring, in three short steps (~190 ms on a slow phone in one go);
+    //    only while the section is still below the screen, so nothing in
+    //    view moves (the browser keeps the section's real height, which it
+    //    would otherwise take when the visitor got there);
+    //  - otherwise, once the browser starts rendering the section, a little
+    //    before it scrolls into view, just after that frame is drawn.
+    // The cards have a fixed size: nothing else on the page moves.
+    var near = false, watch = false, sec = stage.closest('section, .site-footer');
+    var fitted = { w: 0, k: -1 }, wq = null;
+    function isFitted() { return fitted.w === window.innerWidth && fitted.k === cur; }
+    // (a re-measure asked for while the section is skipped, e.g. on a resize,
+    // waits for the section to be rendered again)
+    function skipped() { return watch && !stage.checkVisibility({ contentVisibilityAuto: true }); }
+    function refit() { if (!near) return; if (skipped()) { near = false; return; } var q = front(); if (q) { fit(q); clip(q); fitted.w = window.innerWidth; fitted.k = cur; } }
+    function goNear() {
+      if (near) return;
+      near = true;
+      if (isFitted()) return;
+      var ric = window.requestIdleCallback || function (fn) { return setTimeout(fn, 0); };
+      requestAnimationFrame(function () { ric(refit, { timeout: 600 }); });
+    }
+    var tries = 0;
+    function warmStart() {
+      wq = null;
+      if (near || isFitted() || sec.getBoundingClientRect().top < window.innerHeight) return;
+      var q = front(); if (!q) return;
+      // not before the reviews' font is in: the size depends on it (laying
+      // the section out, just before, is what asks for it); false = try
+      // again at the next quiet moment
+      var cs = getComputedStyle(q), font = cs.fontStyle + ' ' + cs.fontWeight + ' 16px ' + cs.fontFamily;
+      if (document.fonts && document.fonts.check && !document.fonts.check(font)) {
+        if (!tries && document.fonts.load) document.fonts.load(font).catch(function () {});
+        return ++tries < 20 ? false : undefined;
+      }
+      sec.style.contentVisibility = 'visible';
+      void q.scrollHeight;
+      wq = q;
+    }
+    function warmSize() { if (wq) { fitSize(wq); fitted.w = window.innerWidth; } }
+    function warmEnd() {
+      if (!wq) return;
+      spread(wq); clip(wq);
+      sec.style.contentVisibility = '';
+      fitted.k = wq === front() ? cur : -1; wq = null;
+    }
+    var skips = sec && window.CSS && CSS.supports('content-visibility', 'auto') && getComputedStyle(sec).contentVisibility === 'auto';
+    if (!skips) near = true;   // nothing is skipped: measured straight away, as before
+    else {
+      warmJobs.push({ sec: sec, steps: [warmStart, warmSize, warmEnd] });
+      if ('oncontentvisibilityautostatechange' in sec && stage.checkVisibility) {
+        watch = true;
+        sec.addEventListener('contentvisibilityautostatechange', function (e) { if (!e.skipped) goNear(); });
+        // already being rendered (e.g. the page opened or was refreshed here)
+        if (stage.checkVisibility({ contentVisibilityAuto: true })) near = true;
+      } else if ('IntersectionObserver' in window) {
+        // older engines: once it is on screen, then on the next frame
+        var nio = new IntersectionObserver(function (es) {
+          if (!es[es.length - 1].isIntersecting) return;
+          nio.disconnect(); requestAnimationFrame(goNear);
+        });
+        nio.observe(stage);
+      } else near = true;
+    }
+    function show(i, focus) {
+      cur = (i + n) % n;
+      cards.forEach(function (c, k) {
+        var slot = (k - cur + n) % n, face = $('.pc-face', c);
+        c.setAttribute('data-slot', slot);
+        face.inert = !!slot;
+        if (slot) face.setAttribute('aria-hidden', 'true'); else face.removeAttribute('aria-hidden');
+        $('.pc-hit', c).hidden = !slot;
+      });
+      // longer reviews stay up longer: 6s plus about 1s per 60 characters
+      var q = front();
+      stage.style.setProperty('--rv-dur', Math.round(6000 + (q ? q.textContent.length : 200) * 16) + 'ms');
+      // (restarting the line needs a reflow; the first start does not)
+      if (bar.classList.contains('is-run')) { bar.classList.remove('is-run'); void bar.offsetWidth; }
+      bar.classList.add('is-run');
+      if (q && near) { q.scrollTop = 0; if (skipped()) near = false; else { fit(q); clip(q); fitted.w = window.innerWidth; fitted.k = cur; } }
+      // measure again once the card has settled in front
+      clearTimeout(settle); settle = setTimeout(refit, 900);
+      // keep keyboard focus in the pile: on the card that is next in line
+      if (focus) $('.pc-hit', cards[(cur + 1) % n]).focus();
+    }
+    stage.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-k]');
+      if (t && stage.contains(t)) { var k = +t.getAttribute('data-k'); if (k !== cur) show(k); }
+    });
+    bar.addEventListener('animationend', function () { show(cur + 1); });
+    $('.pc-board', stage).addEventListener('keydown', function (e) {
+      var to = { ArrowRight: cur + 1, ArrowDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); show(to, true);
+    });
+    cards.forEach(function (c) { var q = $('blockquote', c); if (q) q.addEventListener('scroll', function () { clip(q); }, { passive: true }); });
+    // swipe on the card (touch, pen): left = next, right = previous
+    var board = $('.pc-board', stage), sx = null, sy = 0;
+    board.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; }, { passive: true });
+    board.addEventListener('pointerup', function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    board.addEventListener('pointercancel', function () { sx = null; });
+    // pause / play
+    function sync() { stage.classList.toggle('is-paused', userPaused || !onscreen || document.hidden); }
+    function paintPlay() {
+      if (!play) return;
+      play.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      $('use', play).setAttribute('href', userPaused ? '#i-play' : '#i-pause');
+      play.setAttribute('aria-label', userPaused ? 'Play reviews' : 'Pause reviews');
+    }
+    if (play) play.addEventListener('click', function () { userPaused = !userPaused; paintPlay(); sync(); });
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { onscreen = es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(stage);
+    } else onscreen = true;
+    var rq = 0;
+    window.addEventListener('resize', function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(refit); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+    paintPlay(); sync();
+    show(0);
   }
 
   /* ================================================================= *
@@ -1249,9 +1591,10 @@
       });
     });
     if (input) input.addEventListener('input', function () { filter(false); });
-    movePill(true);
-    window.addEventListener('resize', function () { movePill(true); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { movePill(true); });
+    var pillSoon = near(tabs, function () { movePill(true); });
+    pillSoon();
+    window.addEventListener('resize', pillSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pillSoon);
   }
 
   /* ================================================================= *
@@ -1330,27 +1673,27 @@
     if (search) { search.setAttribute('role', 'combobox'); search.setAttribute('aria-controls', list.id); search.setAttribute('aria-expanded', 'true'); }
 
     // <optgroup>s get a heading row (not an option) above their first option
-    var groups = [];
-    var items = opts.map(function (o, i) {
+    // Dec 2026 (performance): the rows are written as one piece of HTML (one
+    // parse instead of one per row: the three form lists took ~40 ms, ~160 ms
+    // on a slow phone, at start-up) and share two listeners on the list.
+    var groups = [], rows = '';
+    opts.forEach(function (o, i) {
       var g = o.parentNode.tagName === 'OPTGROUP' ? o.parentNode : null;
       if (g && o === g.querySelector('option')) {
-        var gh = document.createElement('li');
-        gh.className = 'dd-group'; gh.setAttribute('role', 'presentation'); gh.textContent = g.label;
-        list.appendChild(gh);
-        groups.push({ el: gh, label: g.label, from: i, to: i + g.querySelectorAll('option').length - 1 });
+        rows += '<li class="dd-group" role="presentation">' + esc(g.label) + '</li>';
+        groups.push({ el: null, label: g.label, from: i, to: i + g.querySelectorAll('option').length - 1 });
       }
-      var li = document.createElement('li');
-      li.id = id + '-o' + i; li.className = 'dd-opt'; li.setAttribute('role', 'option');
-      li.innerHTML = rich
+      rows += '<li id="' + id + '-o' + i + '" class="dd-opt' + (rich ? ' dd-opt-rich' : '') + '" role="option"' + (o.hasAttribute('data-placeholder') ? ' hidden' : '') + '>' + (rich
         ? flagHTML(o.getAttribute('data-iso')) + '<span class="dd-name">' + esc(o.text) + '</span><span class="dd-dial">' + esc(o.value) + '</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>'
-        : '<span>' + esc(o.text) + '</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>';
-      if (rich) li.className += ' dd-opt-rich';
-      if (o.hasAttribute('data-placeholder')) { li.hidden = true; li._ph = true; }
-      li.addEventListener('click', function () { pick(i); close(true); });
-      li.addEventListener('pointermove', function () { if (active !== i) setActive(i, false); });
-      list.appendChild(li);
-      return li;
+        : '<span>' + esc(o.text) + '</span><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg>') + '</li>';
     });
+    list.insertAdjacentHTML('beforeend', rows);
+    var items = $$('.dd-opt', list);
+    $$('.dd-group', list).forEach(function (gh, k) { groups[k].el = gh; });
+    items.forEach(function (li, i) { li._i = i; if (opts[i].hasAttribute('data-placeholder')) li._ph = true; });
+    function rowOf(e) { var li = e.target.closest && e.target.closest('.dd-opt'); return li && li.parentNode === list ? li : null; }
+    list.addEventListener('click', function (e) { var li = rowOf(e); if (li) { pick(li._i); close(true); } });
+    list.addEventListener('pointermove', function (e) { var li = rowOf(e); if (li && active !== li._i) setActive(li._i, false); });
 
     var active = -1, isOpen = false, buf = '', bufT = 0;
     function sync() {
@@ -1506,11 +1849,14 @@
   function initBoardingPass() {
     var form = $('form[data-lead-form]'), box = $('[data-bp]');
     if (!form || !box) return;
-    var map = { name: '#f-name', state: '#f-state', shortlist: '#f-short' };
+    var map = { name: '#f-name', state: '#f-state', shortlist: '#f-short', topic: '[data-destination-input]' };
     var dds = $$('[data-bp-k]', box);
     function text(k) {
       var el = $(map[k], form);
       if (!el) return '';
+      // Topic: the hidden destination field set by the button the visitor came
+      // from ("Education Loan (UK)"), shown without the country tag
+      if (k === 'topic') { var v = el.value.trim(); return v && v !== 'General UK Inquiry' ? v.replace(/\s*\(UK\)$/, '') : ''; }
       if (el.tagName === 'SELECT') {
         var o = el.options[el.selectedIndex];
         return o && o.value && o.value !== 'General UK Inquiry' ? o.text : '';
@@ -1753,8 +2099,8 @@
     // button that brought the visitor here, always tagged with the country
     if (intent) $$('[data-destination-input]').forEach(function (i) { i.value = /\bUK\b/.test(intent) ? intent : intent + ' (UK)'; });
     var sel = $('[data-interest]');
-    if (!sel || !intent) return;
-    if (Array.prototype.some.call(sel.options, function (o) { return (o.value || o.text) === intent; })) sel.value = intent;
+    if (sel && intent && Array.prototype.some.call(sel.options, function (o) { return (o.value || o.text) === intent; })) sel.value = intent;
+    // the ticket above the form shows the topic (a hidden field fires no input event)
     bpPaint();
   }
   /* Campaign attribution: remember UTM tags from the landing URL for the visit. */
@@ -1835,7 +2181,7 @@
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (ev) { window.addEventListener(ev, userMoved, { capture: true, passive: true }); });
     if (hasGsap) { ScrollTrigger.addEventListener('refresh', jump); ScrollTrigger.refresh(); }
     jump();
-    window.addEventListener('load', function () { setTimeout(jump, 0); }, { once: true });
+    onLoad(function () { setTimeout(jump, 0); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(jump, 0); });
     [400, 1000, 2000].forEach(function (ms) { setTimeout(jump, ms); });
     // the page was kept invisible (flag.js .arriving): show it once it sits on the target
@@ -2058,7 +2404,7 @@
     ielts: 'english test ielts', pte: 'english test pte', toefl: 'english test', duolingo: 'english test', languagecert: 'english test languagecert', english: 'english test',
     sop: 'personal statement', lor: 'references', statement: 'personal statement',
     loan: 'loan', loans: 'loan', bank: 'loan', finance: 'loan funding', financing: 'loan funding', collateral: 'loan collateral',
-    scholarship: 'scholarship', scholarships: 'scholarship', grant: 'scholarship grant', grants: 'scholarship grant', bursary: 'scholarship bursary', bursaries: 'scholarship bursary', waiver: 'scholarship',
+    scholarship: 'scholarship', scholarships: 'scholarship', grant: 'scholarship grant', grants: 'scholarship grant', bursary: 'scholarship bursary', bursaries: 'scholarship bursary', waiver: 'waiver scholarship',
     hostel: 'accommodation', housing: 'accommodation', stay: 'accommodation', rent: 'accommodation',
     phone: 'contact', number: 'contact', call: 'contact', email: 'contact', mail: 'contact', whatsapp: 'contact', reach: 'contact',
     masters: 'master', msc: 'master', ma: 'master', mres: 'research phd', doctorate: 'phd', bachelors: 'undergraduate', ug: 'undergraduate', pg: 'postgraduate',
@@ -2081,16 +2427,16 @@
       a: 'Tap a city on the map (or open the universities page), open any university to see its details, and tap the **heart** to shortlist it. Then tap **Apply for free consultation** on the shortlist bar at the bottom — your shortlist follows you to the free consultation form and is sent with your enquiry, so your counsellor can check your chances for each one.' },
     { id: 'career', k: 'career consultation counselling counseling guidance pathway pathways', sec: '#services',
       a: 'Our **Career Consultation is free of cost**. It builds your self-awareness about your profile and shows the pathways for career advancement in the UK, and our consultants stay with you through each phase of the application. We also brief you on the UK — one-year Master\'s degrees, the Graduate Route and the pathway onward to the Skilled Worker visa and settlement.' },
-    { id: 'select', k: 'choose select selection pick suit suitable match course courses college', sec: '#services',
-      a: 'Our **College Selection** service: based on your interests and previous academics, our process experts suggest the most suitable **courses and universities** across England, Scotland, Wales and Northern Ireland.\n\nWe explain module structures, credit requirements, placement years and post-graduation scope, so you can make the right decision.' },
+    { id: 'select', k: 'choose select selection pick suit suitable match course courses college shortlisting', sec: '#services',
+      a: 'Our **University & Course Shortlisting** service: based on your interests and previous academics, our process experts suggest the most suitable **courses and universities** across England, Scotland, Wales and Northern Ireland.\n\nWe explain module structures, credit requirements, placement years and post-graduation scope, so you can make the right decision.' },
     { id: 'services', k: 'services service offer offering provide what-we-do end-to-end', sec: '#services',
-      a: 'Tutee Connect offers **nine services**, end to end:\n• Career Consultation (the first consultation is free)\n• Language Test — IELTS, PTE and LanguageCert prep\n• College Selection — courses and universities matched to your profile\n• Documentation — Personal Statements, references, transcripts\n• Student Visa & credibility-interview prep\n• E2E Settlement — Graduate Route, Skilled Worker, ILR\n• Financial Aid — loans and UK scholarships\n• Post-Landing support\n• Family Migration' },
+      a: 'Tutee Connect offers **nine services**, end to end:\n• Career Consultation (the first consultation is free)\n• Language Test — UKVI English tests, and checks for Class 12 / IB English waivers first\n• University & Course Shortlisting — courses and universities matched to your profile\n• Documentation — Personal Statements, references, transcripts\n• Student Visa & credibility-interview prep\n• E2E Settlement — Graduate Route, Skilled Worker, ILR\n• Financial Aid — loans and UK scholarships\n• Post-Landing support\n• Family Migration' },
     { id: 'consult', k: 'consultation free evaluation profile assess eligible eligibility book booking appointment counsellor advisor route map apply start form', sec: '#contact', form: true,
-      a: 'Your **free consultation** includes:\n• **Profile evaluation** — your marks, tests and goals, checked against the university and Student visa requirements\n• **University shortlist** — courses that fit your profile\n• **Visa route map** — every step from your CAS to the credibility interview\n• **Funding options** — scholarships, bursaries and education-loan partners\n\nThe form has two short steps: your **plans** (study level, start date, subject and any shortlisted universities), then your **name, phone and email**, plus (optional) where you live and a good time to call. It\'s free with no obligation.' },
+      a: 'Your **free consultation** includes:\n• **Profile evaluation** — your marks, tests and goals, checked against the university and Student visa requirements\n• **University shortlist** — courses that fit your profile\n• **Visa route map** — every step from your CAS to the credibility interview\n• **Funding options** — scholarships, bursaries and education-loan partners\n\nThe form is one short step: your **name, phone and email**, plus (optional) your course, where you live, a good time to call and any shortlisted universities. It\'s free with no obligation, and a counsellor calls or WhatsApps you within 24 hours.' },
     { id: 'require', k: 'requirement requirements documents need eligible eligibility admission criteria passport transcripts apply application qualify', sec: '#faq',
       a: 'Generally you need a **valid passport**, strong **academic transcripts**, proof of **English language proficiency** (IELTS, PTE or an accepted equivalent), **academic references** and a compelling **Personal Statement**. Some postgraduate courses — MBAs in particular — may also ask for a **GMAT** score or work experience.' },
     { id: 'visa', k: 'visa student-visa student cas biometrics credibility interview ukvi immigration health surcharge', sec: '#faq',
-      a: 'Once you accept an offer, your university issues a **CAS** (Confirmation of Acceptance for Studies). You then apply online for the **Student visa**, pay the visa fee and the Immigration Health Surcharge, show the required funds, and attend a **biometrics** appointment — plus a **credibility interview** if one is requested.\n\nWe guide every step, including one-on-one **mock interviews**. The visa decision itself always rests with UKVI.' },
+      a: 'Once you accept an offer, your university issues a **CAS** (Confirmation of Acceptance for Studies). You then apply online to UKVI for the **Student visa**, pay the visa fee and the Immigration Health Surcharge (IHS), show the required funds, and give your **biometrics** at a VFS centre — plus a **credibility interview** if one is requested. Your visa is then issued as a digital **eVisa**.\n\nWe guide every step, including one-on-one **mock interviews**. The visa decision itself always rests with UKVI.' },
     { id: 'refusal', k: 'refusal refusals refused previous reject rejected handled handle complicated difficult gap backlog low marks', sec: '#contact',
       a: 'A previous refusal does not rule out a new application, but it must be declared and the reasons addressed. Every document is reviewed several times before submission, and one-on-one **mock credibility interviews** help you explain your plans clearly. The decision always rests with UKVI.' },
     { id: 'success', k: 'success rate 99 percent record result track approval chances students helped guided many how-many guarantee', sec: '#contact', form: true,
@@ -2107,8 +2453,8 @@
       a: 'We help you find and apply for international student **scholarships, departmental grants and bursaries**:\n• **Merit-based scholarships** directly from prestigious UK universities, for strong academic profiles\n• **Full & partial grants** — institutional bursaries and department-specific scholarships, some of which can cover part or all of your tuition\n• **Application support** — scholarship essays and the supplementary documents for financial aid' },
     { id: 'cost', k: 'cost tuition living expense afford budget cheap', sec: '#contact', form: true, specific: true,
       a: 'This page doesn\'t quote figures — they depend on the university, course and city. The main parts are **tuition fees**, **living costs**, the **visa application fee** and the **Immigration Health Surcharge**; for the visa you must also show living-cost funds held for 28 consecutive days (GOV.UK sets the monthly amount, higher in London). Your counsellor prepares a **personal budget in INR or AED** during your free consultation.\n\nWhat the page also covers: **scholarships and grants** (some of which can cover part or all of tuition) and **collateral and non-collateral education loans** that can cover tuition and accommodation.' },
-    { id: 'english', k: 'english test ielts pte languagecert selt toefl duolingo language exam gmat score band', sec: '#services',
-      a: 'We prepare you for the UK English tests — **IELTS for UKVI**, **PTE Academic UKVI** and **LanguageCert Academic SELT** — plus admission tests such as the **GMAT** where a course needs one. That includes expert training, **free study materials** and several **mock tests**, and we then book your official UKVI-approved SELT.' },
+    { id: 'english', k: 'english test ielts pte languagecert selt toefl duolingo language exam gmat score band waiver waive exempt', sec: '#services',
+      a: '**You may not need IELTS at all:** many UK universities waive IELTS or PTE for CBSE/ISC Class 12 English (often 70–75%+) or for IB and IGCSE students, so we check the waiver for each of your universities before recommending any test prep.\n\nIf you do need a test, we prepare you for the UK English tests — **IELTS for UKVI**, **PTE Academic UKVI** and **LanguageCert Academic SELT** — plus admission tests such as the **GMAT** where a course needs one. That includes expert training, **free study materials** and several **mock tests**, and we then book your official UKVI-approved SELT.' },
     { id: 'docs', k: 'personal statement documents documentation references lor sop transcripts essay', sec: '#services',
       a: 'We share samples, clear requirements and the formatting for every crucial document — **Personal Statement, academic references and transcripts** — and review everything **multiple times** at the pre-apply stage, so nothing holds up your university or visa application.' },
     { id: 'accom', k: 'accommodation housing pre-departure briefing arrive arrival land landing post-landing gp national insurance brp evisa', sec: '#faq',
@@ -2130,9 +2476,9 @@
     { id: 'levels', k: 'undergraduate bachelor bachelors postgraduate master masters mba phd doctorate research level levels degree pursue', sec: '#services',
       a: 'Yes — we guide students for **Undergraduate**, **Master\'s**, **MBA** and **PhD / research** study in the UK. UK Master\'s degrees are typically **one year**, some MBAs ask for work experience or a **GMAT**, and **PhD / research** students (with MRes students) can also bring their family. Mention your level in the free consultation and your counsellor builds the shortlist around it.' },
     { id: 'contact', k: 'contact phone number call email whatsapp website talk speak reach advisor human office', sec: '.site-footer',
-      a: 'You can reach Tutee Connect on:\n• **Call / WhatsApp (Chennai):** +91 73583 64959\n• **Call (Dubai):** +971 55 379 9068\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\nOffices in **Chennai** (Virugambakkam) and **Dubai** (Meydan Grandstand). We reply within two working days.' },
+      a: 'You can reach Tutee Connect on:\n• **Call / WhatsApp (Chennai):** +91 73583 64959\n• **Call / WhatsApp (Dubai):** +971 55 379 9068\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\nOffices in **Chennai** (Virugambakkam) and **Dubai** (Meydan Grandstand). We reply within 24 hours.' },
     { id: 'office', k: 'office address location visit branch located headquarters walk', sec: '.site-footer',
-      a: 'We have two offices:\n• **Chennai:** 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**\n• **Dubai:** Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call **+971 55 379 9068**\n\nBook a free consultation and we\'ll arrange a meeting.' },
+      a: 'We have two offices:\n• **Chennai:** 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**\n• **Dubai:** Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call or WhatsApp **+971 55 379 9068**\n\nBook a free consultation and we\'ll arrange a meeting.' },
     { id: 'about', k: 'tutee connect company who are you about experience students guided trust helped many help', sec: '#welcome',
       a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: one expert team from your first consultation to settlement, with offices in **Chennai** and **Dubai**.' },
     { id: 'reviews', k: 'review reviews testimonial stories feedback experience students say genuine', sec: '#contact',
@@ -2564,7 +2910,7 @@
     russell: ['Russell Group universities in Scotland', 'Compare Oxford and Cambridge'],
     directory: ['Universities in London', 'Best universities for medicine'],
     shortlist: ['Universities in London', 'What does the free consultation include?'],
-    services: ['Tell me about College Selection', 'How do mock interviews work?', 'What scholarships can I get?'],
+    services: ['Tell me about university shortlisting', 'How do mock interviews work?', 'What scholarships can I get?'],
     select: ['Universities in London', 'Best universities for business'],
     career: ['What does the free consultation include?', 'How do I settle in the UK?'],
     consult: ['What do I need to apply?', 'When are the UK intakes?'],
@@ -2703,7 +3049,7 @@
     var qt = tokens(q), specific = SPECIFIC.test(q);
     var unsure = !namesLandmark(q) && needsCounsellor(q.toLowerCase());
     if (unsure) return { text: unsure + '\n\nA counsellor can check it for your profile: ' + askLink('Request a callback') + ', or book a free consultation.', sec: '#contact', form: true, topic: 'counsellor' };
-    if (asksHowToApply(q.toLowerCase())) return { text: 'How you apply depends on the level:\n• **Undergraduate:** through **UCAS**, the UK\'s central admissions service\n• **Postgraduate:** usually directly to each university (your counsellor confirms the route for each course)\nOnce you accept an offer, the university issues your **CAS**, which you need for the **Student visa**.\n\nDeadlines and entry requirements differ by university and course, so your counsellor checks them for your shortlist: ' + askLink('Request a callback') + '.', sec: '#contact', form: true, topic: 'apply' };
+    if (asksHowToApply(q.toLowerCase())) return { text: 'How you apply depends on the level:\n• **Undergraduate (Bachelor\'s):** through **UCAS**, where one application covers up to five courses (deadlines in October for Oxford, Cambridge and Medicine; January for most courses)\n• **Master\'s and postgraduate:** directly through each university\'s portal, and we manage the submission for you\nOnce you accept an offer, the university issues your **CAS**, which you need for the **Student visa**.\n\nDeadlines and entry requirements differ by university and course, so your counsellor checks them for your shortlist: ' + askLink('Request a callback') + '.', sec: '#contact', form: true, topic: 'apply' };
     // who / what is Tutee Connect (the brand words are stop-words for search)
     if (/\b(who|what)\s+(are|r)\s+(you|u)\b|\b(what|who)\s+is\s+tutee|\babout\s+(tutee|your\s+company|you\s+guys)\b|\btutee\s*connect\b\s*\??$/i.test(q)) {
       return { text: (/\bwho\s+(are|r)\s+(you|u)\b/i.test(q) ? "I'm **Tutee AI**, the assistant for this page — I answer from everything on it.\n\n" : '') + kbById('about').a, sec: '#welcome', topic: 'about' };
@@ -3008,13 +3354,13 @@
         return submitLead().then(function (res) {
           if (res && res.success) pushEvent('chat_lead', { lead_id: res.lead_id || '' });
           return res && res.success
-            ? leadReply('✅ **Done!** A counsellor will contact you within two working days.\n\nAnything else I can help with in the meantime?')
+            ? leadReply('✅ **Done!** A counsellor will call or WhatsApp you within 24 hours.\n\nAnything else I can help with in the meantime?')
             : leadReply('Sorry, that didn’t go through. Please use the consultation form or WhatsApp us.', LEAD_FALLBACK);
         }, function () { return leadReply('Network error while sending. Please use the consultation form or WhatsApp us.', LEAD_FALLBACK); });
       }
       if (LEAD_RE.test(q)) {
         stage = 'name'; lead = { name: '', phone: '', email: '' };
-        return leadReply('Happy to set that up. A counsellor reviews your profile personally and replies within **two working days**.\n\nWhat’s your **full name**? (Type **cancel** any time to stop.)');
+        return leadReply('Happy to set that up. A counsellor reviews your profile personally and replies within **24 hours**.\n\nWhat’s your **full name**? (Type **cancel** any time to stop.)');
       }
       return null;
     }
@@ -3209,18 +3555,44 @@
      each on a slow laptop). After load, while the browser is idle, they are
      laid out one at a time instead (asking for a size inside a section makes
      the browser lay it out and keep the result), nearest section first. */
+  // other measuring that has to wait for the same quiet moments: { sec, steps },
+  // run just after that section (the review stage adds its fitting here)
+  var warmJobs = [];
   function prerenderSections() {
     if (!window.CSS || !CSS.supports('content-visibility', 'auto')) return;
-    var secs = $$('main > section:not(.uk-hero), .site-footer');
+    var secs = [];
+    $$('main > section:not(.uk-hero), .site-footer').forEach(function (s) {
+      secs.push(s);
+      warmJobs.forEach(function (j) { if (j.sec === s) secs.push.apply(secs, j.steps); });
+    });
     var ric = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 60); };
+    // Dec 2026: not while the visitor is scrolling (or tapping, typing). The
+    // short idle gaps between scroll frames would start a section's layout
+    // (~25 ms, ~110 ms on a slow phone) and drop frames; it resumes once the
+    // page has been still a moment.
+    var lastBusy = 0, since = performance.now(), busy = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+    function onBusy() { lastBusy = performance.now(); }
+    busy.forEach(function (t) { window.addEventListener(t, onBusy, { capture: true, passive: true }); });
     function step(deadline) {
-      while (secs.length && deadline.timeRemaining() > 6) {
-        var sec = secs.shift(), last = sec.lastElementChild || sec;
-        void last.getBoundingClientRect();
+      var now = performance.now();
+      if (now - lastBusy < 400) { since = now + 400; setTimeout(function () { ric(step, { timeout: 800 }); }, 400); return; }
+      // The hero's animations keep the browser drawing every frame, and on a
+      // slow device that can leave only 1-2 ms gaps between frames for many
+      // seconds: after 0.8 s of such waiting, one step goes ahead anyway.
+      var one = deadline.didTimeout || now - since > 800, later = false;
+      while (secs.length && (one || deadline.timeRemaining() > 6)) {
+        one = false; since = now;
+        var sec = secs.shift();
+        // (a step that returns false is not ready yet: it goes first again,
+        // after a short wait)
+        if (typeof sec === 'function') { if (sec() === false) { secs.unshift(sec); later = true; break; } continue; }
+        void (sec.lastElementChild || sec).getBoundingClientRect();
       }
-      if (secs.length) ric(step, { timeout: 1500 });
+      if (later) setTimeout(function () { ric(step, { timeout: 800 }); }, 300);
+      else if (secs.length) ric(step, { timeout: 800 });
+      else busy.forEach(function (t) { window.removeEventListener(t, onBusy, true); });
     }
-    ric(step, { timeout: 1500 });
+    ric(step, { timeout: 800 });
   }
   /* small jobs run between frames, ~8 ms at a time */
   var idleQ = [];
@@ -3266,13 +3638,22 @@
       if (fn) { var t0 = performance.now(); fn(); bootTimes.push([fn.name, Math.round(performance.now() - t0)]); yieldThen(next); return; }
       if (hasGsap) ScrollTrigger.refresh();
       arriveAtHash();
+      warmUp();
     }
     // after the first frame, or after 200ms if frames are paused (hidden tab)
     var started = false, go = function () { if (started) return; started = true; setTimeout(next, 0); };
     requestAnimationFrame(go); setTimeout(go, 200);
     // shared hooks for universities.html (directory shortlist feeds the same form)
     window.TC = { enhanceSelect: enhanceSelect, ctx: ctx, renderCarry: renderCarry, goToForm: goToForm, setInterest: setInterest, reduce: reduce, hasGsap: hasGsap, lenis: lenis, openUni: openUni, setShort: setShort, isShort: isShort, onShortlist: onShortlist };
-    window.addEventListener('load', function () { if (hasGsap) ScrollTrigger.refresh(); idle(initImageWarmup); prerenderSections(); });
+    // The photo warm-up and section pre-layout start once both the page has
+    // loaded and the start-up above has finished (the home page can reach its
+    // load event before this script runs: then they no longer compete with
+    // the start-up). A load that comes after the start-up refreshes the
+    // scroll positions as before; one that came first is covered by the
+    // refresh at the end of the start-up.
+    var warm = 2;
+    function warmUp() { if (--warm) return; idle(initImageWarmup); prerenderSections(); }
+    onLoad(function () { if (hasGsap && warm === 1) ScrollTrigger.refresh(); warmUp(); });
     if (document.fonts && document.fonts.ready && hasGsap) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
   }
   // back/forward cache: a page restored after the fade-out hand-off must be visible

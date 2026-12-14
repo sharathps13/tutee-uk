@@ -12,10 +12,28 @@
   if (!hero || !photo) return;
   // the light effects wait until the photograph has loaded
   var frame = photo.querySelector('.uk-hero-frame'), img = photo.querySelector('img');
-  function loaded() { if (frame) frame.classList.add('is-loaded'); }
+  function show() { if (frame) frame.classList.add('is-loaded'); }
+  // Dec 2026 (performance): their two textures are no longer fetched with the
+  // first paint (uk.css holds their background-image back until .is-loaded).
+  // They are fetched and decoded here, after the photograph, so they still
+  // fade in complete. Same files as the url()s in uk.css (.fx-clouds i, .fx-water i).
+  var FX = ['./assets/img/hero/fx-clouds.webp', './assets/img/hero/fx-water.webp'], fxStarted = false;
+  function loaded() {
+    if (!frame || fxStarted) return;
+    fxStarted = true;
+    var left = FX.length;
+    function one() { if (--left === 0) show(); }
+    FX.forEach(function (src) {
+      var im = new Image();
+      im.onload = function () { if (im.decode) im.decode().then(one, one); else one(); };
+      im.onerror = one;
+      im.src = src;
+    });
+  }
   function ready() { if (img && img.decode) img.decode().then(loaded, loaded); else loaded(); }
   if (!img || img.complete) ready(); else { img.addEventListener('load', ready, { once: true }); img.addEventListener('error', loaded, { once: true }); }
   setTimeout(loaded, 6000); // never hold the effects back for long
+  setTimeout(show, 9000);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   /* ------------------------------------------------------------ scroll */

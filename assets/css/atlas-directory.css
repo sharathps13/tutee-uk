@@ -63,14 +63,14 @@ body { font-weight: 400; }
 .foot-bottom, .foot-bottom p, .foot-bottom [data-photo-credit] { color: var(--ink-2); }
 
 /* Shortlist hearts read as controls at rest (red outline and heart, not a
-   pale line on white) and ping softly: a ring every 8s, sweeping across the
+   pale line on white) and ping softly: a ring every 3s, sweeping across the
    cards a quarter-second apart, never all at once. Stops once shortlisted;
    off for reduced motion, where the contrast alone carries it. */
 .uni-heart:not([aria-pressed="true"]) { border-color: var(--maroon); color: var(--maroon-2); }
 .uni-heart:not([aria-pressed="true"]):hover { background: #fdf0ee; }
 .uni-heart::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 2px solid var(--maroon); opacity: 0; pointer-events: none; }
-.uni-heart:not([aria-pressed="true"])::after { animation: heartPing 8s var(--ease) 2s infinite; }
-.uni-heart:not([aria-pressed="true"]) .icon { animation: heartBeat 8s ease-in-out 2s infinite; }
+.uni-heart:not([aria-pressed="true"])::after { animation: heartPing 3s var(--ease) 2s infinite; }
+.uni-heart:not([aria-pressed="true"]) .icon { animation: heartBeat 3s ease-in-out 2s infinite; }
 .uni-card:nth-child(8n+2) .uni-heart::after, .uni-card:nth-child(8n+2) .uni-heart .icon { animation-delay: 2.25s; }
 .uni-card:nth-child(8n+3) .uni-heart::after, .uni-card:nth-child(8n+3) .uni-heart .icon { animation-delay: 2.5s; }
 .uni-card:nth-child(8n+4) .uni-heart::after, .uni-card:nth-child(8n+4) .uni-heart .icon { animation-delay: 2.75s; }
@@ -177,3 +177,22 @@ body { font-weight: 400; }
 .av > img[src*="emblem-"],.ticket-brand img[src*="emblem-"]{width: 100% !important; height: 100% !important; padding: 0 !important; border-radius: 50%; object-fit: cover; background: #fff; display: block;}
 .av:has(> img[src*="emblem-"]){display: grid; place-items: center; padding: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(14, 24, 40, .12);}
 .ticket-brand img[src*="emblem-"]{width: 26px !important; height: 26px !important; box-shadow: 0 0 0 1px rgba(14, 24, 40, .12);}
+
+/* University details sheet (Dec 2026): entry from India & the UAE, and the
+   "Shortlist this university" button. Same rules as in uk.css. */
+.us-entry-list{display: grid; gap: 0; margin: 0; border-radius: 12px; background: #fff; border: 1px solid rgba(15, 27, 45, .14); overflow: hidden;}
+.us-entry-list div{display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 4px 14px; padding: 11px 14px;}
+.us-entry-list div + div{border-top: 1px solid rgba(15, 27, 45, .1);}
+.us-entry-list dt{font-size: .78rem; font-weight: 800; line-height: 1.35; color: #3a4558;}
+.us-entry-list dd{margin: 0; font-size: .9rem; font-weight: 600; line-height: 1.45; color: #0f1b2d;}
+.us-entry-list .is-fee dd{font-weight: 500; color: #3a4558;}
+.us-entry-note{margin: 10px 0 0; font-size: .78rem; line-height: 1.45; color: #5a6373;}
+.us-entry-note a{color: #a5211a; font-weight: 700;}
+.us-foot .us-go{grid-column: 1 / -1; justify-content: center; gap: 10px; background: var(--maroon); color: #fff; box-shadow: 0 14px 30px -14px rgba(142, 27, 27, .8);}
+.us-foot .us-go::before{background: var(--night);}
+/* one primary action: with "Shortlist this university" above, Ask Tutee AI steps back to an outline button */
+.us-foot .us-go ~ .us-ask{background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line);}
+.us-foot .us-go ~ .us-ask::before{background: var(--mist);}
+@media (max-width: 520px){.us-entry-list div{grid-template-columns: minmax(0, 1fr); gap: 2px;}
+.us-foot{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;}
+.us-foot .btn:not(.us-go){min-height: 46px; font-size: .86rem;}}

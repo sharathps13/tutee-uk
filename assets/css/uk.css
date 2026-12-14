@@ -127,6 +127,8 @@ html{scroll-padding-top: calc(var(--header-h) + 12px);}
 .uk-hero-frame picture,.uk-hero-frame img{display: block; width: 100%; height: 100%; object-fit: cover;}
 .fx{position: absolute; pointer-events: none; transition: opacity 1.2s ease;}
 .js .uk-hero-frame:not(.is-loaded) .fx{opacity: 0 !important;}
+/* Dec 2026 (performance): the two textures (139 KB) are not fetched with the first paint; hero.js loads them once the photograph is on screen, then adds .is-loaded and they fade in as before */
+.js .uk-hero-frame:not(.is-loaded) .fx-clouds i,.js .uk-hero-frame:not(.is-loaded) .fx-water i{background-image: none;}
 .fx-clouds{inset: 0 0 auto; height: 60%; overflow: hidden; mix-blend-mode: screen; opacity: .3;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 100%);}
 .fx-clouds i{position: absolute; inset: 0 auto 0 0; width: 200%; background: url("../img/hero/fx-clouds.webp") repeat-x 0 0 / 50% 100%;}
@@ -2423,7 +2425,7 @@ html.sp-open{overflow: hidden;}
 #contact .sl-chips-top{margin-bottom: 4px;}
 #contact .carry-chip{min-height: 32px; font-size: .74rem;}}
 /* Shortlist hearts on the university cards read as controls at rest (red
-   outline and heart, not grey on white) and ping softly: a ring every 8s,
+   outline and heart, not grey on white) and ping softly: a ring every 3s,
    rippling down the list card by card (--i), never all at once. The ping
    stops once shortlisted, pauses off screen (.is-off) and is off for
    reduced motion, where the contrast alone carries it. */
@@ -2431,8 +2433,8 @@ html.sp-open{overflow: hidden;}
 #universities .heart:not([aria-pressed="true"]){border: 1.5px solid var(--red); background: #fff; color: var(--red-2);}
 #universities .heart:not([aria-pressed="true"]):hover{background: var(--red-soft);}
 #universities .heart::after{content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 2px solid var(--red); opacity: 0; pointer-events: none;}
-#universities .heart:not([aria-pressed="true"])::after{animation: heartPing 8s var(--e-out) infinite; animation-delay: calc(2s + var(--i, 0) * 240ms);}
-#universities .heart:not([aria-pressed="true"]) .icon{animation: heartBeat 8s ease-in-out infinite; animation-delay: calc(2s + var(--i, 0) * 240ms);}
+#universities .heart:not([aria-pressed="true"])::after{animation: heartPing 3s var(--e-out) infinite; animation-delay: calc(1s + var(--i, 0) * 125ms);}
+#universities .heart:not([aria-pressed="true"]) .icon{animation: heartBeat 3s ease-in-out infinite; animation-delay: calc(1s + var(--i, 0) * 125ms);}
 @keyframes heartPing{0%{opacity: 0; transform: scale(1);} 2%{opacity: .7;} 16%,100%{opacity: 0; transform: scale(1.65);}}
 @keyframes heartBeat{0%,10%,100%{transform: none;} 3%{transform: scale(1.18);} 6%{transform: scale(.94);}}
 @media (prefers-reduced-motion: reduce){#universities .heart::after,#universities .heart .icon{animation: none !important;}}
@@ -3006,3 +3008,373 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 #contact .uk-talk a{-webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 18, 42, .42);}
 #contact .uk-talk a:hover{background: rgba(8, 18, 42, .6);}
 @media (min-width: 760px) and (max-height: 500px){.uk-h1-big{background-image: url("../img/hero/flag-uk-900.webp");}}
+
+/* Universities layout (desktop, 900px+): a two-row grid so every edge lines
+   up. Row 1: the dark lead card beside the card rail, same top and bottom.
+   Row 2: the "Browse all 499" pill under the lead card, centred on the same
+   line as the rail's progress bar and arrows. The rail box becomes
+   display: contents so its list and nav become grid items. */
+@media (min-width: 900px){
+  #universities .ug-layout{grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 18px; row-gap: 14px; align-items: stretch;}
+  #universities .ug-railbox{display: contents;}
+  #universities .ug-grid{grid-column: 2; grid-row: 1; margin: 0;}
+  #universities .ug-nav{grid-column: 2; grid-row: 2; margin: 0; align-self: center;}
+  #universities .ug-lead{grid-column: 1; grid-row: 1; margin: 2px 0 6px; padding: 24px 22px; justify-content: flex-start;}
+  #universities .ug-all{grid-column: 1; grid-row: 2; align-self: center; justify-self: stretch;}
+}
+/* the lead card's number on its own line, its label underneath */
+#universities .ug-lead-big{flex-direction: column; align-items: flex-start; gap: 6px;}
+#universities .ug-lead-big small{font-size: .95rem; line-height: 1.25;}
+
+/* "Browse all 499 UK institutions": a solid red pill that glows, sweeps a
+   shine across itself and nudges its arrow once every 3s, so it is hard to
+   miss. Off for reduced motion. */
+#universities .ug-all{position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 0; padding: 10px 18px; border: 0; border-radius: var(--r-pill); background: #c8102e; color: #fff; font-size: .86rem; font-weight: 700; line-height: 1.2; white-space: nowrap; text-decoration: none; box-shadow: 0 10px 22px -12px rgba(200, 16, 46, .8); animation: ugAllGlow 3s ease-in-out infinite;}
+#universities .ug-all::before{content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .38) 50%, transparent 75%); transform: translateX(-130%); animation: ugAllShine 3s ease-in-out infinite;}
+#universities .ug-all .icon{flex: none; animation: ugAllNudge 3s ease-in-out infinite;}
+#universities .ug-all:hover{background: #a50d26; color: #fff;}
+@keyframes ugAllGlow{0%, 62%, 100%{box-shadow: 0 10px 22px -12px rgba(200, 16, 46, .8), 0 0 0 0 rgba(200, 16, 46, 0);} 74%{box-shadow: 0 10px 22px -12px rgba(200, 16, 46, .8), 0 0 0 6px rgba(200, 16, 46, .22);} 88%{box-shadow: 0 10px 22px -12px rgba(200, 16, 46, .8), 0 0 0 11px rgba(200, 16, 46, 0);}}
+@keyframes ugAllShine{0%, 60%{transform: translateX(-130%);} 86%, 100%{transform: translateX(130%);}}
+@keyframes ugAllNudge{0%, 64%, 100%{transform: none;} 72%{transform: translateX(6px);} 80%{transform: translateX(0);} 86%{transform: translateX(4px);}}
+@media (max-width: 899px){#universities .ug-all{justify-self: center; margin-top: 14px;}}
+/* phones: the lead card is hidden; the pill sits centred under the list */
+@media (max-width: 759px){
+  #universities .ug-lead{display: none !important;}
+  #universities .ug-all{order: 3; align-self: center; margin: 12px auto 0; font-size: .84rem;}
+}
+@media (prefers-reduced-motion: reduce){#universities .ug-all,#universities .ug-all::before,#universities .ug-all .icon{animation: none !important;} #universities .ug-all::before{display: none;}}
+
+/* Real reviews (#testimonials): postcards. The review on show is a postcard
+   (airmail border, stamp, postmark); the rest lie in a pile beside it (in a
+   fanned row under it on narrower screens). Each stays up for a time that follows its
+   length, then the next comes to the front. Hover, keyboard focus, the Pause
+   button, or scrolling away stops it. The section is one screen tall on
+   every device (header and bottom bar allowed for). */
+#testimonials{box-sizing: border-box; height: calc(100vh - var(--header-h, 72px)); height: calc(100svh - var(--header-h, 72px)); min-height: 440px; max-height: 920px; display: flex; flex-direction: column; padding-block: clamp(14px, 4svh, 48px);}
+#testimonials > .wrap{flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: center;}
+#testimonials .rv-head{flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 32px; flex-wrap: wrap; margin: 0;}
+#testimonials .rv-head .btn{flex: none;}
+#testimonials .rv-head .uk-eyebrow{margin-bottom: clamp(6px, 1.2svh, 12px);}
+#testimonials .rv-head .uk-h2{margin: 0; font-size: clamp(1.7rem, 1.1rem + 1.6vw + 1.2svh, 3.2rem); line-height: 1.04;}
+#testimonials .rv-side{display: flex; align-items: center; gap: 12px; flex-wrap: wrap;}
+#testimonials .rv-side .btn{min-height: 52px; margin: 0;}
+#testimonials .rv-badge{display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 18px 0 16px; border-radius: 14px; background: #fff; border: 1px solid rgba(11,27,58,.1); box-shadow: 0 10px 24px -18px rgba(11,27,58,.55); color: #0b1b3a; text-decoration: none; transition: border-color .2s, transform .2s;}
+#testimonials .rv-badge:hover{border-color: #c8102e; transform: translateY(-1px);}
+#testimonials .rv-badge > b{font-family: var(--display); font-size: 1.9rem; font-weight: 800; line-height: 1; letter-spacing: -.03em;}
+#testimonials .rv-badge > span{display: grid; gap: 3px;}
+#testimonials .rv-stars{color: #f5b301; letter-spacing: 2px; font-size: .9rem; line-height: 1;}
+#testimonials .rv-badge small{font-size: .76rem; font-weight: 700; line-height: 1.1; color: #5b6478; white-space: nowrap;}
+
+
+/* postcards: the review on show is a big postcard (airmail border, stamp,
+   postmark, "From" lines); on desktop the other five lie in a loose pile on
+   the right and a click brings one to the front. Narrower screens: the pile
+   is a fanned row under the card. */
+#testimonials .rv-pc{position: relative; flex: 1 1 auto; min-height: 0; max-height: 540px; display: flex; flex-direction: column; gap: 12px; margin-top: clamp(16px, 3.2svh, 36px);}
+#testimonials .pc-board{position: relative; flex: 1 1 auto; min-height: 0;}
+#testimonials .pc{--x: 0%; --y: 0%; --r: 0deg; --s: 1; position: absolute; left: 0; top: 0; width: 62%; height: 100%; box-sizing: border-box; container-type: inline-size; margin: 0; border: 8px solid transparent; border-radius: 10px; color: #0b1b3a;
+  background: linear-gradient(#fffdf6, #fffdf6) padding-box, repeating-linear-gradient(135deg, #c8102e 0 14px, #fffdf6 14px 22px, #0b1b3a 22px 36px, #fffdf6 36px 44px) border-box;
+  box-shadow: 0 2px 4px rgba(11,27,58,.08), 0 26px 40px -26px rgba(11,27,58,.55);
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s)); transform-origin: 50% 50%; transition: transform .85s cubic-bezier(.2,.8,.2,1), opacity .5s, box-shadow .4s;}
+#testimonials .pc[data-slot="0"]{z-index: 6; --r: -1.2deg;}
+/* the pile: a cascade in the right-hand column, next in line at the bottom
+   and on top; each card shows its top edge (name, place, stamp) */
+#testimonials .pc[data-slot="1"]{z-index: 5; --x: 77%; --y: 26%; --r: -2deg; --s: .44;}
+#testimonials .pc[data-slot="2"]{z-index: 4; --x: 81%; --y: 13%; --r: 2.5deg; --s: .44;}
+#testimonials .pc[data-slot="3"]{z-index: 3; --x: 77%; --y: 0%; --r: -1.5deg; --s: .44;}
+#testimonials .pc[data-slot="4"]{z-index: 2; --x: 81%; --y: -13%; --r: 2deg; --s: .44;}
+#testimonials .pc[data-slot="5"]{z-index: 1; --x: 77%; --y: -26%; --r: -2.5deg; --s: .44;}
+#testimonials .pc:not([data-slot="0"]):hover{z-index: 7; --s: .47; box-shadow: 0 2px 4px rgba(11,27,58,.08), 0 30px 50px -20px rgba(11,27,58,.6);}
+#testimonials .pc-face{display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(16px, 2vw, 28px); height: 100%; box-sizing: border-box; padding: clamp(14px, 2.6svh, 28px) clamp(16px, 2vw, 30px);}
+#testimonials .pc-msg{display: flex; flex-direction: column; gap: clamp(6px, 1.4svh, 12px); min-height: 0; padding-right: clamp(16px, 2vw, 28px); border-right: 1.5px solid rgba(11,27,58,.14);}
+#testimonials .pc-msg .stars{color: #f5b301; font-size: 1rem; letter-spacing: 3px; line-height: 1;}
+#testimonials .pc-msg blockquote{flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(1rem, .4rem + .62vw + .6svh, 1.42rem); line-height: 1.45; color: #14254a; scrollbar-width: thin; overscroll-behavior: contain;}
+/* a long review scrolls inside the card; a fade at the bottom says there is more */
+#testimonials .pc-msg blockquote.is-clipped{-webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent); mask-image: linear-gradient(#000 calc(100% - 34px), transparent);}
+#testimonials .pc-addr{position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 0;}
+#testimonials .pc-stamp{container-type: inline-size; align-self: flex-end; box-sizing: border-box; width: clamp(72px, 7vw, 92px); aspect-ratio: 5 / 6; padding: 5px; border: 2px dashed #cfc4af; background: #fff; transform: rotate(3deg);}
+#testimonials .pc-stamp b{display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; padding: 4px; box-sizing: border-box; background: hsl(var(--h, 350) 55% 40%); color: #fff; font-size: .6rem; font-size: 13cqi; font-weight: 800; line-height: 1.15; letter-spacing: .03em; text-align: center; text-transform: uppercase;}
+#testimonials .pc-stamp small{font-family: 'Fraunces', Georgia, serif; font-size: 1.1rem; letter-spacing: 0;}
+#testimonials .pc-post{position: absolute; top: clamp(22px, 3.4svh, 34px); right: calc(clamp(72px, 7vw, 92px) - 12px); display: grid; place-content: center; gap: 2px; width: 84px; height: 84px; border: 2px solid rgba(200,16,46,.5); border-radius: 50%; color: rgba(200,16,46,.75); text-align: center; transform: rotate(-14deg); pointer-events: none;}
+#testimonials .pc-post::before{content: ""; position: absolute; inset: 5px; border: 1px solid rgba(200,16,46,.35); border-radius: 50%;}
+#testimonials .pc-post::after{content: ""; position: absolute; right: 74px; top: 28px; width: 40px; height: 28px; background: repeating-linear-gradient(rgba(200,16,46,.45) 0 2px, transparent 2px 9px);}
+#testimonials .pc-post small{font-size: .52rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;}
+#testimonials .pc-post b{font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;}
+#testimonials .pc-from{display: grid; gap: 6px; margin: 0;}
+#testimonials .pc-from small{font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8a8170;}
+#testimonials .pc-from b,#testimonials .pc-from > span{padding-bottom: 5px; border-bottom: 1.5px dotted rgba(11,27,58,.28);}
+#testimonials .pc-from b{font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.05rem, .7rem + .5vw, 1.3rem); font-weight: 700; color: #0b1b3a;}
+#testimonials .pc-from > span{font-size: .82rem; line-height: 1.35; color: #4a5468;}
+/* "To: You" (tall desktop screens only, where the address side has room) */
+#testimonials .pc-to{display: none; gap: 6px; margin: 0;}
+#testimonials .pc-to small{font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8a8170;}
+#testimonials .pc-to b,#testimonials .pc-to > span{padding-bottom: 5px; border-bottom: 1.5px dotted rgba(11,27,58,.28);}
+#testimonials .pc-to b{font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.05rem, .7rem + .5vw, 1.3rem); font-weight: 700; color: #0b1b3a;}
+#testimonials .pc-to > span{font-size: .82rem; line-height: 1.35; color: #4a5468;}
+@media (min-width: 1024px) and (min-height: 860px){#testimonials .pc-to{display: grid;}}
+/* in the pile a card shows only its name, place and stamp: the message
+   fades out, a large name fades in */
+#testimonials .pc-tag{position: absolute; left: 6%; top: 4.5%; right: 34%; z-index: 1; display: grid; justify-items: start; gap: .12em; font-size: 6cqi; opacity: 0; transition: opacity .45s; pointer-events: none;}
+#testimonials .pc-tag b{overflow: hidden; font-family: 'Fraunces', Georgia, serif; font-weight: 800; line-height: 1.05; color: #0b1b3a; white-space: nowrap; text-overflow: ellipsis;}
+#testimonials .pc-tag small{font-size: .48em; font-weight: 800; letter-spacing: .14em; line-height: 1.2; text-transform: uppercase; color: #c8102e; white-space: nowrap;}
+#testimonials .pc-msg,#testimonials .pc-post,#testimonials .pc-from,#testimonials .pc-to{transition: opacity .45s;}
+#testimonials .pc:not([data-slot="0"]) :is(.pc-msg, .pc-post, .pc-from, .pc-to){opacity: 0;}
+#testimonials .pc:not([data-slot="0"]) .pc-tag{opacity: 1;}
+#testimonials .rv-src{justify-self: start; font-size: .76rem; font-weight: 700; color: #c8102e; text-decoration: none;}
+#testimonials .rv-src:hover{text-decoration: underline;}
+#testimonials .pc-hit{position: absolute; inset: -8px; z-index: 2; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer;}
+#testimonials .pc-hit[hidden]{display: none;}
+#testimonials .pc-hit:focus-visible{outline: 6px solid #c8102e; outline-offset: 6px;}
+
+/* the top of the message: "Post card" (phones and tablets only) + stars */
+#testimonials .pc-top{display: flex; flex-direction: column; gap: 6px;}
+#testimonials .pc-head{display: none;}
+
+/* progress line and Pause (under the pile on desktop; beside it on narrower screens) */
+#testimonials .rv-foot{flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0;}
+#testimonials .rv-ctl{flex: none; display: flex; align-items: center; gap: 10px;}
+#testimonials .rv-prog{display: block; width: 64px; height: 3px; border-radius: 3px; background: rgba(11,27,58,.14); overflow: hidden;}
+#testimonials .rv-prog i{display: block; height: 100%; background: #c8102e; transform: scaleX(0); transform-origin: left;}
+#testimonials .rv-prog i.is-run{animation: rvBar var(--rv-dur, 8s) linear forwards;}
+@keyframes rvBar{to{transform: scaleX(1);}}
+#testimonials .rv-pc.is-paused .rv-prog i,#testimonials .rv-pc:has(:focus-visible) .rv-prog i{animation-play-state: paused;}
+@media (hover: hover){#testimonials .rv-pc:hover .rv-prog i{animation-play-state: paused;}}
+#testimonials .rv-play{display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 1px solid rgba(11,27,58,.16); border-radius: 50%; background: #fff; color: #0b1b3a; cursor: pointer; transition: border-color .2s;}
+#testimonials .rv-play:hover{border-color: #c8102e;}
+#testimonials .rv-play:focus-visible{outline: 3px solid #c8102e; outline-offset: 2px;}
+
+/* tablets and up: keep clear of the floating "Ask Tutee AI" / WhatsApp buttons */
+@media (min-width: 760px){
+  #testimonials{padding-top: clamp(14px, 3.5svh, 44px); padding-bottom: 76px;}
+}
+
+/* narrower screens: the same desk of postcards, turned. The card on show
+   fills the top; the other five lie in a fanned row underneath (tap one to
+   bring it up), with Pause at the end of the row. */
+@media (max-width: 1023px){
+  #testimonials .rv-pc{max-height: 680px;}
+  #testimonials .rv-foot{position: absolute; right: 0; bottom: calc(11% - 22px); z-index: 8;}
+  #testimonials .rv-prog{width: 40px;}
+  #testimonials .pc{width: 100%; height: 78%;}
+  #testimonials .pc[data-slot="0"]{--r: -.6deg;}
+  #testimonials .pc[data-slot="1"]{z-index: 1; --x: -38%; --y: 65%; --r: -4deg; --s: .22;}
+  #testimonials .pc[data-slot="2"]{z-index: 2; --x: -23%; --y: 66%; --r: 3deg; --s: .22;}
+  #testimonials .pc[data-slot="3"]{z-index: 3; --x: -8%; --y: 65%; --r: -3deg; --s: .22;}
+  #testimonials .pc[data-slot="4"]{z-index: 4; --x: 7%; --y: 66%; --r: 3deg; --s: .22;}
+  #testimonials .pc[data-slot="5"]{z-index: 5; --x: 22%; --y: 65%; --r: -2deg; --s: .22;}
+  #testimonials .pc:not([data-slot="0"]):hover{--s: .24;}
+  #testimonials .pc-tag{top: 7%; right: 8%; gap: .3em; font-size: 12cqi;}
+  #testimonials .pc-tag small{display: none;}
+  #testimonials .pc-tag::before{content: ""; width: 1.5em; height: 1.2em; border: .1em dashed #cfc4af; outline: .12em solid #fff; outline-offset: -.22em; background: hsl(var(--h, 350) 55% 40%); transform: rotate(-3deg);}
+  #testimonials .pc:not([data-slot="0"]) .pc-stamp{opacity: 0;}
+  #testimonials .pc-stamp{transition: opacity .45s;}
+  /* written lines under the name, so the small cards read as postcards */
+  #testimonials .pc-tag::after{content: ""; justify-self: stretch; height: 3.4em; margin-top: .2em; background: repeating-linear-gradient(transparent 0 .62em, rgba(11,27,58,.2) .62em .7em, transparent .7em 1.1em);}
+  /* "Post card" printed at the top, stamp and postmark in the corner */
+  #testimonials .pc-face{position: relative;}
+  #testimonials .pc-top{gap: 4px;}
+  #testimonials .pc-head{display: block; font-family: 'Fraunces', Georgia, serif; font-size: 1.05rem; font-weight: 800; letter-spacing: .32em; line-height: 1; text-transform: uppercase; color: #0b1b3a;}
+}
+
+/* phones: one column postcard back. "POST CARD" + stars on top with the
+   stamp and postmark in the corner, the message, then the "From" lines */
+@media (max-width: 759px){
+  #testimonials{height: calc(100vh - var(--header-h, 72px) - 66px); height: calc(100svh - var(--header-h, 72px) - 66px - env(safe-area-inset-bottom)); min-height: 420px; padding-block: clamp(12px, 2.4svh, 22px);}
+  #testimonials > .wrap{display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "eyebrow badge" "title title" "stage stage" "cta cta"; gap: clamp(8px, 1.6svh, 12px) 10px; align-content: stretch;}
+  #testimonials .rv-head,#testimonials .rv-head > div,#testimonials .rv-side{display: contents;}
+  #testimonials .rv-head .uk-eyebrow{grid-area: eyebrow; align-self: center; justify-self: start; margin: 0;}
+  #testimonials .rv-head .uk-h2{grid-area: title; font-size: clamp(1.4rem, .9rem + 2.4vw + .8svh, 1.9rem);}
+  #testimonials .rv-badge{grid-area: badge; justify-self: end; height: 42px; padding: 0 12px 0 10px; gap: 8px;}
+  #testimonials .rv-badge > b{font-size: 1.4rem;}
+  #testimonials .rv-side .btn{grid-area: cta; width: 100%; height: 46px; min-height: 46px; justify-content: center; font-size: .9rem;}
+  #testimonials .rv-pc{grid-area: stage; margin: 0; max-height: none;}
+  #testimonials .pc{height: 77%; border-width: 6px; border-radius: 8px;}
+  #testimonials .pc[data-slot="1"],#testimonials .pc[data-slot="2"],#testimonials .pc[data-slot="3"],#testimonials .pc[data-slot="4"],#testimonials .pc[data-slot="5"]{--s: .24;}
+  #testimonials .pc[data-slot="1"],#testimonials .pc[data-slot="3"],#testimonials .pc[data-slot="5"]{--y: 66%;}
+  #testimonials .pc[data-slot="2"],#testimonials .pc[data-slot="4"]{--y: 67%;}
+  #testimonials .pc-tag{top: 9%; font-size: 13cqi;}
+  #testimonials .pc:not([data-slot="0"]):hover{--s: .24;}
+  #testimonials .rv-foot{bottom: calc(11% - 22px);}
+  #testimonials .rv-prog{display: none;}
+  #testimonials .pc-face{grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 12px 14px 12px;}
+  #testimonials .pc-msg{gap: 10px; padding: 0; border-right: 0;}
+  #testimonials .pc-top{min-height: 62px; padding-right: 156px; justify-content: center;}
+  #testimonials .pc-head{font-size: clamp(.86rem, 4.1vw, 1.05rem); letter-spacing: .24em;}
+  #testimonials .pc-msg blockquote{font-size: clamp(.9rem, .6rem + 1vw + .25svh, 1rem); line-height: 1.42;}
+  #testimonials .pc-addr{display: contents;}
+  /* a landscape stamp: room for the longer place names */
+  #testimonials .pc-stamp{position: absolute; top: 12px; right: 14px; width: 74px; aspect-ratio: 6 / 5; transform: rotate(2deg);}
+  #testimonials .pc-stamp b{gap: 2px; padding: 2px;}
+  #testimonials .pc-stamp small{font-size: .82rem;}
+  #testimonials .pc-post{top: 18px; right: 90px; width: 60px; height: 60px; gap: 1px;}
+  #testimonials .pc-post::after{display: none;}
+  #testimonials .pc-post small{font-size: .4rem;}
+  #testimonials .pc-post b{font-size: .56rem;}
+  #testimonials .pc-from{grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 3px 8px; padding-top: 10px; border-top: 1.5px solid rgba(11,27,58,.14);}
+  #testimonials .pc-from small{font-size: .62rem;}
+  #testimonials .pc-from b{font-size: 1.02rem; padding-bottom: 2px;}
+  #testimonials .pc-from > span,#testimonials .pc-from .rv-src{grid-column: 1 / -1;}
+  #testimonials .pc-from > span{overflow: hidden; font-size: .76rem; padding-bottom: 3px; white-space: nowrap; text-overflow: ellipsis;}
+  #testimonials .rv-src{font-size: .72rem;}
+}
+/* short screens: drop the eyebrow */
+@media (max-height: 640px){
+  #testimonials .rv-head .uk-eyebrow{display: none;}
+}
+@media (max-width: 759px) and (max-height: 700px){
+  #testimonials .rv-side .btn{display: none;}
+  #testimonials > .wrap{grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "eyebrow badge" "title title" "stage stage";}
+  /* short phones: room for the message. The stamp moves down by the "From"
+     lines; "Post card" and the postmark give way */
+  #testimonials .pc-top{min-height: 0; padding-right: 0;}
+  #testimonials .pc-head,#testimonials .pc-post{display: none;}
+  #testimonials .pc-stamp{top: auto; bottom: 12px;}
+  #testimonials .pc-from{padding-right: 88px;}
+  #testimonials .pc-from > span{display: none;}
+  #testimonials .pc-msg blockquote{font-size: .9rem; line-height: 1.38;}
+  #testimonials .pc{height: 79%;}
+  #testimonials .pc[data-slot="1"],#testimonials .pc[data-slot="2"],#testimonials .pc[data-slot="3"],#testimonials .pc[data-slot="4"],#testimonials .pc[data-slot="5"]{--s: .21; --y: 65%;}
+  #testimonials .rv-foot{bottom: calc(10% - 22px);}
+}
+/* landscape phones: title + badge on one line; like desktop, the card on
+   show with the pile beside it (the button gives way; header and bottom
+   bar keep a CTA) */
+@media (max-height: 520px){
+  #testimonials{min-height: 0; padding-top: 8px;}
+  #testimonials > .wrap{display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "title badge" "stage stage"; gap: 8px 12px;}
+  #testimonials .rv-head,#testimonials .rv-head > div,#testimonials .rv-side{display: contents;}
+  #testimonials .rv-head .uk-h2{grid-area: title; align-self: center; font-size: 1.35rem;}
+  #testimonials .rv-badge{grid-area: badge; height: 40px; padding: 0 12px 0 10px; gap: 8px;}
+  #testimonials .rv-badge > b{font-size: 1.3rem;}
+  #testimonials .rv-side .btn{display: none;}
+  #testimonials .rv-pc{grid-area: stage; margin: 0; max-height: none;}
+  #testimonials .pc{width: 68%; height: 100%; border-width: 6px;}
+  #testimonials .pc[data-slot="0"]{--x: 0%; --y: 0%; --r: -1deg; --s: 1;}
+  #testimonials .pc[data-slot="1"]{z-index: 5; --x: 70%; --y: 18.5%; --r: -1.5deg; --s: .32;}
+  #testimonials .pc[data-slot="2"]{z-index: 4; --x: 75%; --y: 5.5%; --r: 1.5deg; --s: .32;}
+  #testimonials .pc[data-slot="3"]{z-index: 3; --x: 70%; --y: -7.5%; --r: -1deg; --s: .32;}
+  #testimonials .pc[data-slot="4"]{z-index: 2; --x: 75%; --y: -20.5%; --r: 1.5deg; --s: .32;}
+  #testimonials .pc[data-slot="5"]{z-index: 1; --x: 70%; --y: -33.5%; --r: -1.5deg; --s: .32;}
+  #testimonials .pc:not([data-slot="0"]):hover{--s: .34;}
+  #testimonials .pc-tag{top: 3%; right: 34%; gap: .12em; font-size: 7cqi;}
+  #testimonials .pc-tag::before,#testimonials .pc-tag::after{content: none;}
+  #testimonials .pc:not([data-slot="0"]) .pc-stamp{opacity: 1;}
+  #testimonials .rv-foot{position: absolute; right: 0; bottom: 0; z-index: 8;}
+  #testimonials .rv-prog{display: none;}
+  #testimonials .rv-play{width: 36px; height: 36px;}
+  #testimonials .pc-face{grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 10px 14px;}
+  #testimonials .pc-msg{padding: 0 12px 0 0; border-right: 1.5px solid rgba(11,27,58,.14); border-bottom: 0;}
+  #testimonials .pc-top{min-height: 0; padding: 0;}
+  #testimonials .pc-head,#testimonials .pc-post{display: none;}
+  #testimonials .pc-msg blockquote{font-size: .86rem;}
+  #testimonials .pc-addr{display: flex; width: 150px;}
+  #testimonials .rv-src{font-size: .66rem;}
+  #testimonials .pc-stamp{position: static; width: 66px; aspect-ratio: 6 / 5;}
+  #testimonials .pc-stamp small{font-size: .72rem;}
+  #testimonials .pc-from{display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; border: 0;}
+  #testimonials .pc-from small,#testimonials .pc-from > span{display: none;}
+  #testimonials .pc-from b{font-size: .95rem;}
+}
+@media (min-width: 760px) and (max-height: 520px){
+  #testimonials{padding-bottom: 72px;}
+}
+@media (max-width: 759px) and (max-height: 520px){
+  #testimonials{padding-bottom: 10px;}
+}
+@media (prefers-reduced-motion: reduce){
+  #testimonials .pc{transition: none;}
+}
+
+/* ==================================================================
+   Correction list (Dec 2026)
+   ================================================================== */
+
+/* Header: India / UAE office switcher. flag.js sets <html data-office="ae">
+   before the first paint; the number shown follows it. Without scripts the
+   switch hides and both numbers show. */
+.head-call{display: inline-flex; align-items: center; gap: 4px;}
+.hc-seg{display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(15, 27, 45, .06); box-shadow: inset 0 0 0 1px var(--rule);}
+.hc-seg button{min-width: 40px; min-height: 28px; padding: 0 9px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: var(--ink-2); cursor: pointer; transition: background-color .2s, color .2s;}
+.hc-seg button:hover{color: var(--ink);}
+.hc-seg button[aria-pressed="true"]{background: var(--ink); color: #fff;}
+.page-uk .site-header:not(.is-solid) .hc-seg{background: rgba(8, 18, 42, .3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);}
+.page-uk .site-header:not(.is-solid) .hc-seg button{color: rgba(255, 255, 255, .88);}
+.page-uk .site-header:not(.is-solid) .hc-seg button[aria-pressed="true"]{background: #fff; color: var(--ink);}
+.head-call .hc-ae{display: none;}
+html[data-office="ae"] .head-call .hc-in{display: none;}
+html[data-office="ae"] .head-call .hc-ae{display: inline-flex;}
+.no-js .hc-seg{display: none;}
+.no-js .head-call .hc-ae{display: inline-flex;}
+/* tablets have room for the number (the nav is in the menu) */
+@media (min-width: 760px) and (max-width: 1179px){.head-phone span{position: static; width: auto; height: auto; overflow: visible; clip: auto;}}
+/* phones: the switch and a call icon sit beside the menu button */
+@media (max-width: 759px){
+  .head-call .head-phone{display: inline-flex; width: 40px; height: 40px; justify-content: center; padding: 0;}
+  html:not([data-office="ae"]) .head-call .hc-ae,html[data-office="ae"] .head-call .hc-in{display: none;}
+  .head-call .head-phone span{position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);}
+  .hc-seg button{min-width: 36px; padding: 0 7px;}
+}
+
+/* Why the UK: the part-time work card (replaces "Four nations") */
+.wy-work{display: grid; gap: 8px; margin-top: auto; padding-top: 12px; list-style: none;}
+.wy-work li{display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: .76rem; font-weight: 700; color: var(--ink-2);}
+.wy-work i{position: relative; height: 10px; border-radius: 999px; background: var(--chalk-2); overflow: hidden;}
+.wy-work i::after{content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 50%); border-radius: inherit; background: var(--brass);}
+.wy-work li:last-child i::after{background: var(--red);}
+.wy-work b{font-size: .76rem; color: var(--ink);}
+@media (max-width: 759px){#why-uk .wy-card:not(.wy-cta) > ul.wy-work{display: grid; grid-column: 2; padding-top: 6px;}}
+
+/* Funding: the caption under "12 lending partners" */
+.fd-lenders-sub{display: block; max-width: 30ch; margin-top: 6px; font-size: .72rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; text-transform: none; color: rgba(255, 255, 255, .7);}
+#scholarships .fd-lenders-k{flex-wrap: wrap;}
+#scholarships .fd-lenders-sub{flex-basis: 100%; max-width: none; margin-top: 2px;}
+
+/* Contact: the ticket's Topic (what the visitor came from) and the line
+   under the submit button */
+#contact .ticket-topic dd{white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25;}
+#contact .form-assure{display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 0; margin: 10px 0 0; font-size: .8rem; font-weight: 600; line-height: 1.4; color: #2f3b4e; text-align: center;}
+#contact .form-assure span:first-child::after{content: "\2022"; margin: 0 8px; color: #c8102e;}
+#contact .form-assure span:first-child,#contact .form-assure span:nth-child(2){font-weight: 800; color: #0b1b3a;}
+#contact .form-assure span:last-child{flex-basis: 100%;}
+/* FAQ tile backs: a longer answer starts at the top padding instead of being
+   clipped at both ends, and scrolls inside the tile on narrower desktops
+   (around 1024px) so "Talk to a counsellor" stays reachable */
+#faq .ft-back .ft-body{justify-content: center; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent;}
+@media (min-width: 901px){#faq .ft-back .ft-body{padding-block: 10px;}}
+#faq .ft.is-dark .ft-back .ft-body{scrollbar-color: rgba(11,27,58,.25) transparent;}
+@media (max-width: 759px){#contact .form-assure{font-size: .74rem; margin-top: 8px;}}
+
+/* Footer: "What happens next" (replaces the second boarding pass) */
+.site-footer .fnext{display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2.2fr); align-items: center; gap: 24px clamp(28px, 4vw, 56px); margin: 0 0 8px; padding: clamp(24px, 3vw, 36px) clamp(22px, 3vw, 40px); border-radius: 24px; background: #fff; box-shadow: var(--tf-shadow); font-family: 'Quicksand', system-ui, sans-serif;}
+.site-footer .fnext-k{margin: 0 0 8px; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tf-red);}
+.site-footer .fnext h2{margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(1.7rem, 2.8vw, 2.4rem); line-height: 1.02; letter-spacing: -.02em; color: #0b1b3a;}
+.site-footer .fnext h2 b{color: var(--tf-red); font-weight: 700;}
+.site-footer .fnext-steps{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: none;}
+.site-footer .fnext-steps li{position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 16px 18px; border-radius: 16px; background: #f6f7f9; box-shadow: inset 0 0 0 1px var(--tf-sep);}
+.site-footer .fnext-steps li:not(:last-child)::after{content: ""; position: absolute; top: 34px; right: -12px; width: 10px; height: 10px; border-top: 2px solid var(--tf-red); border-right: 2px solid var(--tf-red); transform: rotate(45deg); opacity: .6;}
+.site-footer .fnext-n{position: absolute; top: 14px; right: 16px; font-size: .74rem; font-weight: 800; letter-spacing: .1em; color: var(--tf-muted);}
+.site-footer .fnext-ic{display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 4px; border-radius: 12px; background: var(--tf-red-soft); color: var(--tf-red);}
+.site-footer .fnext-ic .icon{width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+.site-footer .fnext-steps b{font-size: 1rem; font-weight: 700; line-height: 1.25; color: #0b1b3a;}
+.site-footer .fnext-steps li > span:last-child{font-size: .86rem; line-height: 1.45; color: var(--tf-body);}
+@media (max-width: 960px){.site-footer .fnext{grid-template-columns: minmax(0, 1fr);}}
+@media (max-width: 640px){.site-footer .fnext{padding: 22px 18px; border-radius: 20px;}
+.site-footer .fnext-steps{grid-template-columns: minmax(0, 1fr); gap: 10px;}
+.site-footer .fnext-steps li{grid-template-columns: 38px minmax(0, 1fr); column-gap: 12px; padding: 14px;}
+.site-footer .fnext-ic{grid-row: 1 / span 2; margin: 0;}
+.site-footer .fnext-steps li:not(:last-child)::after{display: none;}}
+
+/* University details sheet: entry from India & the UAE, and the
+   "Shortlist this university" button (same rules in atlas-directory.css) */
+.us-entry-list{display: grid; gap: 0; margin: 0; border-radius: 12px; background: #fcfaf5; border: 1px solid rgba(15, 27, 45, .14); overflow: hidden;}
+.us-entry-list div{display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 4px 14px; padding: 11px 14px;}
+.us-entry-list div + div{border-top: 1px solid rgba(15, 27, 45, .1);}
+.us-entry-list dt{font-size: .78rem; font-weight: 800; line-height: 1.35; color: #3a4558;}
+.us-entry-list dd{margin: 0; font-size: .9rem; font-weight: 600; line-height: 1.45; color: #0f1b2d;}
+.us-entry-list .is-fee dd{font-weight: 500; color: #3a4558;}
+.us-entry-note{margin: 10px 0 0; font-size: .78rem; line-height: 1.45; color: #5a6373;}
+.us-entry-note a{color: #a5211a; font-weight: 700;}
+.us-foot .us-go{grid-column: 1 / -1; justify-content: center; gap: 10px;}
+@media (max-width: 520px){.us-entry-list div{grid-template-columns: minmax(0, 1fr); gap: 2px;}
+.us-foot{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;}
+.us-foot .btn:not(.us-go){min-height: 46px; font-size: .86rem;}}

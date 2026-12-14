@@ -8,8 +8,8 @@
  * marker comments, so the rest of each page is left alone:
  *
  *   index.html         <!-- static:top-unis -->  …  <!-- /static:top-unis -->
- *     the twelve university cards of the home page's "Universities" section
- *     (entries 1-12 of the data). landing.js initUniGrid() attaches the
+ *     the 24 Russell Group university cards of the home page's "Universities"
+ *     section (every entry of type "Russell Group", in data order). landing.js initUniGrid() attaches the
  *     filter, shortlist hearts and details sheet to these cards.
  *   universities.html  <!-- static:directory --> … <!-- /static:directory -->
  *     every institution as a plain list (name, city and nation, type).
@@ -37,12 +37,14 @@ const nationOf = (u) => { const p = String(u.location || '').split(','); return 
 const byRank = (a, b) => (a.rank || 1e9) - (b.rank || 1e9);
 
 // crest monogram, as landing.js draws it: the familiar abbreviation, or the place name's initial
-const ABBR = { 'Imperial College London': 'IC', 'University College London': 'UCL', 'London School of Economics and Political Science': 'LSE', "King's College London": 'KCL' };
+const ABBR = { 'Imperial College London': 'IC', 'University College London': 'UCL', 'London School of Economics and Political Science': 'LSE', "King's College London": 'KCL', 'Queen Mary University of London': 'QM', "Queen's University Belfast": 'QUB' };
+// home page filter regions (landing.js REGIONS / CITIES use the same ids)
+const REGION = { London: 'london', Oxford: 'south', Cambridge: 'south', Bristol: 'south', Southampton: 'south', Exeter: 'south', Coventry: 'midlands', Birmingham: 'midlands', Nottingham: 'midlands', Manchester: 'north', Durham: 'north', Leeds: 'north', Sheffield: 'north', York: 'north', 'Newcastle upon Tyne': 'north', Liverpool: 'north', Edinburgh: 'celtic', Glasgow: 'celtic', Cardiff: 'celtic', Belfast: 'celtic' };
 const initials = (name) => ABBR[name] || name.replace(/^University of\s+|\s+University$/g, '').charAt(0).toUpperCase();
 
 function topCard(u) {
   const tags = String(u.programs || '').split(/,\s*/).filter(Boolean);
-  return '<li class="ug-card" data-city="' + esc(cityOf(u).toLowerCase()) + '" data-uni="' + esc(u.name) + '">'
+  return '<li class="ug-card" data-city="' + esc(cityOf(u).toLowerCase()) + '" data-region="' + esc(REGION[cityOf(u)] || '') + '" data-uni="' + esc(u.name) + '">'
     + '<div class="ug-top"><span class="ug-crest" aria-hidden="true">' + esc(initials(u.name)) + '</span>'
     + '<span class="ug-place"><b>' + esc(cityOf(u)) + '</b>' + esc(nationOf(u)) + '</span></div>'
     + '<p class="ug-r">' + esc(u.type) + '</p>'
@@ -67,8 +69,9 @@ function replaceBetween(file, tag, body) {
   console.log(`${file}: ${tag} written`);
 }
 
-const top = unis.filter((u) => u.ranked && u.rank >= 1 && u.rank <= 12).sort(byRank);
-if (top.length !== 12) throw new Error(`expected 12 entries ranked 1-12, found ${top.length}`);
+const top = unis.filter((u) => u.type === 'Russell Group').sort(byRank);
+if (top.length !== 24) throw new Error(`expected 24 Russell Group entries, found ${top.length}`);
+top.forEach((u) => { if (!REGION[cityOf(u)]) throw new Error(`no region for ${u.name}`); });
 replaceBetween('index.html', 'top-unis', top.map(topCard).join('\n'));
 
 const all = unis.slice().sort(byRank);
