@@ -94,6 +94,17 @@
     var G = window.gsap, canFlip = TC.hasGsap && window.Flip && !TC.reduce;
     var data = (window.TC_pendingUniversities || window.UK_UNIVERSITIES || []).slice();
     var state = { q: '', course: 'all', area: 'all', type: 'all', sort: 'rank', shown: PAGE };
+    // Smart search (uni-search.js): names, initials, courses and degree codes, places, typos; best match first unless a
+    // sort was picked after typing. Without it, the plain text search below still works.
+    var US = window.TC_uniSearch, found = null, usHint = $('[data-us-hint]');
+    // cards are kept and reused, so the matched part of a name is marked (or unmarked) on each render
+    function paintName(c, u) {
+      var key = US && found && found.toks.length ? found.toks.join('|') : '';
+      if (c._mk === key) return;
+      c._mk = key;
+      var h = $('h3', c);
+      if (h) h.innerHTML = key ? US.mark(u.name, found) : esc(u.name);
+    }
     var cache = {};
     var collate = window.Intl && Intl.Collator ? new Intl.Collator('en').compare : function (a, b) { return a < b ? -1 : a > b ? 1 : 0; };
     var count = $('[data-dir-count]'), progress = $('[data-dir-progress]'), more = $('[data-dir-more]'), empty = $('[data-dir-empty]');
@@ -193,9 +204,12 @@
           if (kind === 'n:' ? nationOf(u) !== val : cityOf(u) !== val) return false;
         }
         if (state.type !== 'all' && u.type !== state.type) return false;
-        if (q && (u.name + ' ' + u.location + ' ' + (u.programs || '') + ' ' + u.type).toLowerCase().indexOf(q) === -1) return false;
+        if (!US && q && (u.name + ' ' + u.location + ' ' + (u.programs || '') + ' ' + u.type).toLowerCase().indexOf(q) === -1) return false;
         return true;
       });
+      found = US ? US.find(list, state.q) : null;
+      if (found) list = found.list;
+      if (found && found.toks.length && !state.sortPicked) return list;
       // one shared collator: localeCompare builds a new one per call (slow over 499 rows)
       if (state.sort === 'az') list.sort(function (a, b) { return collate(a.name, b.name); });
       else list.sort(function (a, b) { return (a.rank || 1e9) - (b.rank || 1e9); });
@@ -222,6 +236,8 @@
         if (mode) fresh = vis.slice(0, 12).map(function (u) { return cache[u.id]; });
       }
       rendered = vis.map(function (u) { return u.id; });
+      vis.forEach(function (u) { if (cache[u.id]) paintName(cache[u.id], u); });
+      if (usHint && US) usHint.textContent = US.status(list.length, found, !!(found && found.toks.length && !state.sortPicked));
       count.textContent = list.length === data.length ? 'Showing all ' + data.length + ' institutions' : list.length + (list.length === 1 ? ' institution matches' : ' institutions match');
       progress.textContent = 'Showing ' + vis.length + ' of ' + list.length;
       more.hidden = vis.length >= list.length;
@@ -265,7 +281,7 @@
     var qInput = $('[data-dir-q]'), sortSel = $('[data-dir-sort]'), t = 0;
     qInput.addEventListener('input', function () {
       clearTimeout(t);
-      t = setTimeout(function () { state.q = qInput.value.trim(); state.shown = PAGE; render('swap'); }, 140);
+      t = setTimeout(function () { if (!state.q) state.sortPicked = false; state.q = qInput.value.trim(); state.shown = PAGE; render('swap'); }, 140);
     });
     $('[data-dir-search-form]').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -273,7 +289,13 @@
       var target = $('#directory');
       if (TC.lenis) TC.lenis.scrollTo(target, { offset: -140 }); else target.scrollIntoView({ behavior: TC.reduce ? 'auto' : 'smooth' });
     });
-    sortSel.addEventListener('change', function () { state.sort = sortSel.value; render('swap'); });
+    sortSel.addEventListener('change', function () { state.sort = sortSel.value; state.sortPicked = true; render('swap'); });
+    // quick course chips and the "/" key (uni-search.js); a chip searches like the Search button. ?q= links are read below.
+    if (US) US.wire({ input: qInput, chips: $('[data-us-chips]'), deepLink: false, run: function () {
+      state.sortPicked = false;
+      var f = $('[data-dir-search-form]');
+      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+    } });
     $('[data-dir-load]').addEventListener('click', function () { state.shown += PAGE; render('more'); });
     $('[data-dir-reset]').addEventListener('click', function () {
       state = { q: '', course: 'all', area: 'all', type: 'all', sort: state.sort, shown: PAGE };

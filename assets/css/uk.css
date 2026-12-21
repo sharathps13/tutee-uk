@@ -156,7 +156,7 @@ html{scroll-padding-top: calc(var(--header-h) + 12px);}
   color: #fff; background-color: #fff; background-image: url("../img/hero/flag-uk-1600.webp"); background-size: 140% auto; background-position: 30% 40%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .45));}
 .uk-h1-post{font-weight: 700; font-stretch: 92%; font-size: clamp(1.8rem, min(3.3vw, 5.4vh), 3.1rem); line-height: 1.04; text-wrap: balance;}
 .uk-h1-post em{font-style: normal; color: #ff9b8f;}
-.uk-hero-sub{margin: 14px auto 0; max-width: 50ch; font-size: clamp(1rem, 1.1vw, 1.1rem); line-height: 1.6; color: rgba(255, 255, 255, .86); text-shadow: 0 1px 14px rgba(8, 18, 42, .8);}
+.uk-hero-sub{margin: 14px auto 0; max-width: 50ch; font-size: clamp(1rem, 1.1vw, 1.1rem); line-height: 1.6; text-wrap: pretty; color: rgba(255, 255, 255, .86); text-shadow: 0 1px 14px rgba(8, 18, 42, .8);}
 .uk-hero-actions{display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px;}
 .uk-hero .btn-red{box-shadow: 0 14px 34px -12px rgba(200, 16, 46, .9);}
 .uk-btn-ghost{background: rgba(8, 18, 42, .45); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45);}
@@ -2513,8 +2513,8 @@ html.sp-open{overflow: hidden;}
 #faq .ft-back .ft-a .ft-src{margin-top: 6px; font-size: .78em; opacity: .85;}
 #faq .ft-back .ft-a .ft-src a{color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;}
 
-/* Hero: the H1's last line now names the offices ("with UK education
-   consultants in Chennai & Dubai."), a longer line than the old slogan, so it
+/* Hero: the H1's last line now names the offices ("with consultants
+   who handle every step, from Chennai & Dubai."), a longer line than the old slogan, so it
    is set a little smaller to keep the hero's height. */
 .uk-h1-post{font-size: clamp(1.4rem, min(2.9vw, 4.8vh), 2.7rem);}
 
@@ -3378,3 +3378,41 @@ html[data-office="ae"] .head-call .hc-ae{display: inline-flex;}
 @media (max-width: 520px){.us-entry-list div{grid-template-columns: minmax(0, 1fr); gap: 2px;}
 .us-foot{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;}
 .us-foot .btn:not(.us-go){min-height: 46px; font-size: .86rem;}}
+
+/* ================================================= HEADER LOGO · ICON SWAP
+   Ported from the Finland page (Dec 2026). Over the hero the header shows
+   the C-and-bird emblem on a light glass orb with a red rim. When the bar
+   turns solid the orb stretches into a pill, its glass fades out, the
+   emblem slips away and the wordmark is wiped in from the left, all on one
+   ease-in-out curve. The link keeps the pill's width in both states so the
+   centred nav never shifts. Whole-pixel geometry keeps the emblem sharp:
+   (orb - 4px border - emblem) / 2 is a whole number at every size. */
+.page-uk .site-header .brand.brand--swap{--e: cubic-bezier(.65, 0, .35, 1); --h: 52px; --mk: 40px; --lh: 46px; --lw: 113px; --wide: 141px;
+  position: static; width: var(--wide); height: var(--h); padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: none;}
+.page-uk .site-header .brand.brand--swap::before{content: none;}
+.page-uk .site-header .brand--swap .brand-plate{position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start;
+  width: var(--h); height: var(--h); border-radius: calc(var(--h) / 2);
+  border: 2px solid rgba(198, 42, 31, .85);
+  box-shadow: 0 0 0 4px rgba(198, 42, 31, .16), 0 0 22px -4px rgba(198, 42, 31, .55), 0 10px 22px -12px rgba(0, 0, 0, .7), inset 0 1px 1px rgba(255, 255, 255, .9);
+  transition: width .7s var(--e), border-color .6s var(--e), box-shadow .6s var(--e);}
+.page-uk .site-header .brand--swap .brand-plate::before{content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f6f4ef 45%, #e4e2dc 100%); transition: opacity .55s var(--e);}
+.page-uk .site-header .brand.brand--swap .brand-mark{position: absolute; left: calc((var(--h) - 4px - var(--mk)) / 2); top: calc((var(--h) - 4px - var(--mk)) / 2);
+  width: var(--mk); height: var(--mk); margin: 0; object-fit: contain; filter: none; transform: none; transform-origin: 50% 50%;
+  transition: opacity .4s var(--e) .2s, transform .7s var(--e) .1s;}
+.page-uk .site-header .brand--swap .brand-word{display: block; flex: none; margin-left: 12px;
+  opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity .35s var(--e), clip-path .55s var(--e);}
+.page-uk .site-header .brand.brand--swap .brand-word img{display: block; width: var(--lw); height: var(--lh); filter: none;}
+
+/* Solid bar: a clear pill holding the full logo. */
+.page-uk .site-header.is-solid .brand--swap .brand-plate{width: var(--wide); border-color: rgba(198, 42, 31, 0);
+  box-shadow: 0 0 0 4px rgba(198, 42, 31, 0), 0 0 22px -4px rgba(198, 42, 31, 0), 0 10px 22px -12px rgba(0, 0, 0, 0), inset 0 1px 1px rgba(255, 255, 255, 0);}
+.page-uk .site-header.is-solid .brand--swap .brand-plate::before{opacity: 0;}
+.page-uk .site-header.is-solid .brand.brand--swap .brand-mark{opacity: 0; transform: translateX(-8px) scale(.7);
+  transition: opacity .3s var(--e), transform .6s var(--e);}
+.page-uk .site-header.is-solid .brand--swap .brand-word{opacity: 1; clip-path: inset(0 0 0 0);
+  transition: opacity .45s var(--e) .15s, clip-path .65s var(--e) .1s;}
+@media (max-width: 759px){.page-uk .site-header .brand.brand--swap{--h: 60px; --mk: 46px; --lh: 56px; --lw: 138px; --wide: 166px;}}
+@media (max-width: 359px){.page-uk .site-header .brand.brand--swap{--h: 54px; --mk: 42px; --lh: 50px; --lw: 123px; --wide: 151px;}}
+@media (prefers-reduced-motion: reduce){
+  .page-uk .site-header .brand--swap .brand-plate,.page-uk .site-header .brand--swap .brand-plate::before,.page-uk .site-header .brand.brand--swap .brand-mark,.page-uk .site-header .brand--swap .brand-word{transition-duration: .01s !important; transition-delay: 0s !important;}}

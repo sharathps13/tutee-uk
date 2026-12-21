@@ -196,3 +196,14 @@ body { font-weight: 400; }
 @media (max-width: 520px){.us-entry-list div{grid-template-columns: minmax(0, 1fr); gap: 2px;}
 .us-foot{grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;}
 .us-foot .btn:not(.us-go){min-height: 46px; font-size: .86rem;}}
+
+/* ---------- Smart search extras (assets/js/uni-search.js) ----------
+   Under the hero search box: a line with examples that turns into the match count, and quick course chips.
+   Names on the cards mark the part that matched. */
+.us-help { max-width: 720px; margin-top: 16px; }
+.us-hint { margin: 0 0 10px; font-size: .92rem; font-weight: 600; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+.us-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.us-chips button { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-weight: 700; font-size: .86rem; line-height: 1.2; cursor: pointer; transition: background .2s, border-color .2s; }
+.us-chips button:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
+.us-chips button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.uni-card h3 mark { background: rgba(255, 196, 0, .35); color: inherit; border-radius: 3px; padding: 0 1px; }

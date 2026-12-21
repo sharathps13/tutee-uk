@@ -149,7 +149,7 @@
       <a href="./universities.html#directory" data-menu-link>All UK universities</a>
       <a href="./index.html#scholarships" data-menu-link>Scholarships &amp; loans</a>
       <a href="./index.html#relocate" data-menu-link>Settle in the UK</a>
-      <a href="./index.html#testimonials" data-menu-link data-placeholder-content>Stories</a>
+      <a href="./index.html#testimonials" data-menu-link>Stories</a>
       <a href="./index.html#contact" data-menu-link data-goto>Free evaluation</a>
     </nav>
     <div class="menu-foot">
@@ -174,6 +174,11 @@
       <input id="dir-q" type="search" placeholder="Search by name, city or subject…" autocomplete="off" data-dir-q>
       <button class="btn btn-maroon btn-sm" type="submit"><span>Search</span></button>
     </form>
+    <!-- smart search (assets/js/uni-search.js): examples, then how many matched; the chips search a popular course -->
+    <div class="us-help">
+      <p class="us-hint" data-us-hint aria-live="polite">Try a name like Oxford, a course like Nursing, or a city like Manchester.</p>
+      <div class="us-chips" data-us-chips role="group" aria-label="Popular courses"><button type="button" data-us-q="Computer Science">Computer Science</button><button type="button" data-us-q="Business">Business</button><button type="button" data-us-q="Nursing">Nursing</button><button type="button" data-us-q="Engineering">Engineering</button><button type="button" data-us-q="Law">Law</button></div>
+    </div>
     <div class="dir-stats" data-dir-stats>
       <span><b data-stat="all">499</b> institutions</span>
       <span><b data-stat="russell">24</b> Russell Group</span>
@@ -897,6 +902,7 @@
 <script src="./assets/js/landing.js" defer></script>
 <script src="./assets/js/universities-data.js" defer></script>
 <script src="./assets/js/supabase-config.js" defer></script>
+<script src="./assets/js/uni-search.js" defer></script>
 <script src="./assets/js/universities.js" defer></script>
 <script src="./assets/js/supabase-data.js" defer></script>
 </body>

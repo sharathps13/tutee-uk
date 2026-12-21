@@ -2986,6 +2986,13 @@
   ];
   // "How do I apply?" (to a university, not for a visa, loan or scholarship): how applying works here, then hand over
   var APPLY_Q = /\b(how (do|can|should|would|will) (i|we|one|students?) apply|how to apply|application process|admission process|applying (to|for) (a |an |the )?(universit\w*|unis?|college\w*|courses?|programm?e?s?|admissions?)|apply (to|for) (a |an |the )?(universit\w*|unis?|college\w*|courses?|programm?e?s?|admissions?))\b/;
+  // "How does it work?", "Where do I start?", "What is your process?": the eight steps of the journey.
+  // A visa, loan, test or application question keeps its own answer.
+  var HOW_Q = /^\s*(so |and |ok |okay )?how (does|do|will|would) (it|this|this all|all this|tutee connect|tutee|you|you guys|your service|your services|the process) work( with (you|tutee( connect)?))?\s*[?.!]*\s*$|\bhow (it|this) works\b|\b(your|the whole|the full|the overall) process\b|\bprocess with (you|tutee)\b|\bprocess to (study|go|move)\b|\bhelp (me )?with the (whole )?process\b|\bwhere (do|should|can) i (start|begin)\b|\bhow (do|can|should) i (start|begin|get started)\b|\b(get|getting) started\b|\bfirst step\b|\beight steps\b|\b8 steps\b|^\s*what are (the|your) (steps|stages)\s*[?.!]*\s*$/;
+  function asksHowItWorks(q) { return HOW_Q.test(q) && !/\b(visas?|evisa|brp|cas|ucas|graduate route|skilled|ilr|settle\w*|loans?|scholarships?|ielts|pte|toefl|apply|application|admission)\b/.test(q); }
+  // "How does the visa work?": the verb "work" is not about working hours, so it is left out of
+  // the search ("How does part-time work work?" keeps its noun). A plain study visa gets the visa answer.
+  var HOW_X_WORK = /^\s*(so |and |ok |okay )?how (does|do|will|would) (.+?) work\s*[?.!]*\s*$/i;
   function asksHowToApply(q) { return APPLY_Q.test(q) && !/\b(visa|pass|permit|stamp|loans?|scholarships?|bursar\w*|grants?|jobs?|work)\b/.test(q); }
   // "Can you guarantee…?" / "Will I definitely…?": no one can promise these outcomes, so the answer says so plainly
   // before any topic answer (a topic answer that opens "Yes." would read as a promise). Visa questions keep the
@@ -3034,6 +3041,7 @@
     for (var i = 0; i < SMALL.length; i++) if (SMALL[i][0].test(raw) && tokens(raw).length <= 3) { r = { text: SMALL[i][1], small: true }; r.next = nextFor(r); return r; }
     var guar = guaranteeReply(raw);
     if (guar) { r = { text: guar, sec: '#contact', form: true, topic: 'counsellor' }; remember(r); r.next = nextFor(r); return r; }
+    if (asksHowItWorks(raw.toLowerCase())) { r = fromKB('journey'); remember(r); r.next = nextFor(r); return r; }
     // "Which lenders do you partner with?" is a loan question, not about a spouse or partner
     if (/\bpartner\w*/i.test(raw) && /\b(lenders?|loans?|banks?|lending|financ\w*)\b/i.test(raw)) return answer('Which lenders do you work with for education loans?');
     var extra = extraReply(raw);
@@ -3046,6 +3054,11 @@
     return r;
   }
   function answerCore(q) {
+    var xw = HOW_X_WORK.exec(q);
+    if (xw && !HOW_Q.test(q.toLowerCase())) {
+      if (/\bvisas?\b/i.test(xw[3]) && !/\b(graduate|skilled|work\w*|family|dependants?|spouse|partner|visitor|tourist)\b/i.test(xw[3])) return fromKB('visa');
+      q = q.replace(/\s+work\s*[?.!]*\s*$/i, '?');
+    }
     var qt = tokens(q), specific = SPECIFIC.test(q);
     var unsure = !namesLandmark(q) && needsCounsellor(q.toLowerCase());
     if (unsure) return { text: unsure + '\n\nA counsellor can check it for your profile: ' + askLink('Request a callback') + ', or book a free consultation.', sec: '#contact', form: true, topic: 'counsellor' };

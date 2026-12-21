@@ -440,21 +440,17 @@ There's no build step. Upload the folder as-is to Netlify, Vercel, Cloudflare Pa
 static host — `index.html` at the root. `serve.py`, `Start Local Server.command` and
 `README.md` are development-only and can be left out of the upload.
 
-## Placeholder testimonials
+## Student reviews
 
-The student testimonials on this page are illustrative placeholders written during
-development, not real reviews. They carry an "Illustrative examples" label and the
-`data-placeholder-content` attribute (on the section and on the menu links to it).
-`assets/js/placeholders.js` hides everything with that attribute on the live
-`*tutee.netlify.app` host, so the placeholders show only on localhost and deploy previews.
+The `#testimonials` postcards quote six genuine 5-star Google reviews from Tutee Connect's
+Google Business listing, each about a UK move, word for word (spelling as written, "…" marks
+a cut), each linked to the listing. All 99 reviews were checked on 19 December 2026; the
+badge figure ("4.8", "99 Google reviews") is typed in by hand, so update it when the score
+changes. The section and its menu links no longer carry `data-placeholder-content`.
 
-To publish genuine testimonials:
-
-1. Get each student's written permission to publish their words, first name, course and year.
-2. Replace the placeholder cards with those quotes. Do not edit what a student wrote.
-3. Delete the `.tc-illustrative` label and remove `data-placeholder-content` from the
-   section and its menu links.
-4. Do not add `Review` or `AggregateRating` structured data for your own testimonials.
+- Best practice is still to ask each reviewer before featuring their words on the page.
+- Do not add `Review` or `AggregateRating` structured data for these reviews (Google treats
+  reviews a business shows about itself as self-serving).
 
 ## Analytics (off until configured)
 
