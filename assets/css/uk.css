@@ -912,12 +912,13 @@ html.sp-open{overflow: hidden;}
 @media (prefers-reduced-motion: reduce){.nt-rail{overflow-x: auto; -webkit-mask-image: none; mask-image: none;}
 .nt.is-ticking .news-row{animation: none;}
 .nt .news-row > [aria-hidden="true"]:not(.is-skel),.nt-toggle{display: none;}}
-#scholarships.uk-dark{background-color: #0d2350;
+/* brightens downwards, so its lower edge stands clear of the navy How it works */
+#scholarships.uk-dark{background-color: #14357a;
   background-image:
     radial-gradient(60% 70% at 88% 8%, rgba(245, 179, 1, .26), transparent 62%),
-    radial-gradient(50% 60% at 6% 100%, rgba(200, 16, 46, .30), transparent 65%),
+    radial-gradient(50% 55% at 4% 0%, rgba(200, 16, 46, .26), transparent 65%),
     repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 1px, transparent 1px 46px),
-    linear-gradient(160deg, #163a7a 0%, #0d2350 45%, #0a1838 100%);}
+    linear-gradient(180deg, #0d2350 0%, #14357a 50%, #1f4d9e 100%);}
 #journey.uk-dark{background-color: #0a1838;
   background-image:
     radial-gradient(42% 58% at 70% 50%, rgba(80, 140, 255, .34), transparent 70%),
@@ -3389,9 +3390,9 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 @media (max-width: 359px){.page-uk .site-header .brand.brand--swap{--h: 54px; --mk: 42px; --lh: 50px; --lw: 123px; --wide: 151px;}}
 @media (prefers-reduced-motion: reduce){
   .page-uk .site-header .brand--swap .brand-plate,.page-uk .site-header .brand--swap .brand-plate::before,.page-uk .site-header .brand.brand--swap .brand-mark,.page-uk .site-header .brand--swap .brand-word{transition-duration: .01s !important; transition-delay: 0s !important;}}
-/* Dec 2026: funding and How it works are both navy, so a band of the page's
-   beige sits between them and each reads as its own section. */
-.uk-funding + #journey.uk-dark,.motion .uk-funding + #journey.uk-dark{border-top: 14px solid var(--chalk);}
+/* the colour change between funding and How it works is the divider: no line */
+.uk-funding + #journey.uk-dark,.motion .uk-funding + #journey.uk-dark{margin-top: -1px; border-top: 0;}
+#scholarships .fd-lenders-k,#scholarships .fd-lenders-sub,#scholarships .fd-tabs button[aria-selected="false"] small,#scholarships .fd-tabs button[aria-selected="false"] span{color: rgba(255, 255, 255, .85);}
 /* the country line in the menu */
 .menu-region{margin: 18px 0 0; font-size: 1rem; color: var(--on-night-2);}
 .menu-region a{display: inline-flex; align-items: center; min-height: 44px; color: var(--on-night); font-weight: 700; text-underline-offset: 3px;}
