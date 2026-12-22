@@ -51,12 +51,14 @@
 <link rel="icon" type="image/png" href="./assets/img/opt/favicon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="./assets/img/opt/favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./assets/img/opt/apple-touch-icon.png">
-<link rel="preload" as="image" type="image/webp" href="./assets/img/opt/uk-city-1400.webp" imagesrcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(max-width: 759px)" href="./assets/img/hero/oxford-phone.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-width: 760px)" href="./assets/img/opt/uk-city-1400.webp" imagesrcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" href="./assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/vendor/lenis/lenis.css">
 <link rel="stylesheet" href="./assets/css/landing.css">
 <link rel="stylesheet" href="./assets/css/atlas-directory.css">
+<link rel="stylesheet" href="./assets/css/directory-phone.css" media="(max-width: 759px)">
 <link rel="stylesheet" href="./assets/css/footer.css">
 <link rel="stylesheet" href="./assets/css/tc-footer.css?v=3">
 <script src="./assets/js/flag.js"></script>
@@ -162,12 +164,23 @@
 
 <main>
 
+<!-- ================================================ PHONES: LIST HEADING
+     Phones have two views (directory-phone.css / directory-phone.js): explore
+     (photo hero and the "PHONES: EXPLORE" block below) and list (this heading,
+     the search box, filters and results). Hidden on larger screens. -->
+<div class="ux-top" data-ux-top>
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" data-ux-photo>
+  <button class="ux-back" type="button" data-ux-back><svg class="icon icon-sm" aria-hidden="true"><use href="#i-left"/></svg>Explore</button>
+  <h2 tabindex="-1" data-ux-title>All universities</h2>
+  <p data-ux-count></p>
+</div>
+
 <!-- ======================================================= DIRECTORY HERO -->
 <section class="dir-hero" id="home" data-section>
-  <div class="dir-hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" sizes="100vw"><picture><source type="image/webp" srcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" sizes="100vw"><img src="./assets/img/photos/uk-city.jpg" alt="" data-dir-bg decoding="async"></picture></picture></div>
+  <div class="dir-hero-bg" aria-hidden="true"><picture><source type="image/webp" media="(max-width: 759px)" srcset="./assets/img/hero/oxford-phone.webp"><source type="image/webp" srcset="./assets/img/opt/uk-city-640.webp 640w, ./assets/img/opt/uk-city-960.webp 960w, ./assets/img/opt/uk-city-1400.webp 1400w" sizes="100vw"><img src="./assets/img/photos/uk-city.jpg" alt="" data-dir-bg decoding="async"></picture></div>
   <div class="wrap">
     <p class="hero-badge"><span class="dot"></span>England, Scotland, Wales &amp; Northern Ireland</p>
-    <h1>Find your university in the <span class="hl">United Kingdom.</span></h1>
+    <h1><span class="ux-wide">Find your university in the <span class="hl">United Kingdom.</span></span><span class="ux-narrow">Find your place <b>in the UK</b></span></h1>
     <p class="lead">Explore our comprehensive directory of <span data-dir-total>499</span> universities and colleges across the United Kingdom. Shortlist your favourites and a counsellor checks your options with you, free.</p>
     <form class="dir-search" role="search" data-dir-search-form>
       <svg class="icon"><use href="#i-search"/></svg>
@@ -187,6 +200,26 @@
     </div>
   </div>
 </section>
+
+<!-- ===================================================== PHONES: EXPLORE
+     The swipe rows and the course list are filled by directory-phone.js. -->
+<div class="ux" data-ux>
+  <section aria-labelledby="ux-where">
+    <h2 id="ux-where">Where would you like to live?</h2>
+    <div class="ux-nat">
+      <button type="button" data-ux-go="n:England"><img src="./assets/img/hero/parliament-tile.webp" alt="" width="540" height="397" loading="lazy" decoding="async"><span>England<small><b data-ux-n="England">420</b> institutions</small></span></button>
+      <button type="button" data-ux-go="n:Scotland"><img src="./assets/img/hero/edinburgh-tile.webp" alt="" width="540" height="397" loading="lazy" decoding="async"><span>Scotland<small><b data-ux-n="Scotland">44</b> institutions</small></span></button>
+      <button type="button" data-ux-go="n:Wales"><img src="./assets/img/hero/cardiff-tile.webp" alt="" width="540" height="397" loading="lazy" decoding="async"><span>Wales<small><b data-ux-n="Wales">21</b> institutions</small></span></button>
+      <button type="button" data-ux-go="n:N. Ireland"><img src="./assets/img/hero/belfast-tile.webp" alt="" width="540" height="397" loading="lazy" decoding="async"><span>Northern Ireland<small><b data-ux-n="N. Ireland">14</b> institutions</small></span></button>
+    </div>
+  </section>
+  <div data-ux-shelves></div>
+  <section aria-labelledby="ux-study">
+    <h2 id="ux-study">What will you study?</h2>
+    <div class="ux-courses" data-ux-courses></div>
+  </section>
+  <button class="ux-all" type="button" data-ux-go="">Browse all <span data-ux-n="all">499</span> institutions</button>
+</div>
 
 <!-- ============================================================ FILTERS -->
 <div class="dir-tools" data-dir-tools>
@@ -894,6 +927,7 @@
 <script src="./assets/js/supabase-config.js" defer></script>
 <script src="./assets/js/uni-search.js" defer></script>
 <script src="./assets/js/universities.js" defer></script>
+<script src="./assets/js/directory-phone.js" defer></script>
 <script src="./assets/js/supabase-data.js" defer></script>
 </body>
 </html>

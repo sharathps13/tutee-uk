@@ -1,0 +1,136 @@
+/* =====================================================================
+   universities.html on phones: "Explore by place" (option B, December 2026).
+   Loaded with media="(max-width: 759px)", so it cannot change larger screens.
+   Explore is the first view; .ux-list on <html> shows the list instead
+   (directory-phone.js). Without JavaScript the plain list shows.
+   ===================================================================== */
+.page-directory { --edge: 16px; --hair: rgba(15, 27, 45, .16); }
+.page-directory .wrap { padding-inline: var(--edge); }
+.ux-wide, .ux-top { display: none; }
+.ux h2, .ux-top h2 { font-family: var(--display); font-weight: 700; letter-spacing: -.025em; }
+
+/* ---- logo bar: clear over the photo, white once the page moves */
+.page-directory .site-header { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .25s, box-shadow .25s; }
+.page-directory .site-header.is-solid { background: #fcfaf5; box-shadow: 0 1px 0 var(--line); }
+.page-directory .site-header .wrap { padding-inline: var(--edge); }
+.page-directory .brand { position: relative; }
+.page-directory .site-header:not(.is-solid) .brand img { opacity: 0; }
+.page-directory .site-header:not(.is-solid) .brand::before { content: ""; position: absolute; left: 0; top: 50%; width: 50px; height: 50px; margin-top: -25px; border-radius: 50%; background: #fff url(../img/opt/emblem-128.webp) center/100%; }
+.page-directory .menu-btn { width: 46px; height: 46px; border-radius: 10px; }
+.page-directory .site-header:not(.is-solid) .menu-btn { background: rgba(8, 18, 42, .4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+
+/* ---- explore: photo hero */
+.js .dir-hero { display: flex; align-items: flex-end; height: 430px; padding: 0 0 22px; }
+.dir-hero-bg::after { background: linear-gradient(180deg, rgba(8, 18, 42, .5), rgba(8, 18, 42, 0) 30%, rgba(8, 18, 42, .15) 45%, rgba(8, 18, 42, .94) 86%); }
+.dir-hero-bg img { opacity: 1; object-position: 50% 40%; }
+.dir-hero .wrap { width: 100%; }
+.dir-hero .hero-badge, .dir-hero .lead, .dir-hero .us-chips, .dir-hero .dir-stats, .dir-hero .us-hint { display: none; }
+.dir-hero h1 { margin: 0; max-width: none; font-size: clamp(2rem, 9.6vw, 2.5rem); line-height: 1.02; letter-spacing: -.04em; }
+.ux-narrow b { display: block; font-weight: 740; }
+.page-directory .dir-search { height: 56px; margin: 16px 0 0; padding: 0 12px 0 16px; border-radius: 12px; box-shadow: none; }
+.page-directory .dir-search input { height: 100%; font-size: 16px; font-weight: 500; }
+.dir-search input::placeholder { color: #5a6373; opacity: 1; }
+.dir-search:focus-within { outline: 3px solid #9db8ff; outline-offset: 2px; }
+
+/* ---- explore: nations, swipe rows, courses */
+.ux { padding: 30px 0 36px; }
+.no-js .ux { display: none; }
+.ux h2 { margin: 0; padding: 0 var(--edge); font-size: 1.5rem; line-height: 1.12; }
+.ux section + section, .ux [data-ux-shelves] section, .ux [data-ux-shelves] + section { margin-top: 30px; }
+.ux button { font: inherit; color: inherit; cursor: pointer; }
+.ux-nat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; padding: 0 var(--edge); }
+.ux-nat button { position: relative; display: flex; align-items: flex-end; height: clamp(124px, 36vw, 190px); padding: 12px 14px; border: 0; border-radius: 12px; background: var(--night); color: #fff; text-align: left; overflow: hidden; isolation: isolate; }
+.ux-nat img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.ux-nat button::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(8, 18, 42, .05) 25%, rgba(8, 18, 42, .9)); }
+.ux-nat span { font-family: var(--display); font-weight: 720; font-size: 1.25rem; line-height: 1.1; }
+.ux-nat small { display: block; margin-top: 3px; font: 600 .88rem/1.2 var(--body); }
+.ux-nat small b { font-weight: inherit; }
+.ux-sh { display: flex; align-items: center; justify-content: space-between; }
+.ux-sh button { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 var(--edge); border: 0; background: none; color: var(--maroon-2); font-size: .97rem; font-weight: 700; }
+.ux-shelf { display: flex; gap: 12px; margin: 6px 0 0; padding: 3px var(--edge) 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+.ux-shelf::-webkit-scrollbar { display: none; }
+.ux-card { position: relative; flex: 0 0 232px; scroll-snap-align: start; display: flex; flex-direction: column; min-height: 204px; padding: 16px; border: 1px solid var(--hair); border-radius: 14px; background: #fcfaf5; }
+.ux-open { margin-top: 14px; padding: 0; border: 0; background: none; font-family: var(--display) !important; font-weight: 650 !important; font-size: 1.12rem !important; line-height: 1.25 !important; text-align: left; }
+.ux-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.ux-open:focus-visible { outline: none; }
+.ux-open:focus-visible::after { outline: 3px solid var(--focus); outline-offset: -3px; }
+.ux-card p { margin: auto 0 0; padding-top: 10px; font-size: .9rem; line-height: 1.4; color: var(--ink-2); }
+.ux-heart, .page-directory .uni-heart { z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid rgba(15, 27, 45, .2); border-radius: 50%; background: #fff; color: var(--maroon) !important; }
+.ux-heart { position: absolute; top: 14px; right: 14px; }
+.ux-heart .icon, .uni-heart .icon { width: 22px; height: 22px; }
+.ux-heart[aria-pressed="true"], .page-directory .uni-heart[aria-pressed="true"] { border-color: var(--maroon); background: var(--maroon); color: #fff !important; }
+.ux-heart[aria-pressed="true"] .icon { fill: currentColor; }
+.ux-courses { margin: 8px var(--edge) 0; }
+.ux-courses button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--hair); background: none; font-weight: 650; line-height: 1.3; text-align: left; }
+.ux-courses .icon { flex: none; width: 22px; height: 22px; color: var(--maroon-2); }
+.ux-courses .icon:last-child { width: 18px; height: 18px; color: var(--ink-2); }
+.ux-courses small { margin-left: auto; font-size: .92rem; font-weight: 500; color: var(--ink-2); }
+.ux .ux-all, .page-directory .dir-more .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 2 * var(--edge)); min-height: 54px; margin: 24px var(--edge) 0; border: 0; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); font-size: 1rem; font-weight: 700; }
+.ux .ux-all span { font: inherit; }
+.uni-crest { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px 14px 22px 22px; background: linear-gradient(160deg, #13275a, #0b1a3a); box-shadow: inset 0 -3px 0 #c8102e; color: #fff; font: 800 .9rem/1 var(--display); }
+
+/* ---- which view shows */
+.js:not(.ux-list) .dir-tools, .js:not(.ux-list) .dir-main, .ux-list .ux { display: none; }
+
+/* ---- list: heading over a photo of the place */
+.ux-list .ux-top { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 236px; padding: calc(var(--header-h) + 4px) var(--edge) 18px; color: #fff; isolation: isolate; overflow: hidden; background: var(--night); }
+.ux-top img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.ux-top::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(8, 18, 42, .45), rgba(8, 18, 42, .25) 35%, rgba(8, 18, 42, .92)); }
+.ux-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 44px; margin-bottom: auto; padding: 0 16px 0 10px; border: 0; border-radius: 999px; background: rgba(8, 18, 42, .74); color: #fff; font: 700 .95rem/1 var(--body); }
+.ux-top :focus-visible { outline-color: #9db8ff; }
+.ux-top h2 { margin: 14px 0 0; font-size: clamp(1.7rem, 8vw, 2rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+.ux-top h2:focus { outline: none; }
+.ux-top p { margin: 5px 0 0; font-size: .97rem; }
+
+/* ---- list: the search box leaves the hero and stays at the top while the list scrolls */
+.ux-list .dir-hero, .ux-list .dir-hero > .wrap, .ux-list .us-help { display: contents; }
+.ux-list .dir-hero-bg, .ux-list .dir-hero h1 { display: none; }
+.ux-list .page-directory .dir-search { position: sticky; top: var(--header-h); z-index: 61; height: 76px; max-width: none; margin: 0; padding: 0 28px 0 32px; border-radius: 0; background: var(--paper); transform: none !important; opacity: 1 !important; }
+.ux-list .dir-search::before { content: ""; position: absolute; inset: 11px var(--edge); z-index: -1; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #858c98; }
+.ux-list .dir-search:focus-within { outline: none; }
+.ux-list .dir-search:focus-within::before { box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 3px rgba(35, 80, 184, .45); }
+.ux-list.ux-q .dir-hero .us-hint { display: block; margin: 0; padding: 0 var(--edge) 10px; color: var(--ink-2); font-size: .92rem; font-weight: 500; }
+
+/* ---- list: the three filters fit the screen; sort and clear sit under them */
+.page-directory .dir-tools { position: static; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.page-directory .dir-tools-inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-block: 0 10px; overflow: visible; border-bottom: 0; }
+.page-directory .dir-filters { display: contents; }
+.dir-f-ic { display: none; }
+.page-directory .dir-f .dd-btn { height: 46px; max-width: none; padding: 0 28px 0 14px; border-width: 1px; border-color: rgba(15, 27, 45, .24); font-size: .9rem; }
+.page-directory .dir-f .dd-chev { right: 9px; }
+.page-directory .dir-f.is-set .dd-chev { color: var(--sun); }
+/* a third of a phone is too narrow for "All university types": the button shows a short label
+   (data-short, directory-phone.js); the full text stays for screen readers and in the list */
+.dir-f .dd-val[data-short] { font-size: 0; }
+.dir-f .dd-val[data-short]::after { content: attr(data-short); content: attr(data-short) / ""; display: block; overflow: hidden; text-overflow: ellipsis; font-size: .92rem; line-height: 1.3; }
+.page-directory .dir-clear { grid-column: 1 / 3; justify-self: start; min-height: 44px; padding: 0 8px 0 0; font-size: .93rem; }
+.page-directory .dir-sort { grid-column: 2 / 4; justify-self: end; font-size: .93rem; }
+.page-directory .dir-clear:not([hidden]) ~ *, .page-directory .dir-filters:has(.dir-clear:not([hidden])) + .dir-sort { grid-column: 3; }
+.page-directory .dir-filters:has(.dir-clear:not([hidden])) + .dir-sort > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.page-directory .dir-sort .dd-btn { height: 44px; border-color: transparent; background: none; }
+
+/* ---- list: rows; the whole row opens the details sheet */
+.page-directory .dir-main { padding: 0 0 36px; }
+.dir-count { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.page-directory .uni-grid { display: block; border-top: 1px solid var(--hair); }
+.page-directory .uni-card { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; grid-template-areas: "crest name heart" "crest subj heart"; gap: 2px 12px; min-height: 74px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; background: none; box-shadow: none; contain-intrinsic-size: auto 80px; }
+.uni-card::before, .uni-card .uni-top, .uni-card .uni-loc, .uni-card .uni-prog, .uni-heart::after { display: none; }
+.uni-card .uni-crest { grid-area: crest; align-self: center; }
+.page-directory .uni-card h3 { grid-area: name; align-self: end; margin: 0; font-weight: 650; font-size: 1.02rem; line-height: 1.28; letter-spacing: -.005em; }
+.page-directory .uni-card .uni-subj { grid-area: subj; align-self: start; margin: 0; font-size: .9rem; line-height: 1.4; color: var(--ink-2); }
+.page-directory .uni-heart { grid-area: heart; position: relative; top: auto; right: auto; align-self: center; }
+.page-directory .uni-heart .icon { animation: none !important; }
+.uni-card .uni-more-btn { position: absolute; inset: 0; margin: 0; color: transparent; font-size: 0; }
+.uni-card .uni-more-btn .icon { display: none; }
+.uni-card .uni-more-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.uni-card:active { background: rgba(15, 27, 45, .05); }
+.page-directory .dir-more { margin-top: 18px; gap: 0; }
+.page-directory .dir-more .btn { width: 100%; margin: 10px 0 0; }
+.page-directory .dir-empty { padding: 40px 0; }
+
+@media (max-width: 359px) {
+  .page-directory .sl-tray .sl-word { display: none; }
+  .page-directory .dir-f .dd-btn { padding: 0 22px 0 10px; }
+  .dir-f .dd-val[data-short]::after { font-size: .84rem; }
+  .page-directory .dir-f .dd-chev { right: 5px; }
+}

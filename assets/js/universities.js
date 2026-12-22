@@ -43,6 +43,14 @@
 
   function nationOf(u) { var p = String(u.location || '').split(','); return p[p.length - 1].trim(); }
   function cityOf(u) { return String(u.location || '').split(',')[0].trim(); }
+  /* the short letters in a university's crest, as on the home page */
+  var CREST = { imperial: 'IC', lse: 'LSE', ucl: 'UCL', kcl: 'KCL' };
+  function crest(u) {
+    if (CREST[u.id]) return CREST[u.id];
+    var words = u.name.replace(/^The\s+/, '').replace(/^University of (?:the )?/, '').replace(/['\u2019]s\b/g, '').split(/[^A-Za-z\u00c0-\u017f]+/)
+      .filter(function (w) { return /^[A-Z]/.test(w) && w !== 'University'; });
+    return words.map(function (w) { return w.charAt(0); }).join('').slice(0, 3) || 'U';
+  }
   function coursesOf(u) {
     if (u._courses && u._coursesFor === u.programs) return u._courses;
     var hay = String(u.programs || '');
@@ -125,12 +133,16 @@
       var el = document.createElement('article');
       el.className = 'uni-card';
       el.setAttribute('data-flip-id', u.id);
+      var subj = [cityOf(u)].concat(String(u.programs || '').split(',').slice(0, 2).map(function (p) { return p.trim(); })).filter(Boolean).join(' \u00b7 ');
+      // crest and .uni-subj show in the phone list only (directory-phone.css)
       el.innerHTML =
+        '<span class="uni-crest" aria-hidden="true">' + esc(crest(u)) + '</span>' +
         '<div class="uni-top"><span class="uni-type ' + (TYPE_CLASS[u.type] || '') + '">' + esc(u.type) + '</span></div>' +
         '<h3>' + esc(u.name) + '</h3>' +
         '<p class="uni-loc"><svg class="icon icon-sm"><use href="#i-pin"/></svg>' + esc(u.location) + '</p>' +
         (u.programs ? '<p class="uni-prog"><b>Known for:</b> ' + esc(u.programs) + '</p>' : '') +
-        '<button class="uni-more-btn" type="button">View details<svg class="icon icon-sm"><use href="#i-arrow"/></svg></button>' +
+        '<p class="uni-subj">' + esc(subj) + '</p>' +
+        '<button class="uni-more-btn" type="button" aria-label="View details, ' + esc(u.name) + '">View details<svg class="icon icon-sm"><use href="#i-arrow"/></svg></button>' +
         '<button class="uni-heart" type="button" aria-pressed="false" aria-label="Shortlist ' + esc(u.name) + '"><svg class="icon icon-sm"><use href="#i-heart"/></svg></button>';
       var heart = $('.uni-heart', el);
       el._uni = u.name;
@@ -242,6 +254,7 @@
       progress.textContent = 'Showing ' + vis.length + ' of ' + list.length;
       more.hidden = vis.length >= list.length;
       empty.hidden = list.length > 0;
+      if (window.TC_dir && window.TC_dir.onRender) window.TC_dir.onRender(state, list.length);
       if (fresh.length && G && !TC.reduce) {
         G.killTweensOf(fresh);
         G.fromTo(fresh, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.025, ease: 'expo.out', clearProps: 'transform,opacity' });
@@ -304,6 +317,20 @@
       render('swap');
     });
 
+    // for the phone layout (directory-phone.js): set several filters at once
+    window.TC_dir = {
+      courses: COURSES, coursesOf: coursesOf, nationOf: nationOf, cityOf: cityOf, crest: crest, onRender: null,
+      data: function () { return data; },
+      state: function () { return { q: state.q, course: state.course, area: state.area, type: state.type }; },
+      set: function (f) {
+        clearTimeout(t);
+        state.q = f.q || ''; qInput.value = state.q; state.sortPicked = false; state.shown = PAGE;
+        Object.keys(fSels).forEach(function (k) { state[k] = f[k] || 'all'; fSels[k].value = state[k]; });
+        paintFilters();
+        render('swap');
+      }
+    };
+
     // ?q=… deep link (e.g. from the home page map)
     try { var q0 = new URLSearchParams(location.search).get('q'); if (q0) { qInput.value = q0; state.q = q0; } } catch (e) { /* old browser */ }
 
@@ -323,7 +350,8 @@
     // Hero background drifts slowly.
     if (TC.hasGsap && !TC.reduce && window.ScrollTrigger) {
       G.fromTo('[data-dir-bg]', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.dir-hero', start: 'top top', end: 'bottom top', scrub: true } });
-      G.from('.dir-hero .wrap > *', { y: 30, opacity: 0, stagger: 0.08, duration: 1, ease: 'expo.out', delay: 0.1 });
+      // not on phones: the search box there moves between two views (directory-phone.js)
+      if (window.innerWidth > 759) G.from('.dir-hero .wrap > *', { y: 30, opacity: 0, stagger: 0.08, duration: 1, ease: 'expo.out', delay: 0.1 });
     }
 
     stats();

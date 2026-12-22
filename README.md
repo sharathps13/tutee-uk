@@ -61,7 +61,7 @@ The home page has two versions, chosen by the visitor's country:
 
 ## Phone layouts (December 2026)
 
-Chosen by the client from three options per section. Only these five parts were redesigned; every
+Chosen by the client from three options per section. Only these parts were redesigned; every
 other section keeps its earlier phone layout on purpose.
 
 | Part | Layout | Where |
@@ -70,6 +70,7 @@ other section keeps its earlier phone layout on purpose.
 | Why the UK | nation tabs, photo, three fact rows | `mobile.css` |
 | Universities | region chips and a clean list; the whole row opens the details sheet | `mobile.css`, `atlas.js` "Universities on phones" |
 | Student reviews | one large postcard, chosen by name or swipe; nothing moves by itself | `mobile.css`, `landing.js` `initReviewStage` |
+| University page | option B "Explore by place": photo hero, nations, swipe rows and courses first; a tap or a search opens the list | `directory-phone.css`, `directory-phone.js` |
 | Footer (all pages) | call and WhatsApp, 14 countries in two columns, then four folds | `tc-footer.css` "Phones", `assets/js/footer.js` |
 
 - `mobile.css` loads with `media="(max-width: 759px)"`, so it cannot change larger screens.
@@ -77,7 +78,11 @@ other section keeps its earlier phone layout on purpose.
 - UK study news is live only (`/api/news`); `NEGATIVE` in `netlify/functions/news.mjs` drops bad-news
   stories. `assets/data/news.json` is no longer read by the page.
 - `footer.js` also puts the footer columns in the order the phone shows them, for screen readers.
-- `tools/dev/mobile-options/` is the page of options the client chose from. It is not served online.
+- University page: `directory-phone.css` also loads only on phones. `.ux-list` on `<html>` switches from
+  explore to the list; the list is still drawn by `universities.js` (through `window.TC_dir`), and the
+  phone's Back button returns to explore. `?q=` links open the list directly.
+- `tools/dev/mobile-options/` and `tools/dev/university-options/` are the pages of options the client
+  chose from. They are not served online.
 
 ## "The Atlas": superseded 3D version (15 October 2026)
 

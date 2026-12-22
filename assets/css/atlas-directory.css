@@ -27,6 +27,8 @@
   --focus: #2350b8;
 }
 body { background: var(--paper); }
+/* parts of the phone layout (directory-phone.css), hidden on larger screens */
+@media (min-width: 760px) { .ux, .ux-top, .ux-narrow, .uni-crest, .uni-subj { display: none; } }
 :focus-visible { outline-color: var(--focus); }
 .dir-hero :focus-visible, .site-footer :focus-visible, .menu :focus-visible { outline-color: #9db8ff; }
 ::selection { background: var(--maroon); color: #fff; }
