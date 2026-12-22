@@ -27,12 +27,13 @@
 # ------------------------------------------------- India / UAE by country
 # The home page has two versions: index.html for India and every other country,
 # and uae.html (served at /uae) for the UAE. Order matters: first match wins.
-#   1. /?region=in is the header's "IND" link: always the India page, so someone
-#      in the UAE can open it.
-#   2. a visitor in the UAE who opens / goes to /uae (utm tags are kept).
-# flag.js stores a picked version in the nf_country cookie, which Netlify reads
-# before its own country lookup. /uae itself is never redirected, so search
-# engines (which mostly visit from the US) can read it.
+#   1. /?region=in is the "See our India page" link: always the India page.
+#   2. a visitor in the UAE (any emirate) who opens / goes to /uae (utm tags are kept).
+#   3. a visitor in India who opens /uae goes to /.
+# The "See our UAE / India page" links set the nf_country cookie for two hours
+# (flag.js), which Netlify reads before its own country lookup. Other countries
+# can open /uae directly: search engines mostly visit from the US and must be
+# able to read it, or the UAE page would drop out of search results.
 [[redirects]]
   from = "/"
   to = "/index.html"
@@ -46,6 +47,20 @@
   status = 302
   force = true
   conditions = {Country = ["AE"]}
+
+[[redirects]]
+  from = "/uae"
+  to = "/"
+  status = 302
+  force = true
+  conditions = {Country = ["IN"]}
+
+[[redirects]]
+  from = "/uae.html"
+  to = "/"
+  status = 302
+  force = true
+  conditions = {Country = ["IN"]}
 
 # ------------------------------------------------- repository files: 404
 # publish = "." deploys the whole repository, so the notes, tooling and local
@@ -146,7 +161,7 @@
       default-src 'self'; \
       script-src 'self' https://www.googletagmanager.com; \
       style-src 'self' 'unsafe-inline'; \
-      img-src 'self' data: https://flagcdn.com https://i.guim.co.uk https://ichef.bbci.co.uk https://thepienews.b-cdn.net https://monitor.icef.com https://*.google-analytics.com https://www.googletagmanager.com; \
+      img-src 'self' data: https://flagcdn.com https://*.google-analytics.com https://www.googletagmanager.com; \
       font-src 'self'; \
       connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; \
       form-action 'self'; \

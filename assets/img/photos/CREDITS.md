@@ -95,3 +95,11 @@ screen.
 - **Licence:** CC BY-SA 2.0 — https://creativecommons.org/licenses/by-sa/2.0/
 - **Attribution:** in the footer credit line (`Heathrow Terminal 5 arrivals © Mr Ignavy (CC BY-SA 2.0)`).
 - **Files:** the 1920px Commons rendition, cropped to the card's 760:880 portrait and resized to 760 and 400px WebP (25 Nov 2026). The cropped copies are shared under the same CC BY-SA 2.0 licence. Replaces an earlier photo that did not show arriving in the UK.
+
+---
+
+## News card photos (`#uk-news`): `assets/img/news/*`
+
+480px copies (resized only) of photos listed above: `westminster` (parliament), `library`
+(team-working), `edinburgh`, `city` (uk-city), `cardiff`, `notting-hill` (family) and `belfast`. Same
+authors, licences and footer credits. Publishers' own news pictures are not used, for copyright reasons.

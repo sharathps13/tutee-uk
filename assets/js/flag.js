@@ -98,17 +98,37 @@
   var home = region === 'ae' ? './uae.html' : './index.html';
   window.TC_region = function () { return region; };
   window.TC_home = home;
-  // The header's IND / UAE links: Netlify reads the nf_country cookie before its
-  // own country lookup, so a visitor who picks a version keeps it next time.
-  document.addEventListener('click', function (e) {
+  // The visitor's country picks the page (netlify.toml). The "See our UAE / India
+  // page" links in the menu and footer override it for two hours: Netlify reads
+  // the nf_country cookie before its own country lookup.
+  function pick(e) {
     var l = e.target && e.target.closest && e.target.closest('[data-region-link]');
     if (!l) return;
-    var r = l.getAttribute('data-region-link');
-    document.cookie = 'nf_country=' + (r === 'ae' ? 'AE' : 'IN') + ';path=/;max-age=15552000;SameSite=Lax';
-  }, true);
+    document.cookie = 'nf_country=' + (l.getAttribute('data-region-link') === 'ae' ? 'AE' : 'IN') + ';path=/;max-age=7200;SameSite=Lax';
+  }
+  document.addEventListener('click', pick, true);
+  document.addEventListener('auxclick', pick, true);
+  // the old header switch stored a choice for six months: forget it, once
+  try {
+    if (!localStorage.getItem('tc_geo')) {
+      localStorage.setItem('tc_geo', '1');
+      document.cookie = 'nf_country=;path=/;max-age=0;SameSite=Lax';
+    }
+  } catch (e) { /* private mode */ }
   if (shared && region === 'ae') document.addEventListener('DOMContentLoaded', function () {
     var back = document.querySelectorAll('a[href^="./index.html"]');
     for (var i = 0; i < back.length; i++) back[i].setAttribute('href', back[i].getAttribute('href').replace('./index.html', home));
+    // call and WhatsApp buttons that are not marked for one region (header, dock)
+    var talk = document.querySelectorAll('a[href*="917358364959"]');
+    for (i = 0; i < talk.length; i++) {
+      var a = talk[i];
+      if (a.closest('[data-only]')) continue;
+      a.setAttribute('href', a.getAttribute('href').replace('917358364959', '971553799068'));
+      var name = a.getAttribute('aria-label');
+      if (name) a.setAttribute('aria-label', name.replace('Chennai office', 'UAE team').replace('+91 73583 64959', '+971 55 379 9068'));
+      var w = document.createTreeWalker(a, 4), t;
+      while ((t = w.nextNode())) if (t.data.indexOf('+91 73583 64959') > -1) t.data = t.data.replace('+91 73583 64959', '+971 55 379 9068');
+    }
   });
 
   // The floating dock (Tutee AI, WhatsApp) stays out of the hero: hidden from

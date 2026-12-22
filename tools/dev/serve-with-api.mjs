@@ -103,6 +103,11 @@ http.createServer(async (req, res) => {
     const c = (/(?:^|;\s*)nf_country=(\w+)/.exec(req.headers.cookie || '') || [])[1] || url.searchParams.get('mock_country') || process.env.MOCK_COUNTRY || 'IN';
     if (c.toUpperCase() === 'AE') { url.searchParams.delete('mock_country'); res.writeHead(302, { Location: '/uae' + url.search }); res.end(); return; }
   }
+  // India opening the UAE page: only when a country is given, so /uae.html still opens in tests
+  if (/^\/uae(\.html)?$/.test(url.pathname)) {
+    const c = (/(?:^|;\s*)nf_country=(\w+)/.exec(req.headers.cookie || '') || [])[1] || url.searchParams.get('mock_country') || process.env.MOCK_COUNTRY || '';
+    if (c.toUpperCase() === 'IN') { url.searchParams.delete('mock_country'); res.writeHead(302, { Location: '/' + url.search }); res.end(); return; }
+  }
   if (/^\/(uae|universities)$/.test(url.pathname)) url.pathname += '.html';   // Netlify's pretty URLs
   let p = path.join(ROOT, decodeURIComponent(url.pathname));
   if (!p.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }

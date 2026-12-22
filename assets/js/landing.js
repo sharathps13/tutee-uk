@@ -2414,7 +2414,7 @@
    *  (fees, scores, deadlines…) it answers what the page says and adds that
    *  an advisor confirms the exact details. It never asks for personal data.
    * ================================================================= */
-  var WA_URL = 'https://wa.me/917358364959';
+  var WA_URL = UAE ? 'https://wa.me/971553799068' : 'https://wa.me/917358364959';
   var WELCOME = "Hi! 👋 I'm **Tutee AI**.\n\nAsk me anything about this page — studying in the UK, the Student visa, the Graduate Route, scholarships and loans, universities, bringing your family, or how Tutee Connect helps.\n\nWant a counsellor to call you? Type **Request a callback**.";
   var STOP = ('a an the and or but if of to in on at for with by from is are was were be been am do does did can could would should will shall may might ' +
     'i me my we our you your it its this that these those there here what which who whom how when where whats hows tell about please ' +
@@ -2509,7 +2509,7 @@
         : 'Our **Chennai** office is on the 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**.')
         + '\n\nBook a free consultation and we\'ll arrange a meeting.' },
     { id: 'about', k: 'tutee connect company who are you about experience students guided trust helped many help', sec: '#welcome',
-      a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: one expert team from your first consultation to settlement, with your counsellors in **' + (UAE ? 'Dubai' : 'Chennai') + '**.' },
+      a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: one expert team from your first consultation to settlement, with your counsellors in **' + (UAE ? 'Dubai** for students across all seven emirates.' : 'Chennai**.') },
     { id: 'reviews', k: 'review reviews testimonial stories feedback experience students say genuine', sec: '#contact',
       a: 'We’re still collecting verified reviews from our students, and we’ll only publish ones they’ve agreed to share. Until then, book a **free consultation** and judge the advice for yourself.' },
     { id: 'skilled', k: 'skilled worker visa sponsor sponsorship employer work permit', sec: '#relocate',
@@ -3483,17 +3483,23 @@
       return rtf.format(-Math.round(s / 86400), 'day');
     }
     function el(tagName, cls, txt) { var e = document.createElement(tagName); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+    // our own licensed UK photos, one per card (credits: footer and
+    // assets/img/photos/CREDITS.md); publishers' pictures are never used,
+    // nor a recognisable university, which could look tied to a bad story
+    var PHOTOS = ['westminster', 'library', 'edinburgh', 'city', 'cardiff', 'notting-hill', 'belfast', 'edinburgh'];
     function render(items) {
       list.textContent = '';
-      items.slice(0, 8).forEach(function (n) {
+      // a short list is repeated so the moving strip has no gap in it
+      var real = items.slice(0, 8), run = real.slice();
+      while (run.length < 5) run = run.concat(real);
+      run.forEach(function (n, i) {
         if (!/^https:\/\//.test(n.link)) return;
         var a = el('a', 'news-card'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
         var fig = el('span', 'news-img'), img = document.createElement('img');
         // built ~800px before the strip scrolls in, so fetch + decode right away
         // (decoding at first paint caused a visible hitch)
-        img.src = n.image; img.alt = ''; img.decoding = 'async'; img.width = 240; img.height = 200;
+        img.src = './assets/img/news/' + PHOTOS[i % PHOTOS.length] + '.webp'; img.alt = ''; img.decoding = 'async'; img.width = 240; img.height = 200;
         if (img.decode) img.decode().catch(function () {});
-        img.referrerPolicy = 'no-referrer';
         img.addEventListener('error', function () { fig.classList.add('is-broken'); });
         fig.appendChild(img);
         var body = el('span', 'news-body');
@@ -3503,6 +3509,7 @@
         if (n.summary) body.appendChild(el('span', 'news-sum', n.summary));
         a.appendChild(fig); a.appendChild(body);
         a.setAttribute('aria-label', n.title + ' — ' + n.source + ' (opens in a new tab)');
+        if (i >= real.length) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
         list.appendChild(a);
       });
       // ticker: a hidden second copy makes the right-to-left loop seamless
@@ -3513,8 +3520,7 @@
       sec.classList.add('is-ticking');
       list.removeAttribute('aria-busy');
     }
-    // live feed first; the bundled snapshot (tools/refresh-news.mjs) if the
-    // function isn't there (local preview) or has nothing
+    // the live feed only: with nothing live to show, the strip hides itself
     function get(url) {
       return fetch(url, { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -3524,9 +3530,8 @@
     function load() {
       if (done) return; done = true;
       get('/api/news')
-        .then(function (j) { return j || get('./assets/data/news.json'); })
         .then(function (j) {
-          var items = j && j.items ? j.items.filter(function (n) { return n.title && n.link && n.image; }) : [];
+          var items = j && j.items ? j.items.filter(function (n) { return n.title && n.link; }) : [];
           if (!items.length) { sec.hidden = true; if (hasGsap) idle(function () { ScrollTrigger.refresh(); }); return; }
           var h0 = sec.offsetHeight;
           render(items);

@@ -45,14 +45,15 @@ The home page has two versions, chosen by the visitor's country:
 | Address | File | Who sees it |
 |---|---|---|
 | `/` | `index.html` | India and every other country |
-| `/uae` | `uae.html` | visitors in the UAE (a 302 from `/`), and anyone who picks UAE in the header |
+| `/uae` | `uae.html` | visitors in the UAE (a 302 from `/`), and anyone who follows "See our UAE page" |
 
 - **Editing:** change `index.html`, then run `node scripts/build-uae.mjs`. It writes `uae.html` from
   `index.html` and the list of UAE wordings in that script. Never edit `uae.html` by hand. If a
   sentence that has a UAE wording was changed, the script stops and names it. `--check` only reports
   whether `uae.html` is up to date. After `scripts/build-static-html.mjs`, run this script as well.
-- **Routing:** the "India / UAE by country" rules in `netlify.toml`. The header's IND / UAE links
-  store the choice in the `nf_country` cookie (`flag.js`), which Netlify reads before its own lookup.
+- **Routing:** the "India / UAE by country" rules in `netlify.toml`. UAE visitors get
+  `/uae`, everyone else `/`; India visitors who open `/uae` are sent to `/`. There is no header switch.
+  The menu and footer text links override this for two hours (`nf_country` cookie, `flag.js`).
 - **Shared pages:** `universities.html` serves both. `flag.js` sets `<html data-region>` from the
   version last seen; footer rows marked `data-only="in|ae"` follow it, and links go back to that home page.
 - **Script text:** `landing.js` uses its `UAE` flag for the details sheet, Tutee AI and the page to return to.
@@ -72,6 +73,9 @@ other section keeps its earlier phone layout on purpose.
 | Footer (all pages) | call and WhatsApp, 14 countries in two columns, then four folds | `tc-footer.css` "Phones", `assets/js/footer.js` |
 
 - `mobile.css` loads with `media="(max-width: 759px)"`, so it cannot change larger screens.
+- Why the UK and Settle in the UK are sized to fit one phone screen (`mobile.css`, last block).
+- UK study news is live only (`/api/news`); `NEGATIVE` in `netlify/functions/news.mjs` drops bad-news
+  stories. `assets/data/news.json` is no longer read by the page.
 - `footer.js` also puts the footer columns in the order the phone shows them, for screen readers.
 - `tools/dev/mobile-options/` is the page of options the client chose from. It is not served online.
 

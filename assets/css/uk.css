@@ -31,13 +31,10 @@ html{scroll-padding-top: calc(var(--header-h) + 12px);}
 .main-nav a{padding: 10px 12px; border-radius: 8px; font-weight: 600; font-size: .95rem; color: var(--ink-2); text-decoration: none; transition: background-color .2s, color .2s;}
 .main-nav a:hover{background: var(--chalk-2); color: var(--ink);}
 .main-nav a.is-here{color: var(--red-2);}
-.head-phone{display: inline-flex; align-items: center; gap: 6px; padding: 8px 6px; font-weight: 700; font-size: .92rem; color: var(--ink); text-decoration: none;}
-.head-phone:hover{color: var(--red-2);}
 .menu-btn{width: 44px; padding: 0; justify-content: center;}
 @media (min-width: 1180px){.menu-btn{display: none;}}
 @media (max-width: 1179px){.main-nav{display: none;}
 .head-actions{margin-left: auto;}}
-@media (max-width: 1360px){.head-phone span{position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);}}
 .uk-unis{background: var(--grain), linear-gradient(180deg, var(--chalk-2), var(--chalk));}
 .uk-settle .family{border-radius: 20px;}
 .uk-stories{background: var(--grain), linear-gradient(180deg, var(--chalk), var(--chalk-2));}
@@ -63,7 +60,7 @@ html{scroll-padding-top: calc(var(--header-h) + 12px);}
 @media (min-width: 760px){.dock-cta{display: none;}}
 @media (max-width: 1099px){.uk-quote-grid{columns: 2;}}
 @media (max-width: 759px){:root{--header-h: 64px;}
-.head-actions .btn-red,.head-phone{display: none;}
+.head-actions .btn-red{display: none;}
 .uk-strip-in{flex-direction: column; align-items: flex-start; gap: 8px;}
 .uk-strip-list{height: auto; max-height: 3.2em;}
 .uk-head-split{grid-template-columns: minmax(0, 1fr);}
@@ -224,7 +221,7 @@ html:not(.motion) .fx-sweep,html:not(.motion) .fx-clock{display: none;}
 .page-uk .site-header:not(.is-solid) .brand::before{content: ""; position: absolute; inset: 1px 1px 50% 1px; z-index: -1; border-radius: 13px 13px 40% 40% / 13px 13px 12px 12px; background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); pointer-events: none;}
 .page-uk .site-header:not(.is-solid) .brand img{filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6));}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){.page-uk .site-header:not(.is-solid) .brand{background: rgba(248, 247, 243, .92);}}
-.page-uk .site-header:not(.is-solid) .main-nav a,.page-uk .site-header:not(.is-solid) .head-phone{color: rgba(255, 255, 255, .92);}
+.page-uk .site-header:not(.is-solid) .main-nav a{color: rgba(255, 255, 255, .92);}
 .page-uk .site-header:not(.is-solid) .main-nav a:hover{background: rgba(255, 255, 255, .12); color: #fff;}
 .page-uk .site-header:not(.is-solid) .menu-btn{color: #fff; background: rgba(8, 18, 42, .35); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4);}
 .site-header .brand{transition: background-color .3s, padding .3s, box-shadow .3s;}
@@ -3285,25 +3282,6 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
    Correction list (Dec 2026)
    ================================================================== */
 
-/* Header: India / UAE region switch. Two links, one per version of the page
-   (index.html, uae.html); the version being read is marked aria-current. */
-.head-call{display: inline-flex; align-items: center; gap: 4px;}
-.hc-seg{display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(15, 27, 45, .06); box-shadow: inset 0 0 0 1px var(--rule);}
-.hc-seg a{display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 28px; padding: 0 9px; border-radius: 999px; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: var(--ink-2); text-decoration: none; transition: background-color .2s, color .2s;}
-.hc-seg a:hover{color: var(--ink);}
-.hc-seg a[aria-current="true"]{background: var(--ink); color: #fff;}
-.page-uk .site-header:not(.is-solid) .hc-seg{background: rgba(8, 18, 42, .3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);}
-.page-uk .site-header:not(.is-solid) .hc-seg a{color: rgba(255, 255, 255, .88);}
-.page-uk .site-header:not(.is-solid) .hc-seg a[aria-current="true"]{background: #fff; color: var(--ink);}
-/* tablets have room for the number (the nav is in the menu) */
-@media (min-width: 760px) and (max-width: 1179px){.head-phone span{position: static; width: auto; height: auto; overflow: visible; clip: auto;}}
-/* phones: the switch and a call icon sit beside the menu button */
-@media (max-width: 759px){
-  .head-call .head-phone{display: inline-flex; width: 40px; height: 40px; justify-content: center; padding: 0;}
-  .head-call .head-phone span{position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);}
-  .hc-seg a{min-width: 36px; padding: 0 7px;}
-}
-
 /* Why the UK: the part-time work card (replaces "Four nations") */
 .wy-work{display: grid; gap: 8px; margin-top: auto; padding-top: 12px; list-style: none;}
 .wy-work li{display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: .76rem; font-weight: 700; color: var(--ink-2);}
@@ -3348,10 +3326,16 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 .site-footer .fnext-steps li > span:last-child{font-size: .86rem; line-height: 1.45; color: var(--tf-body);}
 @media (max-width: 960px){.site-footer .fnext{grid-template-columns: minmax(0, 1fr);}}
 @media (max-width: 640px){.site-footer .fnext{padding: 22px 18px; border-radius: 20px;}
-.site-footer .fnext-steps{grid-template-columns: minmax(0, 1fr); gap: 10px;}
-.site-footer .fnext-steps li{grid-template-columns: 38px minmax(0, 1fr); column-gap: 12px; padding: 14px;}
-.site-footer .fnext-ic{grid-row: 1 / span 2; margin: 0;}
-.site-footer .fnext-steps li:not(:last-child)::after{display: none;}}
+/* one plain list, the icons joined by a line: no boxes inside the card, so the text gets the width */
+.site-footer .fnext{gap: 18px;}
+.site-footer .fnext-steps{grid-template-columns: minmax(0, 1fr); gap: 0;}
+.site-footer .fnext-steps li{grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; gap: 3px 14px; padding: 0 0 20px; border-radius: 0; background: none; box-shadow: none;}
+.site-footer .fnext-steps li:last-child{padding-bottom: 0;}
+.site-footer .fnext-ic{grid-row: 1 / span 2; width: 40px; height: 40px; margin: 0;}
+.site-footer .fnext-n{top: 2px; right: 0;}
+.site-footer .fnext-steps b{padding-right: 32px; font-size: 1.05rem;}
+.site-footer .fnext-steps li > span:last-child{font-size: .95rem; line-height: 1.5;}
+.site-footer .fnext-steps li:not(:last-child)::after{top: 46px; bottom: 6px; left: 19px; right: auto; width: 2px; height: auto; border: 0; border-radius: 2px; background: var(--tf-red); opacity: .22; transform: none;}}
 
 /* University details sheet: entry from India & the UAE, and the
    "Shortlist this university" button (same rules in atlas-directory.css) */
@@ -3405,3 +3389,9 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 @media (max-width: 359px){.page-uk .site-header .brand.brand--swap{--h: 54px; --mk: 42px; --lh: 50px; --lw: 123px; --wide: 151px;}}
 @media (prefers-reduced-motion: reduce){
   .page-uk .site-header .brand--swap .brand-plate,.page-uk .site-header .brand--swap .brand-plate::before,.page-uk .site-header .brand.brand--swap .brand-mark,.page-uk .site-header .brand--swap .brand-word{transition-duration: .01s !important; transition-delay: 0s !important;}}
+/* Dec 2026: funding and How it works are both navy, so a band of the page's
+   beige sits between them and each reads as its own section. */
+.uk-funding + #journey.uk-dark,.motion .uk-funding + #journey.uk-dark{border-top: 14px solid var(--chalk);}
+/* the country line in the menu */
+.menu-region{margin: 18px 0 0; font-size: 1rem; color: var(--on-night-2);}
+.menu-region a{display: inline-flex; align-items: center; min-height: 44px; color: var(--on-night); font-weight: 700; text-underline-offset: 3px;}

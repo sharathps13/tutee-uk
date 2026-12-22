@@ -1055,23 +1055,6 @@ tcAtlasStep(function () {
     if (!short) return;
     var box = backs[i].querySelector('.ft-a'); box.innerHTML = '';
     var p = document.createElement('p'); p.textContent = short; box.appendChild(p);
-    // the short answer keeps the official sources the full answer links to
-    var seen = {}, srcs = Array.prototype.filter.call(it.querySelectorAll('.faq-a a[href^="https://"]'), function (a) {
-      var h = a.hostname.replace(/^www\./, '');
-      if (seen[h]) return false; seen[h] = 1; return true;
-    });
-    if (!srcs.length) return;
-    var sp = document.createElement('p'); sp.className = 'ft-src'; sp.appendChild(document.createTextNode('Source: '));
-    srcs.forEach(function (a, k) {
-      var l = document.createElement('a'); l.href = a.href; l.target = '_blank'; l.rel = 'noopener';
-      l.textContent = a.hostname.replace(/^www\./, '') === 'gov.uk' ? 'GOV.UK' : a.hostname.replace(/^www\./, '') === 'ucas.com' ? 'UCAS' : a.hostname;
-      if (k) sp.appendChild(document.createTextNode(', '));
-      sp.appendChild(l);
-    });
-    // the date the sources were checked, as written in the full answer
-    var when = /checked ([A-Z][a-z]+ \d{4})/.exec(it.querySelector('.faq-a').textContent);
-    if (when) sp.appendChild(document.createTextNode(' (checked ' + when[1] + ')'));
-    box.appendChild(sp);
   });
   // Phones show the questions as stacked strips instead: exactly one strip is
   // open at a time (the first to begin with) and opening another closes it.
@@ -1161,9 +1144,9 @@ tcAtlasStep(function () {
     var dubai = sel.value === '+971';
     Array.prototype.forEach.call(froms, function (from) {
       from.querySelector('img').src = 'https://flagcdn.com/' + (dubai ? 'ae' : 'in') + '.svg';
-      from.querySelector('b').textContent = dubai ? 'Dubai' : 'India';
+      from.querySelector('b').textContent = dubai ? 'UAE' : 'India';
     });
-    if (sr) sr.textContent = 'From ' + (dubai ? 'Dubai' : 'India') + ' to the United Kingdom';
+    if (sr) sr.textContent = 'From ' + (dubai ? 'the UAE' : 'India') + ' to the United Kingdom';
   }
   sel.addEventListener('change', paint); paint();
 });
