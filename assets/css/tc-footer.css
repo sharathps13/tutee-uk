@@ -66,23 +66,62 @@
 .tcf a:focus-visible{outline:2px solid var(--tcf-accent);outline-offset:2px;border-radius:6px}
 /* Tablet */
 @media (max-width:1000px){.tcf-cols{grid-template-columns:1fr 1fr;gap:32px}}
-/* Phones: one left edge, compact */
-@media (max-width:640px){
+/* Phone-only wording, the call / WhatsApp buttons and hidden-text helper */
+.tcf-sm,.tcf-quick{display:none}
+.tcf-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Phones (Dec 2026, the client's choice): call and WhatsApp first, then the 14
+   countries in two columns; Explore, the office, About and the photo credits
+   fold away under their headings (footer.js adds the buttons) */
+@media (max-width:759px){
   .tcf-wrap{padding:0 18px}
-  .tcf-cta{display:grid;gap:14px;padding:22px 0 24px}
-  .tcf-cta h3{font-size:24px}
-  .tcf-btn{width:100%;min-height:52px}
-  .tcf-cols{grid-template-columns:1fr;gap:28px;padding:24px 0 26px}
+  .tcf .tcf-cta{display:block;padding:28px 0 0;border-bottom:0}
+  .tcf .tcf-cta h3{font-size:28px}
+  .tcf-cta p{font-size:16px}
+  .tcf .tcf-btn,.tcf-lg{display:none}
+  .tcf-sm{display:inline}
+  .tcf-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .tcf-quick a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:12px;background:var(--tcf-accent);color:#fff;font-size:17px;font-weight:700}
+  .tcf-quick a.wa{background:#0f6b3c}
+  .tcf-quick svg{flex:none;width:22px;height:22px}
+  .tcf .tcf-cols{display:flex;flex-direction:column;gap:0;padding:26px 0 0}
+  .tcf-world{order:-1;margin-bottom:22px}
+  .tcf-brand{order:3}
+  .tcf .tcf-h{display:block;margin:0 0 12px!important;padding:0;border:0;font-size:17px;line-height:1.3;letter-spacing:0;text-transform:none;color:var(--tcf-ink)}
+  .tcf .tcf-h .tcf-hi{display:none}
+  .tcf-dest{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tcf-dest>*{display:flex;gap:10px;min-height:48px;padding:0 12px;border-radius:12px;box-shadow:none;font-size:16px;font-weight:600}
+  .tcf-dest>.on{background:var(--tcf-ink);border-color:var(--tcf-ink);color:#fff}
+  .tcf-dest img{width:22px;height:22px}
+  /* folds */
+  .tcf [data-fold]{border-top:1px solid var(--tcf-line);padding:18px 0}
+  .tcf .is-fold{padding:0}
+  .tcf .is-fold>.tcf-h{margin:0!important}
+  .tcf .is-fold:not(.is-open)>:not(.tcf-h){display:none}
+  .tcf .is-fold.is-open{padding-bottom:18px}
+  .tcf-fold{display:flex;align-items:center;width:100%;min-height:58px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .tcf-fold::after{content:"";flex:none;margin:-4px 5px 0 auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+  .is-open>.tcf-h .tcf-fold::after{margin-top:6px;transform:rotate(225deg)}
+  .tcf-fold:focus-visible{outline:2px solid var(--tcf-accent);outline-offset:2px;border-radius:6px}
+  .tcf-nav a{min-height:48px;font-size:16px}
+  .tcf-brand p{margin-top:14px;font-size:16px;max-width:none}
   .tcf-brand img{height:64px}
-  .tcf-brand p{font-size:14.5px;max-width:none}
-  .tcf-stats>div{padding:0 10px}
-  .tcf-stats b{font-size:16px}
-  .tcf-stats span{font-size:11px}
-  .tcf-dest{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tcf-dest>*{min-height:34px;padding:4px 8px 4px 5px;font-size:12px}
-  .tcf-bottom .row{display:grid}
-  .tcf-legal a{margin:0 14px 0 0}
+  .tcf-stats{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch}
+  .tcf-stats>div{padding:0 0 0 12px}
+  .tcf-stats b{font-size:16px;white-space:normal}
+  .tcf-stats span{font-size:13px;white-space:normal}
+  .tcf-contact li:not(.tcf-note){min-height:56px}
+  .tcf-tx small{font-size:13px;letter-spacing:0;text-transform:none}
+  .tcf-tx a,.tcf-tx>span{font-size:16px;line-height:1.4}
+  .tcf-tx a{display:inline-flex;align-items:center;min-height:30px}
+  .tcf-note{font-size:14px}
+  .tcf-bottom{gap:12px;padding:0 0 26px;font-size:14px}
+  .tcf-bottom .tcf-credit{order:-1;border-bottom:1px solid var(--tcf-line)}
+  .tcf-bottom .row{display:grid;gap:10px;padding-top:6px}
+  .tcf-bottom p{font-size:13px}
+  .tcf .tcf-legal{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:2px}
+  .tcf-legal a{display:inline-flex;align-items:center;min-height:44px;margin:0}
 }
+@media (max-width:359px){.tcf-dest>*{gap:8px;padding:0 8px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tcf *{transition:none!important}}
 
 /* UK theme: UK red on the site's cool light-grey footer, navy ink, Quicksand body and Fraunces heading
@@ -94,4 +133,5 @@
 .tcf .fnext{margin:clamp(28px,4vw,44px) 0 0}
 .tcf-brand a{display:block;width:fit-content;line-height:0}
 .tcf .tc-consent-settings{display:block;margin:0 auto 18px}
-@media (max-width:640px){.tcf-legal{display:block;margin-top:4px}}
+/* Pages shared by both regions (universities.html): only the visitor's office shows (flag.js sets data-region) */
+html:not([data-region="ae"]) .tcf [data-only="ae"],html[data-region="ae"] .tcf [data-only="in"]{display:none}

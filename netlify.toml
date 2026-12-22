@@ -24,11 +24,34 @@
 # Deep links such as /universities.html are real files, so no SPA catch-all is
 # wanted here — a bad URL should 404 rather than silently render the home page.
 
+# ------------------------------------------------- India / UAE by country
+# The home page has two versions: index.html for India and every other country,
+# and uae.html (served at /uae) for the UAE. Order matters: first match wins.
+#   1. /?region=in is the header's "IND" link: always the India page, so someone
+#      in the UAE can open it.
+#   2. a visitor in the UAE who opens / goes to /uae (utm tags are kept).
+# flag.js stores a picked version in the nf_country cookie, which Netlify reads
+# before its own country lookup. /uae itself is never redirected, so search
+# engines (which mostly visit from the US) can read it.
+[[redirects]]
+  from = "/"
+  to = "/index.html"
+  status = 200
+  force = true
+  query = {region = ":region"}
+
+[[redirects]]
+  from = "/"
+  to = "/uae"
+  status = 302
+  force = true
+  conditions = {Country = ["AE"]}
+
 # ------------------------------------------------- repository files: 404
 # publish = "." deploys the whole repository, so the notes, tooling and local
 # preview files below would otherwise be public (and /tools/world/preview.html
-# indexable). Each is answered with the site's 404 page. These are the only
-# redirects: the pages, /assets/*, /api/*, /.netlify/*, robots.txt,
+# indexable). Each is answered with the site's 404 page. Apart from the
+# country rules above these are the only redirects: the pages, /assets/*, /api/*, /.netlify/*, robots.txt,
 # sitemap.xml and the favicon are untouched.
 [[redirects]]
   from = "/README.md"

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mobile layout options | Tutee Connect UK</title>
+<!-- Working mock-ups for choosing the phone layouts (Dec 2026). Not deployed: netlify.toml answers /tools/* with a 404. -->
+<link rel="icon" href="../../../assets/img/opt/favicon.ico">
+<link rel="stylesheet" href="./options.css">
+</head>
+<body>
+<header class="top">
+  <h1>Pick your mobile layouts</h1>
+  <p>Twelve sections, three working phone designs each. Tap, swipe and open things as you would on a phone, then choose one per section. The starred design is my pick.</p>
+</header>
+<main id="list"></main>
+<div class="bar" role="region" aria-label="Your picks">
+  <p id="count" aria-live="polite">0 of 12 chosen</p>
+  <button type="button" id="rec">Use starred for the rest</button>
+  <button type="button" id="copy" class="go">Copy my picks</button>
+  <textarea id="out" rows="2" readonly hidden aria-label="Your picks as text"></textarea>
+</div>
+<script src="./options.js"></script>
+</body>
+</html>

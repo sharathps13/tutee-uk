@@ -1216,7 +1216,7 @@ html.sp-open{overflow: hidden;}
 #worries .wf-ic{width: 26px; height: 26px;}
 #worries .wf-fix{padding: 7px 12px 8px;}
 #worries .wf-actions .wf-btn{min-height: 38px;}}
-.ug-select,.ug-more-btn{display: none;}
+.ug-more-btn,.rv-names,.wy-sm{display: none;}
 @media (max-width: 759px){#universities{padding-block: 24px 28px;}
 #universities .ug-head{margin-bottom: 14px;}
 #universities .ug-head .uk-h2{font-size: clamp(1.35rem, 6.2vw, 1.7rem); line-height: 1.15; margin: 0;}
@@ -1224,10 +1224,6 @@ html.sp-open{overflow: hidden;}
 #universities .ug-head .uk-lead{display: none;}
 #universities .ug-bar{display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 0; background: none; box-shadow: none; border: 0;}
 #universities .ug-filter{display: none;}
-.ug-select{display: inline-flex; align-items: center; position: relative; flex: 0 1 auto;}
-.ug-select select{appearance: none; -webkit-appearance: none; font: inherit; font-size: .92rem; font-weight: 700; color: #0b1b3a; background: #fff; border: 1px solid rgba(11,27,58,.18); border-radius: 12px; height: 44px; padding: 0 40px 0 14px; min-width: 190px;}
-.ug-select select:focus-visible{outline: 3px solid rgba(200,16,46,.35); outline-offset: 1px;}
-.ug-select .icon{position: absolute; right: 14px; pointer-events: none; color: #0b1b3a;}
 #universities .ug-count{position: static; width: auto; height: auto; clip: auto; overflow: visible; margin: 0; font-size: .8rem; color: #5b6478; white-space: nowrap;}
 #universities .ug-layout{display: block;}
 #universities .ug-lead{display: none;}
@@ -3289,30 +3285,23 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
    Correction list (Dec 2026)
    ================================================================== */
 
-/* Header: India / UAE office switcher. flag.js sets <html data-office="ae">
-   before the first paint; the number shown follows it. Without scripts the
-   switch hides and both numbers show. */
+/* Header: India / UAE region switch. Two links, one per version of the page
+   (index.html, uae.html); the version being read is marked aria-current. */
 .head-call{display: inline-flex; align-items: center; gap: 4px;}
 .hc-seg{display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(15, 27, 45, .06); box-shadow: inset 0 0 0 1px var(--rule);}
-.hc-seg button{min-width: 40px; min-height: 28px; padding: 0 9px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: var(--ink-2); cursor: pointer; transition: background-color .2s, color .2s;}
-.hc-seg button:hover{color: var(--ink);}
-.hc-seg button[aria-pressed="true"]{background: var(--ink); color: #fff;}
+.hc-seg a{display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 28px; padding: 0 9px; border-radius: 999px; font-size: .7rem; font-weight: 800; letter-spacing: .06em; color: var(--ink-2); text-decoration: none; transition: background-color .2s, color .2s;}
+.hc-seg a:hover{color: var(--ink);}
+.hc-seg a[aria-current="true"]{background: var(--ink); color: #fff;}
 .page-uk .site-header:not(.is-solid) .hc-seg{background: rgba(8, 18, 42, .3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);}
-.page-uk .site-header:not(.is-solid) .hc-seg button{color: rgba(255, 255, 255, .88);}
-.page-uk .site-header:not(.is-solid) .hc-seg button[aria-pressed="true"]{background: #fff; color: var(--ink);}
-.head-call .hc-ae{display: none;}
-html[data-office="ae"] .head-call .hc-in{display: none;}
-html[data-office="ae"] .head-call .hc-ae{display: inline-flex;}
-.no-js .hc-seg{display: none;}
-.no-js .head-call .hc-ae{display: inline-flex;}
+.page-uk .site-header:not(.is-solid) .hc-seg a{color: rgba(255, 255, 255, .88);}
+.page-uk .site-header:not(.is-solid) .hc-seg a[aria-current="true"]{background: #fff; color: var(--ink);}
 /* tablets have room for the number (the nav is in the menu) */
 @media (min-width: 760px) and (max-width: 1179px){.head-phone span{position: static; width: auto; height: auto; overflow: visible; clip: auto;}}
 /* phones: the switch and a call icon sit beside the menu button */
 @media (max-width: 759px){
   .head-call .head-phone{display: inline-flex; width: 40px; height: 40px; justify-content: center; padding: 0;}
-  html:not([data-office="ae"]) .head-call .hc-ae,html[data-office="ae"] .head-call .hc-in{display: none;}
   .head-call .head-phone span{position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);}
-  .hc-seg button{min-width: 36px; padding: 0 7px;}
+  .hc-seg a{min-width: 36px; padding: 0 7px;}
 }
 
 /* Why the UK: the part-time work card (replaces "Four nations") */

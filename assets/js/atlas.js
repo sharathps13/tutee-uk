@@ -1168,10 +1168,10 @@ tcAtlasStep(function () {
   sel.addEventListener('change', paint); paint();
 });
 
-/* Universities on phones: a ranked leaderboard. The city chips become one
- * dropdown (it drives the existing filter buttons), only the first six rows
- * of the current filter show until "Show all", and tapping a row opens the
- * existing details sheet. Desktop keeps the rail. */
+/* Universities on phones: a clean list. The region chips sit in one row that
+ * scrolls sideways, only the first few rows of the current filter show until
+ * "Show all", and the whole row is one button that opens the existing details
+ * sheet (mobile.css stretches "Details" over it). Desktop keeps the rail. */
 tcAtlasStep(function () {
   'use strict';
   var sec = document.getElementById('universities');
@@ -1188,31 +1188,15 @@ tcAtlasStep(function () {
   }
   setup();
   function setup() {
-  var btns = Array.prototype.slice.call(filter.querySelectorAll('button[data-f]'));
   // phone rows: city · first two "known for" subjects (desktop hides this line)
   Array.prototype.slice.call(grid.children).forEach(function (li) {
-    var city = li.querySelector('.ug-place b'), tags = li.querySelectorAll('.ug-tags li');
+    var city = li.querySelector('.ug-place b'), tags = li.querySelectorAll('.ug-tags li'), det = li.querySelector('.ug-open');
+    if (det) det.setAttribute('aria-label', 'Details, ' + li.getAttribute('data-uni'));
     if (!city || li.querySelector('.ug-subj')) return;
     var s = document.createElement('span'); s.className = 'ug-subj';
     s.textContent = [city.textContent.trim()].concat(Array.prototype.slice.call(tags, 0, 2).map(function (t) { return t.textContent.trim(); })).join(' · ');
     li.appendChild(s);
   });
-  // dropdown mirroring the chips
-  var wrap = document.createElement('label'); wrap.className = 'ug-select';
-  wrap.innerHTML = '<span class="sr-only">Filter universities by region</span><select></select><svg class="icon icon-sm" aria-hidden="true"><use href="#i-down"/></svg>';
-  var sel = wrap.querySelector('select');
-  btns.forEach(function (b) {
-    var o = document.createElement('option'), n = b.querySelector('span');
-    o.value = b.getAttribute('data-f');
-    o.textContent = b.firstChild.textContent.trim() + (n ? ' (' + n.textContent.trim() + ')' : '');
-    if (b.getAttribute('aria-pressed') === 'true') o.selected = true;
-    sel.appendChild(o);
-  });
-  sel.addEventListener('change', function () {
-    var b = filter.querySelector('button[data-f="' + sel.value + '"]'); if (b) b.click();
-    open = false; setTimeout(paint, 30);
-  });
-  filter.parentNode.insertBefore(wrap, filter);
   // "Show all" under the list
   var more = document.createElement('button'); more.type = 'button'; more.className = 'ug-more-btn';
   more.addEventListener('click', function () { open = !open; paint(); if (!open) sec.querySelector('.ug-bar').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
@@ -1225,16 +1209,14 @@ tcAtlasStep(function () {
     Array.prototype.slice.call(grid.children).forEach(function (li) { if (li.hidden) li.classList.remove('ug-extra'); });
     more.hidden = !phone.matches || vis.length <= LIMIT;
     more.textContent = open ? 'Show fewer' : 'Show all ' + vis.length;
-    var on = filter.querySelector('button[aria-pressed="true"]'); if (on) sel.value = on.getAttribute('data-f');
   }
-  filter.addEventListener('click', function () { open = false; setTimeout(paint, 30); });
+  filter.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    open = false; setTimeout(paint, 30);
+    if (b && phone.matches) filter.scrollTo({ left: b.offsetLeft - filter.offsetLeft - (filter.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  });
   if (phone.addEventListener) phone.addEventListener('change', paint);
   window.addEventListener('resize', function () { if (!open) paint(); });
-  // the whole row opens the details sheet on phones
-  grid.addEventListener('click', function (e) {
-    if (!phone.matches || e.target.closest('button, a')) return;
-    var li = e.target.closest('.ug-card'), d = li && li.querySelector('.ug-open'); if (d) d.click();
-  });
   paint();
   }
 });

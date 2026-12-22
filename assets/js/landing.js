@@ -46,6 +46,9 @@
   } catch (e) { /* storage unavailable */ }
   function saveShortlist() { try { localStorage.setItem(SL_KEY, JSON.stringify(ctx.shortlist)); } catch (e) { /* private mode */ } }
 
+  // India or UAE version of the page (flag.js, <html data-region>): the office,
+  // the home page to go back to, and the wording that differs by region
+  var UAE = !!window.TC_region && window.TC_region() === 'ae', HOME = window.TC_home || './index.html';
   function enquiryPage() { try { return location.host + location.pathname; } catch (e) { return ''; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   // The home page starts this script after its first paint (flag.js), which
@@ -1182,7 +1185,7 @@
         '<div class="us-body">' +
           '<dl class="us-facts" data-us-facts></dl>' +
           '<section class="us-block" data-us-prog-wrap><h4>Known for</h4><div class="us-chips" data-us-prog></div></section>' +
-          '<section class="us-block us-entry"><h4>Entry from India &amp; the UAE</h4><dl class="us-entry-list" data-us-entry></dl><p class="us-entry-note" data-us-entry-note></p></section>' +
+          '<section class="us-block us-entry"><h4>' + (UAE ? 'Entry from the UAE' : 'Entry from India') + '</h4><dl class="us-entry-list" data-us-entry></dl><p class="us-entry-note" data-us-entry-note></p></section>' +
           '<section class="us-block"><h4>How we help you get in</h4><ul class="us-help">' +
             '<li><svg class="icon icon-sm"><use href="#i-check"/></svg>Course and entry-requirement check against your profile</li>' +
             '<li><svg class="icon icon-sm"><use href="#i-check"/></svg>Personal Statement, references and documents</li>' +
@@ -1233,18 +1236,19 @@
       $('[data-us-prog-wrap]', el).hidden = !progs.length;
       // entry from India & the UAE: the researched rows for the Russell Group,
       // a general note for everyone else. Fees are never quoted (README rule).
-      var e = UNI_ENTRY[u.name], rows = e ? [
-        ['Class 12 (CBSE / ISC)', e.ug], ['IB Diploma', e.ib], ['A-levels', e.al],
+      // UAE schools teach A-levels, IB and CBSE alike, so those rows lead there.
+      var e = UNI_ENTRY[u.name], c12 = e && ['Class 12 (CBSE / ISC)', e.ug], ib = e && ['IB Diploma', e.ib], al = e && ['A-levels', e.al];
+      var rows = e ? (UAE ? [al, ib, c12] : [c12, ib, al]).concat([
         ['Master’s (Indian bachelor’s)', e.pg], ['English test waiver', e.en]
-      ] : [
-        ['Class 12, IB or A-levels', 'Set per course; we check your marks against it'],
-        ['English test waiver', 'Some universities accept Class 12 English instead of IELTS; we confirm it for this course']
+      ]) : [
+        [UAE ? 'A-levels, IB or Class 12' : 'Class 12, IB or A-levels', 'Set per course; we check your marks against it'],
+        ['English test waiver', UAE ? 'Some universities accept IGCSE, IB or Class 12 English instead of IELTS; we confirm it for this course' : 'Some universities accept Class 12 English instead of IELTS; we confirm it for this course']
       ];
-      rows.push(['Tuition fees', 'Set per course and year; your counsellor sends the current fees in INR or AED']);
+      rows.push(['Tuition fees', 'Set per course and year; your counsellor sends the current fees in ' + (UAE ? 'AED' : 'INR')]);
       $('[data-us-entry]', el).innerHTML = rows.map(function (r, i) { return '<div' + (i === rows.length - 1 ? ' class="is-fee"' : '') + '><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
       var note = $('[data-us-entry-note]', el);
       note.innerHTML = e
-        ? 'Typical published requirements, checked December 2026. Each course sets its own, and UAE schools (CBSE, A-levels, IB) follow the same rules. <a href="' + esc(e.src) + '" target="_blank" rel="noopener">Source: ' + esc(u.name) + '<span class="sr-only"> (opens in a new tab)</span></a>'
+        ? 'Typical published requirements, checked December 2026. Each course sets its own' + (UAE ? ', and UAE schools (CBSE, A-levels, IB) follow the same rules' : '') + '. <a href="' + esc(e.src) + '" target="_blank" rel="noopener">Source: ' + esc(u.name) + '<span class="sr-only"> (opens in a new tab)</span></a>'
         : 'Your counsellor checks this university’s current requirements for your course.';
       paintHeart(); paintList();
       $('.us-panel', el).scrollTop = 0;
@@ -1358,7 +1362,10 @@
       // what is left (less than a line) goes into the line spacing
       spread(q);
     }
+    // on phones the card grows with its review instead (mobile.css)
+    function isPhone() { return window.innerWidth < 760; }
     function fitSize(q) {
+      if (isPhone()) { q.style.fontSize = ''; return; }
       var w = window.innerWidth, lo = 13, hi = w < 760 ? 24 : (w < 1024 ? 30 : 32);
       q.style.lineHeight = '';
       q.style.fontSize = hi + 'px';
@@ -1373,6 +1380,7 @@
     function spread(q) {
       // the largest line spacing (up to 1.65) at which the text still fits
       q.style.lineHeight = '';
+      if (isPhone()) return;
       var fs = parseFloat(q.style.fontSize), lo = parseFloat(getComputedStyle(q).lineHeight) / fs, hi = 1.65;
       if (!(lo > 0) || lo >= hi) return;
       q.style.lineHeight = hi;
@@ -1454,8 +1462,26 @@
         nio.observe(stage);
       } else near = true;
     }
+    // phones: one large postcard at a time, chosen by the student's name
+    // (the buttons carry data-k, so the click handler below moves the pile)
+    var names = document.createElement('div');
+    names.className = 'rv-names'; names.setAttribute('role', 'group'); names.setAttribute('aria-label', 'Choose a review');
+    cards.forEach(function (c, k) {
+      var b = document.createElement('button'), t = $('.pc-tag b', c);
+      b.type = 'button'; b.setAttribute('data-k', k); b.textContent = t ? t.textContent : 'Review ' + (k + 1);
+      names.appendChild(b);
+    });
+    stage.insertBefore(names, stage.firstChild);
+    function paintNames() {
+      $$('button', names).forEach(function (b, k) {
+        b.setAttribute('aria-pressed', k === cur ? 'true' : 'false');
+        // keep the chosen name in view in its row (never scrolls the page)
+        if (k === cur && names.scrollWidth > names.clientWidth) names.scrollTo({ left: b.offsetLeft - (names.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      });
+    }
     function show(i, focus) {
       cur = (i + n) % n;
+      paintNames();
       cards.forEach(function (c, k) {
         var slot = (k - cur + n) % n, face = $('.pc-face', c);
         c.setAttribute('data-slot', slot);
@@ -2134,7 +2160,7 @@
     var data = { shortlist: ctx.shortlist.slice(), intent: intent || '', cta: 'directory' }, q = '';
     try { localStorage.setItem(HANDOFF, JSON.stringify(data)); }
     catch (e) { q = '?handoff=' + encodeURIComponent(JSON.stringify(data)); }
-    var url = './index.html' + q + '#contact';
+    var url = HOME + q + '#contact';
     // fade this page out first; the home page fades in already on the form
     if (reduce) { location.href = url; return; }
     root.classList.add('leaving');
@@ -2476,11 +2502,14 @@
     { id: 'levels', k: 'undergraduate bachelor bachelors postgraduate master masters mba phd doctorate research level levels degree pursue', sec: '#services',
       a: 'Yes — we guide students for **Undergraduate**, **Master\'s**, **MBA** and **PhD / research** study in the UK. UK Master\'s degrees are typically **one year**, some MBAs ask for work experience or a **GMAT**, and **PhD / research** students (with MRes students) can also bring their family. Mention your level in the free consultation and your counsellor builds the shortlist around it.' },
     { id: 'contact', k: 'contact phone number call email whatsapp website talk speak reach advisor human office', sec: '.site-footer',
-      a: 'You can reach Tutee Connect on:\n• **Call / WhatsApp (Chennai):** +91 73583 64959\n• **Call / WhatsApp (Dubai):** +971 55 379 9068\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\nOffices in **Chennai** (Virugambakkam) and **Dubai** (Meydan Grandstand). We reply within 24 hours.' },
+      a: 'You can reach Tutee Connect on:\n' + (UAE ? '• **Call / WhatsApp (Dubai):** +971 55 379 9068' : '• **Call / WhatsApp (Chennai):** +91 73583 64959') + '\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\n' + (UAE ? 'Your office is in **Dubai** (Meydan Grandstand)' : 'Your office is in **Chennai** (Virugambakkam)') + '. We reply within 24 hours.' },
     { id: 'office', k: 'office address location visit branch located headquarters walk', sec: '.site-footer',
-      a: 'We have two offices:\n• **Chennai:** 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**\n• **Dubai:** Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call or WhatsApp **+971 55 379 9068**\n\nBook a free consultation and we\'ll arrange a meeting.' },
+      a: (UAE
+        ? 'Our **Dubai** office is Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call or WhatsApp **+971 55 379 9068**.'
+        : 'Our **Chennai** office is on the 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**.')
+        + '\n\nBook a free consultation and we\'ll arrange a meeting.' },
     { id: 'about', k: 'tutee connect company who are you about experience students guided trust helped many help', sec: '#welcome',
-      a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: one expert team from your first consultation to settlement, with offices in **Chennai** and **Dubai**.' },
+      a: '**Tutee Connect** gives study-abroad and immigration advice for students who want to study, work and settle overseas. For the UK: one expert team from your first consultation to settlement, with your counsellors in **' + (UAE ? 'Dubai' : 'Chennai') + '**.' },
     { id: 'reviews', k: 'review reviews testimonial stories feedback experience students say genuine', sec: '#contact',
       a: 'We’re still collecting verified reviews from our students, and we’ll only publish ones they’ve agreed to share. Until then, book a **free consultation** and judge the advice for yourself.' },
     { id: 'skilled', k: 'skilled worker visa sponsor sponsorship employer work permit', sec: '#relocate',
@@ -3279,7 +3308,7 @@
     function showMe(target) {
       return function () {
         var el = typeof target === 'string' ? $(target) : target;
-        if (!el) { location.href = './index.html' + (typeof target === 'string' && target.charAt(0) === '#' ? target : ''); return; }
+        if (!el) { location.href = HOME + (typeof target === 'string' && target.charAt(0) === '#' ? target : ''); return; }
         // Phase 14: once atlas.js has built the FAQ tiles (ft-q01 … ft-q15) the static list is hidden,
         // so show the matching tile (opening "More questions" first for 10-15) and turn it over.
         if (el.classList && el.classList.contains('faq-item') && !el.offsetParent) {
@@ -3353,11 +3382,11 @@
       if (stage === 'name') {
         if (!checkName(q).ok) return leadReply('Could you type your **full name**? (Or type **cancel**.)');
         lead.name = q.slice(0, 120); stage = 'phone';
-        return leadReply('Thanks ' + q.split(/\s+/)[0] + '! What’s the best **phone number** to reach you on? Please include the country code, e.g. +91 98765 43210.');
+        return leadReply('Thanks ' + q.split(/\s+/)[0] + '! What’s the best **phone number** to reach you on? Please include the country code, e.g. ' + (UAE ? '+971 50 123 4567' : '+91 98765 43210') + '.');
       }
       if (stage === 'phone') {
         var d = q.replace(/\D/g, '');
-        if (/[^\d\s()+.-]/.test(q) || d.length < 7 || d.length > 15) return leadReply('That doesn’t look like a valid phone number. Please enter it with the country code, e.g. +91 98765 43210, or type **cancel**.');
+        if (/[^\d\s()+.-]/.test(q) || d.length < 7 || d.length > 15) return leadReply('That doesn’t look like a valid phone number. Please enter it with the country code, e.g. ' + (UAE ? '+971 50 123 4567' : '+91 98765 43210') + ', or type **cancel**.');
         lead.phone = q.slice(0, 40); stage = 'email';
         return leadReply('Got it. Lastly, what’s your **email address**?');
       }

@@ -38,6 +38,43 @@ fallback, so nothing stays hidden on slow devices; reduced motion turns it all o
 
 The 3D world source stays in `tools/world/` and the Atlas files in `_legacy/` for reference only.
 
+## India and UAE versions (December 2026)
+
+The home page has two versions, chosen by the visitor's country:
+
+| Address | File | Who sees it |
+|---|---|---|
+| `/` | `index.html` | India and every other country |
+| `/uae` | `uae.html` | visitors in the UAE (a 302 from `/`), and anyone who picks UAE in the header |
+
+- **Editing:** change `index.html`, then run `node scripts/build-uae.mjs`. It writes `uae.html` from
+  `index.html` and the list of UAE wordings in that script. Never edit `uae.html` by hand. If a
+  sentence that has a UAE wording was changed, the script stops and names it. `--check` only reports
+  whether `uae.html` is up to date. After `scripts/build-static-html.mjs`, run this script as well.
+- **Routing:** the "India / UAE by country" rules in `netlify.toml`. The header's IND / UAE links
+  store the choice in the `nf_country` cookie (`flag.js`), which Netlify reads before its own lookup.
+- **Shared pages:** `universities.html` serves both. `flag.js` sets `<html data-region>` from the
+  version last seen; footer rows marked `data-only="in|ae"` follow it, and links go back to that home page.
+- **Script text:** `landing.js` uses its `UAE` flag for the details sheet, Tutee AI and the page to return to.
+- **Local test:** the `site-api-test` server follows the same rules; open `/?mock_country=AE`.
+
+## Phone layouts (December 2026)
+
+Chosen by the client from three options per section. Only these five parts were redesigned; every
+other section keeps its earlier phone layout on purpose.
+
+| Part | Layout | Where |
+|---|---|---|
+| Hero | full-screen poster, words and buttons at the bottom | `assets/css/mobile.css`, photo `assets/img/hero/parliament-phone.webp` (portrait cut of the same picture) |
+| Why the UK | nation tabs, photo, three fact rows | `mobile.css` |
+| Universities | region chips and a clean list; the whole row opens the details sheet | `mobile.css`, `atlas.js` "Universities on phones" |
+| Student reviews | one large postcard, chosen by name or swipe; nothing moves by itself | `mobile.css`, `landing.js` `initReviewStage` |
+| Footer (all pages) | call and WhatsApp, 14 countries in two columns, then four folds | `tc-footer.css` "Phones", `assets/js/footer.js` |
+
+- `mobile.css` loads with `media="(max-width: 759px)"`, so it cannot change larger screens.
+- `footer.js` also puts the footer columns in the order the phone shows them, for screen readers.
+- `tools/dev/mobile-options/` is the page of options the client chose from. It is not served online.
+
 ## "The Atlas": superseded 3D version (15 October 2026)
 
 `index.html` was rebuilt from scratch as an editorial atlas of the visitor's own route to a UK
@@ -215,8 +252,8 @@ Every section has its own layout and interaction:
 | Footer | light: "Ready for take-off?" CTA, Explore, Destinations chips, Talk-to-us (WhatsApp/Call/Email/Website, all white tiles with maroon icons) |
 
 Contact details everywhere: +91 73583 64959 (call & WhatsApp), info@tuteeconnect.com,
-www.tuteeconnect.com. **Footer destination chips** other than UK/USA currently link to
-www.tuteeconnect.com — replace each `href` in the footer with that country's landing page URL.
+www.tuteeconnect.com. **Footer destination chips**: all 14 link to their own country site (the same
+list is in `index.html`, `universities.html` and `404.html`).
 
 **universities.html** was redesigned to match: dark search hero, sticky nation/type filters and
 sort, animated (GSAP Flip) result grid of the 499 institutions, 24 at a time, with a shortlist
@@ -282,7 +319,7 @@ The UK map outline is drawn from approximate coastline coordinates in `landing.j
 **No monetary values appear anywhere on the page** (no fees, wages, currency amounts,
 ROI or calculators) — costs are discussed by counsellors. Keep it that way when editing copy.
 Sections are deliberately compact: `--sec-pad` in `landing.css` sets the vertical rhythm.
-The phone country code defaults to IN (+91).
+The phone country code defaults to IN (+91), and to UAE (+971) on `uae.html`.
 
 ## Files
 

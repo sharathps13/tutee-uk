@@ -73,40 +73,43 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', parsed); else parsed();
 
-  /* ----------------------------------------- India / UAE office (Dec 2026)
-     The header's IND / UAE switch (uk.css .head-call) shows one office's
-     number. It is chosen here, before the first paint, so UAE visitors see the
-     Dubai number straight away: the visitor's last choice, else the UAE when
-     the device clock is on Gulf time. Links marked data-office-wa (WhatsApp)
-     follow the choice too; both numbers take calls and WhatsApp. */
-  var OFFICE = { 'in': 'https://wa.me/917358364959', ae: 'https://wa.me/971553799068' };
-  var office = 'in';
-  try { office = localStorage.getItem('tc_office') || ''; } catch (e) { office = ''; }
-  if (!OFFICE[office]) {
-    var tz = '';
-    // Dec 2026 (performance): the time zone name is only looked up on a
-    // UTC+4 clock (Dubai and Muscat have no summer time); everywhere else it
-    // cannot be Gulf time. The first Intl call costs ~20 ms before the first
-    // paint, the offset check ~0.1 ms.
-    try { if (new Date().getTimezoneOffset() === -240) tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
-    office = /^Asia\/(Dubai|Muscat)$/.test(tz) ? 'ae' : 'in';
+  /* ----------------------------------------- India / UAE region (Dec 2026)
+     The home page has two versions: index.html (India, and every other country)
+     and uae.html (the UAE). Netlify picks one by the visitor's country
+     (netlify.toml); each says which it is in <html data-region>. Pages shared by
+     both regions (universities.html) have no data-region: they follow the
+     version last seen, else the UAE when the device clock is on UAE time, show
+     that office's details (data-only="in|ae", uk/landing CSS) and link back to
+     that home page. */
+  var region = root.getAttribute('data-region') || '', shared = !region, KEY = 'tc_region';
+  if (shared) {
+    try { region = localStorage.getItem(KEY) || ''; } catch (e) { region = ''; }
+    if (region !== 'in' && region !== 'ae') {
+      var tz = '';
+      // the time zone name is only looked up on a UTC+4 clock: the first Intl
+      // call costs ~20 ms before the first paint, the offset check ~0.1 ms
+      try { if (new Date().getTimezoneOffset() === -240) tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+      region = tz === 'Asia/Dubai' ? 'ae' : 'in';
+    }
+    root.setAttribute('data-region', region);
+  } else {
+    try { localStorage.setItem(KEY, region); } catch (e) { /* private mode */ }
   }
-  function setOffice(o, save) {
-    if (!OFFICE[o]) return;
-    office = o;
-    root.setAttribute('data-office', o);
-    var btns = document.querySelectorAll('[data-office-btn]'), wa = document.querySelectorAll('[data-office-wa]');
-    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-office-btn') === o ? 'true' : 'false');
-    for (var j = 0; j < wa.length; j++) wa[j].href = OFFICE[o];
-    if (save) { try { localStorage.setItem('tc_office', o); } catch (e) { /* private mode */ } }
-  }
-  root.setAttribute('data-office', office);
+  var home = region === 'ae' ? './uae.html' : './index.html';
+  window.TC_region = function () { return region; };
+  window.TC_home = home;
+  // The header's IND / UAE links: Netlify reads the nf_country cookie before its
+  // own country lookup, so a visitor who picks a version keeps it next time.
   document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('[data-office-btn]');
-    if (b) setOffice(b.getAttribute('data-office-btn'), true);
+    var l = e.target && e.target.closest && e.target.closest('[data-region-link]');
+    if (!l) return;
+    var r = l.getAttribute('data-region-link');
+    document.cookie = 'nf_country=' + (r === 'ae' ? 'AE' : 'IN') + ';path=/;max-age=15552000;SameSite=Lax';
+  }, true);
+  if (shared && region === 'ae') document.addEventListener('DOMContentLoaded', function () {
+    var back = document.querySelectorAll('a[href^="./index.html"]');
+    for (var i = 0; i < back.length; i++) back[i].setAttribute('href', back[i].getAttribute('href').replace('./index.html', home));
   });
-  document.addEventListener('DOMContentLoaded', function () { setOffice(office, false); });
-  window.TC_office = function () { return office; };
 
   // The floating dock (Tutee AI, WhatsApp) stays out of the hero: hidden from
   // the first paint, shown once the visitor reaches the next section
