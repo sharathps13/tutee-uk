@@ -3396,3 +3396,11 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 /* the country line in the menu */
 .menu-region{margin: 18px 0 0; font-size: 1rem; color: var(--on-night-2);}
 .menu-region a{display: inline-flex; align-items: center; min-height: 44px; color: var(--on-night); font-weight: 700; text-underline-offset: 3px;}
+/* tablets and small laptops: the "Settled in the UK" banner goes under the level
+   map, so its button has room for the whole label (phones: mobile.css) */
+@media (min-width: 760px) and (max-width: 1199px){
+  #relocate .gm.is-won .gm-top{visibility: visible;}
+  #relocate .gm-win:not([hidden]){position: static !important; display: flex; flex-flow: column; align-items: stretch; gap: 2px; height: auto; margin: 0 12px 12px !important; padding: 12px;}
+  #relocate .gm-win .gm-win-k,#relocate .gm-win b{flex: none;}
+  #relocate .gm-win .btn{width: 100%; min-height: 46px; margin-top: 8px; padding: 8px 14px; line-height: 1.25; white-space: normal; text-align: center;}
+}
