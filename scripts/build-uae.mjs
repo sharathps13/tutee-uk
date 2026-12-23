@@ -79,7 +79,7 @@ const RULES = [
   ['<span class="tk-end" data-tk-from><img src="https://flagcdn.com/in.svg" width="20" height="14" alt="" decoding="async" loading="lazy"><b>India</b>', '<span class="tk-end" data-tk-from><img src="https://flagcdn.com/ae.svg" width="20" height="14" alt="" decoding="async" loading="lazy"><b>UAE</b>', 1],
   ['data-tk-sr>From India to', 'data-tk-sr>From the UAE to', 1],
 ];
-// must not be left in what a UAE visitor can read
+// must not be left in what a UAE visitor can read (the "Branches" lists, data-branches, name both cities on every page)
 const LEFTOVER = /Chennai|\+91 7|917358364959|\bINR\b|from India\b|across India|Tamil Nadu(?!<\/option>)/;
 
 let s = readFileSync(join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -95,7 +95,7 @@ if (!groups.test(s)) problems.push('the form\'s India and United Arab Emirates g
 s = s.replace(groups, '$2$1');
 s = s.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated from index.html by scripts/build-uae.mjs. Do not edit: change index.html (or the rules in that script) and run it again. -->');
 
-const visible = s.replace(/<!--[\s\S]*?-->/g, '').replace(/"@type": "EducationalOrganization"[\s\S]*?"@type": "FAQPage"/, '');
+const visible = s.replace(/<!--[\s\S]*?-->/g, '').replace(/<div [^>]*data-branches>[\s\S]*?<\/div>/g, '').replace(/"@type": "EducationalOrganization"[\s\S]*?"@type": "FAQPage"/, '');
 for (const line of visible.split('\n')) { const m = line.match(LEFTOVER); if (m) problems.push('India detail left in: …' + line.slice(Math.max(0, m.index - 60), m.index + 60).trim() + '…'); }
 
 if (problems.length) { console.error('uae.html NOT written:\n - ' + problems.join('\n - ')); process.exit(1); }

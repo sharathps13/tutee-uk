@@ -24,6 +24,13 @@
 .tcf-stats svg{width:26px;height:26px;color:var(--tcf-accent);margin-bottom:6px}
 .tcf-stats b{font-size:17px;font-weight:800;line-height:1.15;color:var(--tcf-ink);white-space:nowrap}
 .tcf-stats span{font-size:11.5px;line-height:1.3;color:var(--tcf-muted);white-space:nowrap}
+/* Branches: both cities, the same on every page */
+.tcf-branches{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:fit-content;margin-top:22px;padding:12px 16px;border:1px solid var(--tcf-chip-line);border-radius:16px;background:var(--tcf-card);box-shadow:0 16px 24px -20px var(--tcf-shadow)}
+.tcf-branches svg{flex:none;width:20px;height:20px;color:var(--tcf-accent)}
+.tcf-branches b{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tcf-accent-ink)}
+.tcf-branches ul{display:flex}
+.tcf-branches li{font-size:14px;font-weight:700;line-height:1.3;color:var(--tcf-ink);white-space:nowrap}
+.tcf-branches li+li{margin-left:10px;padding-left:10px;border-left:1px solid var(--tcf-muted)}
 .tcf-h{display:flex;align-items:center;gap:10px;font-family:var(--tcf-font);font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tcf-accent-ink);padding-bottom:10px;margin-bottom:12px!important;border-bottom:1px solid color-mix(in srgb,var(--tcf-accent-ink) 30%,transparent)}
 .tcf-h .tcf-hi{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--tcf-accent)}
 .tcf-h .tcf-hi.solid{background:var(--tcf-accent);color:var(--tcf-on-accent)}
@@ -96,7 +103,10 @@
   .tcf [data-fold]{border-top:1px solid var(--tcf-line);padding:18px 0}
   .tcf .is-fold{padding:0}
   .tcf .is-fold>.tcf-h{margin:0!important}
-  .tcf .is-fold:not(.is-open)>:not(.tcf-h){display:none}
+  .tcf .is-fold:not(.is-open)>:not(.tcf-h,.tcf-branches){display:none}
+  .tcf-branches{width:auto;margin:0 0 18px}
+  .is-open>.tcf-branches{margin:18px 0 0}
+  .tcf-branches li{font-size:15px}
   .tcf .is-fold.is-open{padding-bottom:18px}
   .tcf-fold{display:flex;align-items:center;width:100%;min-height:58px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .tcf-fold::after{content:"";flex:none;margin:-4px 5px 0 auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}

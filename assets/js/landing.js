@@ -1644,7 +1644,15 @@
   function initDropdowns() {
     // data-defer-dd: another script fills the options first, then calls TC.enhanceSelect
     $$('select:not([data-native]):not([data-defer-dd])').forEach(enhanceSelect);
-    window.addEventListener('resize', function () { if (ddOpen) ddOpen.close(false); });
+    // Only a new width (rotation, window resize) closes an open list. A phone's
+    // keyboard changes the height alone: closing on that shut the list the
+    // moment it opened, so the country code could not be changed.
+    var width = window.innerWidth;
+    window.addEventListener('resize', function () {
+      var turned = window.innerWidth !== width; width = window.innerWidth;
+      if (ddOpen) { if (turned) ddOpen.close(false); else ddOpen.place(); }
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (ddOpen) ddOpen.place(); });
     window.addEventListener('scroll', function () { if (ddOpen) ddOpen.place(true); }, { passive: true });
     document.addEventListener('pointerdown', function (e) { if (ddOpen && !e.target.closest('.dd-panel, .dd-btn')) ddOpen.close(false); });
   }
@@ -1737,7 +1745,7 @@
     function setActive(i, scroll) {
       active = i;
       items.forEach(function (li, k) { li.classList.toggle('is-active', k === i); });
-      if (i >= 0) host.setAttribute('aria-activedescendant', items[i].id); else host.removeAttribute('aria-activedescendant');
+      [list, host].forEach(function (h) { if (i >= 0) h.setAttribute('aria-activedescendant', items[i].id); else h.removeAttribute('aria-activedescendant'); });
       if (scroll && i >= 0) {
         var li = items[i], top = li.offsetTop - list.offsetTop, bottom = top + li.offsetHeight;
         if (top < list.scrollTop) list.scrollTop = top;
@@ -1747,14 +1755,17 @@
     function place(onScroll) {
       var r = btn.getBoundingClientRect(), vh = window.innerHeight, vw = document.documentElement.clientWidth;
       if (onScroll && (r.bottom < 0 || r.top > vh)) { close(false); return; }
-      var below = vh - r.bottom - 12, above = r.top - 12, up = below < 220 && above > below;
+      // the part of the screen the keyboard leaves free
+      var vv = window.visualViewport, seen = vv && vv.scale < 1.01, vt = seen ? vv.offsetTop : 0, vb = seen ? Math.min(vh, vt + vv.height) : vh;
+      var top = Math.min(r.top, vb), bottom = Math.max(r.bottom, vt);
+      var below = vb - bottom - 12, above = top - vt - 12, up = below < 220 && above > below;
       // country picker and the directory filters have long option names
       var w = Math.max(r.width, rich || wide ? Math.min(wide ? 340 : 330, vw - 16) : 230);
       panel.style.width = w + 'px';
       panel.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
       panel.style.maxHeight = Math.max(150, Math.min(long ? 340 : 320, up ? above : below)) + 'px';
-      if (up) { panel.style.top = 'auto'; panel.style.bottom = (vh - r.top + 6) + 'px'; }
-      else { panel.style.bottom = 'auto'; panel.style.top = (r.bottom + 6) + 'px'; }
+      if (up) { panel.style.top = 'auto'; panel.style.bottom = (vh - top + 6) + 'px'; }
+      else { panel.style.bottom = 'auto'; panel.style.top = (bottom + 6) + 'px'; }
       panel.classList.toggle('is-up', up);
     }
     function filter(q) {
@@ -1785,7 +1796,9 @@
         setActive(sg.from, false);
         list.scrollTop = sg.el.offsetTop - list.offsetTop;
       }
-      host.focus({ preventScroll: true });
+      // on a touch screen the list opens without the keyboard; tapping the
+      // search box brings it up
+      (window.matchMedia('(pointer: coarse)').matches ? list : host).focus({ preventScroll: true });
     }
     function close(focusBtn) {
       if (!isOpen) return;
@@ -3490,10 +3503,10 @@
     function render(items) {
       list.textContent = '';
       // a short list is repeated so the moving strip has no gap in it
-      var real = items.slice(0, 8), run = real.slice();
-      while (run.length < 5) run = run.concat(real);
+      var real = items.filter(function (n) { return /^https:\/\//.test(n.link); }).slice(0, 8), run = real.slice();
+      if (!real.length) { sec.hidden = true; return; }
+      while (run.length < Math.max(8, Math.ceil(window.innerWidth / 314) + 1)) run = run.concat(real);
       run.forEach(function (n, i) {
-        if (!/^https:\/\//.test(n.link)) return;
         var a = el('a', 'news-card'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
         var fig = el('span', 'news-img'), img = document.createElement('img');
         // built ~800px before the strip scrolls in, so fetch + decode right away
@@ -3512,13 +3525,79 @@
         if (i >= real.length) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
         list.appendChild(a);
       });
-      // ticker: a hidden second copy makes the right-to-left loop seamless
+      // ticker: a hidden second copy makes the loop seamless in both directions
       Array.prototype.slice.call(list.children).forEach(function (c) {
         var d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.tabIndex = -1; list.appendChild(d);
       });
-      list.style.setProperty('--nt-dur', (list.children.length * 5) + 's');
-      sec.classList.add('is-ticking');
       list.removeAttribute('aria-busy');
+      drift();
+    }
+    /* The strip is a normal sideways scroller that also moves by itself, so a
+       headline that has gone past can be swiped (or dragged with a mouse) back
+       at any time, paused or not. It waits while a finger or the mouse is on
+       it, and for 4 s after. */
+    function drift() {
+      var rail = list.parentNode, x = 0, last = 0, raf = 0, wait = 0, half = 0, settle = 0;
+      var touching = false, over = false, keys = false, drag = null, moved = false;
+      if (reduce) return;   // reduced motion: no copies, no movement, still swipeable
+      function hold() { wait = performance.now() + 4000; }
+      // the two copies look the same, so jumping by one copy's width is
+      // invisible; it keeps headlines on both sides of the reader
+      function centre() {
+        var c = list.children;
+        half = c[c.length / 2].offsetLeft - c[0].offsetLeft;
+        if (half <= 0) return;
+        var min = Math.max(0, (rail.scrollWidth - rail.clientWidth - half) / 2), s = rail.scrollLeft, to = s;
+        while (to < min) to += half;
+        while (to >= min + half) to -= half;
+        if (to !== s) rail.scrollLeft = to;
+        x = to;
+      }
+      // re-centre only once the strip is still, so a flick is never cut short
+      function rest() { clearTimeout(settle); settle = setTimeout(function () { if (!touching && !drag) centre(); }, 160); }
+      function tick(t) {
+        raf = requestAnimationFrame(tick);
+        var dt = Math.min(50, t - last); last = t;
+        if (!half && !touching && !drag) centre();
+        if (touching || over || keys || drag || t < wait || sec.classList.contains('is-paused')) return;
+        x += dt * 0.038;
+        rail.scrollLeft = x;
+        if (x >= half + Math.max(0, (rail.scrollWidth - rail.clientWidth - half) / 2)) centre();
+      }
+      rail.addEventListener('scroll', function () {
+        if (Math.abs(rail.scrollLeft - x) < 2) return;   // our own movement
+        x = rail.scrollLeft; hold(); rest();
+      }, { passive: true });
+      rail.addEventListener('touchstart', function () { touching = true; }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(function (ev) {
+        rail.addEventListener(ev, function (e) { if (!e.touches.length) { touching = false; hold(); rest(); } }, { passive: true });
+      });
+      rail.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') over = true; });
+      rail.addEventListener('pointerleave', function () { over = false; });
+      rail.addEventListener('focusin', function (e) { keys = e.target.matches(':focus-visible'); });
+      rail.addEventListener('focusout', function () { keys = false; });
+      // back from reading a story: the strip is where the reader left it
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) hold(); });
+      // mouse drag (touch and trackpads swipe natively); a drag is never a click
+      rail.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        centre(); moved = false; drag = { x: e.clientX, left: rail.scrollLeft };
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x;
+        if (Math.abs(dx) > 5) moved = true;
+        if (moved) { rail.scrollLeft = x = drag.left - dx; }
+      });
+      ['pointerup', 'pointercancel'].forEach(function (ev) { window.addEventListener(ev, function () { if (drag) { drag = null; hold(); centre(); } }); });
+      rail.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      function run(on) {
+        cancelAnimationFrame(raf); raf = 0;
+        if (on) { last = performance.now(); half = 0; raf = requestAnimationFrame(tick); }
+      }
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { run(es[es.length - 1].isIntersecting); }).observe(rail);
+      else run(true);
     }
     // the live feed only: with nothing live to show, the strip hides itself
     function get(url) {
