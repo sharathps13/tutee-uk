@@ -3602,15 +3602,23 @@
     // the live feed only: with nothing live to show, the strip hides itself
     function get(url) {
       return fetch(url, { headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { return j && j.items && j.items.length ? j : null; })
-        .catch(function () { return null; });
+        .then(function (r) { if (!r.ok) throw new Error('news ' + r.status); return r.json(); });
+    }
+    // one dropped request (common on a phone connection) must not lose the
+    // news: try again after 1.5, 4 and 10 s before hiding the strip
+    var WAITS = [1500, 4000, 10000];
+    function fetchNews(n) {
+      return get('/api/news').catch(function (e) {
+        if (n >= WAITS.length) throw e;
+        return new Promise(function (ok) { setTimeout(ok, WAITS[n]); }).then(function () { return fetchNews(n + 1); });
+      });
     }
     function load() {
       if (done) return; done = true;
-      get('/api/news')
+      fetchNews(0)
         .then(function (j) {
           var items = j && j.items ? j.items.filter(function (n) { return n.title && n.link; }) : [];
+          sec.hidden = false;
           if (!items.length) { sec.hidden = true; if (hasGsap) idle(function () { ScrollTrigger.refresh(); }); return; }
           var h0 = sec.offsetHeight;
           render(items);
@@ -3619,7 +3627,11 @@
           // needed if the strip changed height, and then only when idle
           if (hasGsap && sec.offsetHeight !== h0) idle(function () { ScrollTrigger.refresh(); });
         })
-        .catch(function () { sec.hidden = true; if (hasGsap) idle(function () { ScrollTrigger.refresh(); }); });
+        .catch(function () {
+          sec.hidden = true; if (hasGsap) idle(function () { ScrollTrigger.refresh(); });
+          // still nothing: ask again when the connection comes back
+          window.addEventListener('online', function () { done = false; load(); }, { once: true });
+        });
     }
     // fetched once the page is idle after load, so the request, image fetches
     // and decodes happen before the reader scrolls near the strip; the
