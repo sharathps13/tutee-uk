@@ -3532,77 +3532,84 @@
       list.removeAttribute('aria-busy');
       drift();
     }
-    /* The strip is a normal sideways scroller that also moves by itself, so a
-       headline that has gone past can be swiped (or dragged with a mouse) back
-       at any time, paused or not. It waits while a finger or the mouse is on
-       it, and for 4 s after. */
+    /* The strip moves by itself and can be swiped (or dragged with a mouse) both
+       ways, paused or not. It waits while a finger or the mouse is on it, and
+       for 4 s after. It is moved with a transform, not by scrolling: a scrolling
+       strip showed blank cards on the client's phone (Dec 2026). */
     function drift() {
-      var rail = list.parentNode, x = 0, last = 0, raf = 0, wait = 0, half = 0, settle = 0;
-      var touching = false, over = false, keys = false, drag = null, moved = false;
-      if (reduce) return;   // reduced motion: no copies, no movement, still swipeable
+      var rail = list.parentNode, x = 0, v = 0, last = 0, raf = 0, wait = 0, half = 0;
+      var over = false, keys = false, drag = null, moved = false;
+      if (reduce) return;   // reduced motion: a plain sideways scroller (uk.css)
       function hold() { wait = performance.now() + 4000; }
-      // the two copies look the same, so jumping by one copy's width is
-      // invisible; it keeps headlines on both sides of the reader
-      function centre() {
-        var c = list.children;
-        half = c[c.length / 2].offsetLeft - c[0].offsetLeft;
-        if (half <= 0) return;
-        var min = Math.max(0, (rail.scrollWidth - rail.clientWidth - half) / 2), s = rail.scrollLeft, to = s;
-        while (to < min) to += half;
-        while (to >= min + half) to -= half;
-        if (to !== s) rail.scrollLeft = to;
-        x = to;
+      function measure() { var c = list.children; half = c[c.length / 2].offsetLeft - c[0].offsetLeft; }
+      // two identical copies: going past the end of one is the start of the other
+      function put(to) {
+        x = half > 0 ? ((to % half) + half) % half : 0;
+        list.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)';
       }
-      // re-centre only once the strip is still, so a flick is never cut short
-      function rest() { clearTimeout(settle); settle = setTimeout(function () { if (!touching && !drag) centre(); }, 160); }
       function tick(t) {
         raf = requestAnimationFrame(tick);
-        var dt = Math.min(50, t - last); last = t;
-        if (!half && !touching && !drag) centre();
-        if (touching || over || keys || drag || t < wait || sec.classList.contains('is-paused')) return;
-        x += dt * 0.038;
-        rail.scrollLeft = x;
-        if (x >= half + Math.max(0, (rail.scrollWidth - rail.clientWidth - half) / 2)) centre();
+        var dt = Math.max(0, Math.min(50, t - last)); last = t;
+        if (drag) return;
+        if (v) {   // glide on after a flick
+          put(x + v * dt); v *= Math.exp(-dt / 325); hold();
+          if (Math.abs(v) < 0.02) v = 0;
+          return;
+        }
+        if (over || keys || t < wait || sec.classList.contains('is-paused')) return;
+        put(x + dt * 0.038);
       }
-      rail.addEventListener('scroll', function () {
-        if (Math.abs(rail.scrollLeft - x) < 2) return;   // our own movement
-        x = rail.scrollLeft; hold(); rest();
-      }, { passive: true });
-      rail.addEventListener('touchstart', function () { touching = true; }, { passive: true });
-      ['touchend', 'touchcancel'].forEach(function (ev) {
-        rail.addEventListener(ev, function (e) { if (!e.touches.length) { touching = false; hold(); rest(); } }, { passive: true });
+      // touch-action: pan-y (uk.css) leaves up/down to the page, sideways to us
+      rail.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary || e.button !== 0) return;
+        measure(); v = 0; moved = false;
+        drag = { id: e.pointerId, x: e.clientX, left: x, lx: e.clientX, t: performance.now(), v: 0 };
       });
+      window.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x, now = performance.now(), dt = now - drag.t;
+        if (Math.abs(dx) > 5) moved = true;
+        if (dt > 0) { drag.v = 0.7 * (drag.lx - e.clientX) / dt + 0.3 * drag.v; drag.lx = e.clientX; drag.t = now; }
+        if (moved) put(drag.left - dx);
+      });
+      ['pointerup', 'pointercancel'].forEach(function (ev) {
+        window.addEventListener(ev, function (e) {
+          if (!drag || e.pointerId !== drag.id) return;
+          if (moved && ev === 'pointerup' && performance.now() - drag.t < 80) v = Math.max(-3, Math.min(3, drag.v));
+          drag = null; hold();
+        });
+      });
+      // a swipe is never a tap
+      rail.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      rail.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault(); v = 0; put(x + e.deltaX); hold();
+      }, { passive: false });
       rail.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') over = true; });
       rail.addEventListener('pointerleave', function () { over = false; });
-      rail.addEventListener('focusin', function (e) { keys = e.target.matches(':focus-visible'); });
+      rail.addEventListener('focusin', function (e) {
+        keys = e.target.matches(':focus-visible');
+        if (keys) { measure(); v = 0; put(e.target.offsetLeft - list.firstChild.offsetLeft - 24); }
+      });
       rail.addEventListener('focusout', function () { keys = false; });
       // back from reading a story: the strip is where the reader left it
       document.addEventListener('visibilitychange', function () { if (!document.hidden) hold(); });
-      // mouse drag (touch and trackpads swipe natively); a drag is never a click
-      rail.addEventListener('pointerdown', function (e) {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        centre(); moved = false; drag = { x: e.clientX, left: rail.scrollLeft };
-      });
-      window.addEventListener('pointermove', function (e) {
-        if (!drag) return;
-        var dx = e.clientX - drag.x;
-        if (Math.abs(dx) > 5) moved = true;
-        if (moved) { rail.scrollLeft = x = drag.left - dx; }
-      });
-      ['pointerup', 'pointercancel'].forEach(function (ev) { window.addEventListener(ev, function () { if (drag) { drag = null; hold(); centre(); } }); });
-      rail.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-      rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
       function run(on) {
         cancelAnimationFrame(raf); raf = 0;
-        if (on) { last = performance.now(); half = 0; raf = requestAnimationFrame(tick); }
+        if (on) { last = performance.now(); measure(); raf = requestAnimationFrame(tick); }
       }
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { run(es[es.length - 1].isIntersecting); }).observe(rail);
       else run(true);
     }
     // the live feed only: with nothing live to show, the strip hides itself
     function get(url) {
-      return fetch(url, { headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error('news ' + r.status); return r.json(); });
+      // a request that hangs counts as failed after 9 s, else the empty cards stay
+      return new Promise(function (ok, no) {
+        setTimeout(function () { no(new Error('news timeout')); }, 9000);
+        fetch(url, { headers: { Accept: 'application/json' } })
+          .then(function (r) { if (!r.ok) throw new Error('news ' + r.status); return r.json(); }).then(ok, no);
+      });
     }
     // one dropped request (common on a phone connection) must not lose the
     // news: try again after 1.5, 4 and 10 s before hiding the strip

@@ -893,11 +893,15 @@ html.sp-open{overflow: hidden;}
 .nt .news-meta{margin: 0; font-size: .84rem; color: #5b6478;}
 .nt-toggle{margin-left: auto; font: inherit; font-size: .8rem; font-weight: 600; color: #5b6478; background: none; border: 1px solid rgba(11,27,58,.16); border-radius: 999px; padding: 5px 14px; cursor: pointer;}
 .nt-toggle:hover{color: #0b1b3a; border-color: #0b1b3a;}
-.nt-rail{overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);}
+.nt-rail{overflow: hidden; overflow: clip; touch-action: pan-y; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);}
 .nt .news-row{display: flex; gap: 14px; width: max-content; margin: 0; padding: 4px 0 6px; overflow: visible; scroll-snap-type: none;}
 .nt-rail::-webkit-scrollbar{display: none;}
+/* phones: no edge fade. A mask over a very wide moving strip is heavy
+   for phone graphics */
+@media (max-width: 759px), (pointer: coarse){.nt-rail{-webkit-mask-image: none; mask-image: none;}}
 .nt .news-row > .news-card,.nt .news-row > .news-card:nth-child(n){display: grid;}
 .nt .news-card{flex: 0 0 380px; grid-template-columns: 116px 1fr; grid-template-rows: none; align-items: stretch; min-height: 104px; border-radius: 14px; border: 1px solid rgba(11,27,58,.1); background: #fff; color: #0b1b3a; text-decoration: none; overflow: hidden; transition: border-color .25s, box-shadow .25s, transform .25s; scroll-snap-align: none;}
+.nt .news-row{will-change: transform;} .nt .news-card{-webkit-user-select: none; user-select: none; -webkit-touch-callout: default;}
 .nt .news-card:hover{border-color: #c8102e; box-shadow: 0 14px 28px -20px rgba(11,27,58,.5); transform: translateY(-2px);}
 .nt .news-img{aspect-ratio: auto; height: 100%; background: #e9edf3;}
 .nt .news-img img{width: 100%; height: 100%; object-fit: cover;}
@@ -907,7 +911,7 @@ html.sp-open{overflow: hidden;}
 .nt .news-sum{display: none;}
 @media (max-width: 600px){.nt .news-card{flex-basis: 300px; grid-template-columns: 96px 1fr;}
 .nt .news-meta{flex-basis: 100%; order: 3;}}
-@media (prefers-reduced-motion: reduce){.nt-rail{-webkit-mask-image: none; mask-image: none;}
+@media (prefers-reduced-motion: reduce){.nt-rail{overflow-x: auto; touch-action: auto; -webkit-mask-image: none; mask-image: none;}
 .nt .news-row > [aria-hidden="true"]:not(.is-skel),.nt-toggle{display: none;}}
 /* brightens downwards, so its lower edge stands clear of the navy How it works */
 #scholarships.uk-dark{background-color: #14357a;
