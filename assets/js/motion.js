@@ -99,8 +99,27 @@
   // Entrance on a timer (frames can be throttled; the headline must never wait).
   var hero = $('.uk-hero');
   if (hero) {
+    // (.is-settled, the photo's slow drift, is set by flag.js when the entrance ends)
     setTimeout(function () { hero.classList.add('is-in'); }, 30);
-    setTimeout(function () { hero.classList.add('is-settled'); }, 2000);
+  }
+
+  /* ------------------------------------------- loops the GPU can't run */
+  // Glows, shadow rings and moving dashes are drawn by the main thread. Left
+  // alone they made it redraw on every refresh (60-144 times a second) while
+  // their section was on screen; 30 steps a second look the same (they move
+  // well under a pixel per step) and leave the time to scrolling. Only the
+  // clock is stepped: the CSS keyframes, easing and pausing stay in charge.
+  var LOOPS = { ugAllGlow: 1, gmPulse: 1, gmDash: 1, auroraMove: 1 };
+  function step30(a) {
+    if (!a.effect || !a.effect.updateTiming || !LOOPS[a.animationName]) return;
+    var t = a.effect.getComputedTiming();
+    if (t.easing === 'linear') a.effect.updateTiming({ easing: 'steps(' + Math.max(1, Math.round(t.duration * 0.03)) + ')' });
+  }
+  if (document.getAnimations) {
+    document.addEventListener('animationstart', function (e) {
+      if (LOOPS[e.animationName]) e.target.getAnimations().forEach(step30);
+    });
+    document.getAnimations().forEach(step30);
   }
 
   /* ---------------------------------------------------------- marquee */

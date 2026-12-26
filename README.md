@@ -59,6 +59,20 @@ The home page has two versions, chosen by the visitor's country:
 - **Script text:** `landing.js` uses its `UAE` flag for the details sheet, Tutee AI and the page to return to.
 - **Local test:** the `site-api-test` server follows the same rules; open `/?mock_country=AE`.
 
+## What keeps the page at rest (December 2026)
+
+- `motion.js` runs the loops the GPU cannot draw (glows, shadow rings, dashes: `LOOPS`) at 30 steps a
+  second instead of on every refresh. Add a new `box-shadow`, `filter` or `stroke-dashoffset` loop there.
+- `landing.js` switches ScrollTrigger off when nothing uses it, lets Lenis sleep while the page is
+  still, and ends entrances left half-way in sections that are off screen (`settle()`).
+- An animation must not start while a transition runs on the same property, or under an `!important`
+  value of it: Chrome then never hands it to the GPU (see `is-settled` in `flag.js`, `.fx-glow` in `uk.css`).
+
+- Phones: the universities list starts with only the rows `atlas.js` will leave showing (`.uni-start` in
+  `uk.css`). If `LIMIT` in `atlas.js` changes, change the row counts there too.
+- Fonts: the two main fonts are split into `-core` (English letters, digits, signs) and `-ext` (accented
+  letters, fetched only when one is on the page). To change a font, replace both files.
+
 ## Phone layouts (December 2026)
 
 Chosen by the client from three options per section. Only these parts were redesigned; every

@@ -33,9 +33,9 @@
 <link rel="preload" as="image" type="image/webp" href="./assets/img/hero/parliament-1920.webp" imagesrcset="./assets/img/hero/parliament-828.webp 828w, ./assets/img/hero/parliament-1280.webp 1280w, ./assets/img/hero/parliament-1920.webp 1920w, ./assets/img/hero/parliament-2560.webp 2560w, ./assets/img/hero/parliament-3200.webp 3200w" imagesizes="120vw" media="(min-width: 760px) and (min-height: 501px) and (max-resolution: 1.49dppx)" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" href="./assets/img/hero/flag-uk-1600.webp" media="(min-width: 760px) and (min-height: 501px)" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" href="./assets/img/hero/flag-uk-900.webp" media="(max-width: 759px), (max-height: 500px)" fetchpriority="high">
-<!-- the display font (78 KB) is preloaded on larger screens only: on a phone it would share a slow
+<!-- the display font (55 KB) is preloaded on larger screens only: on a phone it would share a slow
      connection with the stylesheet and the hero photo, so there it swaps in over a metric-matched fallback -->
-<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin-wdth.woff2" as="font" type="font/woff2" media="(min-width: 760px)" crossorigin><link rel="preload" href="./assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-core.woff2" as="font" type="font/woff2" media="(min-width: 760px)" crossorigin><link rel="preload" href="./assets/fonts/plus-jakarta-sans-core.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/css/atlas.css">
 <link rel="stylesheet" href="./assets/css/uk.css">
 <link rel="stylesheet" href="./assets/css/mobile.css" media="(max-width: 759px)">
@@ -398,7 +398,8 @@
     <div class="wy-bento">
       <div class="wy-explore nations" data-nations>
         <figure class="nation-photo" id="np-nation" role="tabpanel" aria-labelledby="nt-england" data-nation-panel>
-          <img data-nation-img srcset="./assets/img/hero/oxford-828.webp 828w, ./assets/img/hero/oxford-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 46vw" src="./assets/img/hero/oxford-828.webp" alt="The Radcliffe Camera, Oxford, England" width="828" height="552" loading="lazy" decoding="async">
+          <!-- the photo itself is asked for once the first screen has painted (flag.js): it is near enough to the hero to be fetched along with it -->
+          <img data-nation-img data-later-srcset="./assets/img/hero/oxford-828.webp 828w, ./assets/img/hero/oxford-1280.webp 1280w" data-later-src="./assets/img/hero/oxford-828.webp" sizes="(max-width: 900px) 92vw, 46vw" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='828' height='552'/%3E" alt="The Radcliffe Camera, Oxford, England" width="828" height="552" loading="lazy" decoding="async"><noscript><img src="./assets/img/hero/oxford-828.webp" alt="The Radcliffe Camera, Oxford, England" width="828" height="552" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></noscript>
           <figcaption class="wy-cap">
             <span class="wy-cap-k">Explore the four nations</span>
             <b data-nation-cap>Oxford, England</b>

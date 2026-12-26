@@ -7,7 +7,12 @@
    - Runs the page's enhancement scripts once the page has painted (see
      "after the first paint" below). */
 (function (root) {
-  root.className = root.className.replace(/\bno-js\b/, '') + ' js';
+  root.className = root.className.replace(/\bno-js\b/, '') + ' js uni-start';
+  // Phones: the universities list starts with the few rows atlas.js will leave
+  // showing (uk.css, .uni-start), not all 24, which were laid out for nothing
+  // and then folded away under the visitor. atlas.js takes the class off; if it
+  // never comes, the whole list shows.
+  setTimeout(function () { root.classList.remove('uni-start'); }, 8000);
   var arriving = false;
   // A refresh always starts at the top: no restored scroll position, and a
   // #section left in the address (the form buttons add #contact) is dropped
@@ -45,6 +50,15 @@
   function runLater() {
     if (later.done || !later.painted || !later.parsed) return;
     later.done = true;
+    // photos just below the hero wait for the same moment (still lazy: only
+    // fetched if they are near the screen)
+    var pics = document.querySelectorAll('img[data-later-src]');
+    for (var n = 0; n < pics.length; n++) {
+      var im = pics[n], set = im.getAttribute('data-later-srcset');
+      if (set) im.setAttribute('srcset', set);
+      im.setAttribute('src', im.getAttribute('data-later-src'));
+      im.removeAttribute('data-later-srcset'); im.removeAttribute('data-later-src');
+    }
     var list = document.querySelectorAll('script[type="text/tc-later"]');
     for (var i = 0; i < list.length; i++) {
       var o = list[i], s = document.createElement('script');
@@ -152,7 +166,7 @@
     // instead of waiting for motion.js behind the other scripts (on a slow
     // phone the headline stayed hidden for several seconds). The second frame,
     // so the hero has been styled once and the CSS transitions run. motion.js
-    // sets the same classes; whichever comes first wins.
+    // also sets .is-in; whichever comes first wins.
     var heroIn = function () {
       var hero = document.querySelector('.uk-hero'), go = false;
       if (!hero) return;
@@ -160,13 +174,32 @@
         if (go) return;
         go = true;
         setTimeout(function () { hero.classList.add('is-in'); }, 30);
-        setTimeout(function () { hero.classList.add('is-settled'); }, 2030);
+        // The photo's slow drift starts when its 2.8 s settle has ended, not on
+        // a timer: a busy phone starts the settle up to 1.5 s late, and an
+        // animation that begins while a transition still runs on the same
+        // property is never handed to the GPU. It then redrew the page on every
+        // frame for as long as the hero was on screen. (The 0.4 s gap matters:
+        // started in the very frame the settle ends, it is refused as well.)
+        var settle = function () { hero.classList.add('is-settled'); };
+        hero.addEventListener('transitionend', function (e) {
+          if (e.propertyName === 'transform' && e.target.classList.contains('uk-hero-frame')) setTimeout(settle, 400);
+        });
+        setTimeout(settle, 9000);   // the event never came (e.g. a background tab)
       };
       requestAnimationFrame(function () { requestAnimationFrame(start); });
       setTimeout(start, 1000);   // frames paused (background tab)
     };
+    // begin as soon as all of the hero is there: on a slow connection the rest
+    // of the page is still arriving. At the latest when it has been parsed.
+    var begun = false;
+    var begin = function () { if (!begun) { begun = true; heroIn(); } };
+    (function look() {
+      if (begun) return;
+      var hero = document.querySelector('.uk-hero');
+      if (hero && hero.nextElementSibling) begin(); else requestAnimationFrame(look);
+    })();
     document.addEventListener('DOMContentLoaded', function () {
-      heroIn();
+      begin();
       setTimeout(function () {
         var hero = document.querySelector('.uk-hero');
         if (hero && !/\bis-in\b/.test(hero.className)) root.className = root.className.replace(/\s*\bmotion\b/, '');

@@ -1201,6 +1201,7 @@ tcAtlasStep(function () {
   if (phone.addEventListener) phone.addEventListener('change', paint);
   window.addEventListener('resize', function () { if (!open) paint(); });
   paint();
+  document.documentElement.classList.remove('uni-start');   // the CSS stand-in for paint() until now (flag.js)
   }
 });
 

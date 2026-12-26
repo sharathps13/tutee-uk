@@ -114,7 +114,21 @@
     // pinned sections change the page height after load; Lenis must re-measure or it
     // clamps scrolling to the old length (jumps to #contact landed ~2,000px short)
     ScrollTrigger.addEventListener('refresh', function () { if (lenis && lenis.resize) lenis.resize(); });
-    G.ticker.add(function (t) { lenis.raf(t * 1000); });
+    // Lenis only needs frames while it is moving the page. Driven all the time,
+    // it kept the main thread drawing every frame of a still page. So it is
+    // woken by its own scrollTo (the wheel goes through that too) and rests
+    // again half a second after the page has stopped.
+    var running = false, still = 0, first = false;
+    function tick(t) {
+      if (first) { first = false; lenis.time = t * 1000 - 16.7; }   // no jump after a rest
+      lenis.raf(t * 1000);
+      if (lenis.isScrolling) still = 0;
+      else if (++still > 30) { running = false; G.ticker.remove(tick); }
+    }
+    function wake() { still = 0; if (running) return; running = first = true; G.ticker.add(tick); }
+    var go = lenis.scrollTo;
+    lenis.scrollTo = function () { wake(); return go.apply(lenis, arguments); };
+    wake();
     G.ticker.lagSmoothing(0);
   }
   function scrollToEl(el, offset) {
@@ -142,7 +156,26 @@
       if (Math.abs(miss) > 4 && lenis) lenis.scrollTo(el, { offset: off, duration: 0.45, force: true });
     };
     if (lenis) lenis.scrollTo(el, opts);
-    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    else {
+      var go = function () { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+      // The browser glides to where el was when it set off. A section that gets
+      // its real height on the way (content-visibility) moves el, and the page
+      // came to rest short of the form, or past it; so did putting the cursor in
+      // the form's first field half-way. So once the page stands still it goes
+      // on to where el is now, unless the visitor has taken over meanwhile.
+      var want = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+      var there = function (y) { return Math.abs(el.getBoundingClientRect().top - want) <= 2 || y + window.innerHeight >= root.scrollHeight - 2; };
+      var from = window.pageYOffset, was = -1, tries = 0, t0 = Date.now(), own = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+      var iv = setInterval(function () {
+        var y = window.pageYOffset, still = y === was;
+        was = y;
+        if (!still || (y === from && Date.now() - t0 < 2500)) return;   // on its way, or not off yet
+        if (there(y) || ++tries > 4) end(); else go();
+      }, 200);
+      var end = function () { clearInterval(iv); own.forEach(function (ev) { window.removeEventListener(ev, end, true); }); };
+      own.forEach(function (ev) { window.addEventListener(ev, end, { capture: true, passive: true }); });
+      go();
+    }
   }
   function lockScroll(on) {
     document.body.classList.toggle('is-locked', on);
@@ -574,7 +607,16 @@
         $$('[data-count]').forEach(function (el) {
           var end = +el.getAttribute('data-count'), o = { v: 0 }, shown = -1;
           // text changes cost a layout, so only write when the number actually changes
-          G.to(o, { v: end, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true }, onUpdate: function () { var n = Math.round(o.v); if (n !== shown) { shown = n; el.textContent = n; } } });
+          function count() { G.to(o, { v: end, duration: 1.8, ease: 'power3.out', onUpdate: function () { var n = Math.round(o.v); if (n !== shown) { shown = n; el.textContent = n; } } }); }
+          // An observer with the same start line (90% down the screen), not a
+          // ScrollTrigger: these were the only ones left on the page, and kept
+          // its per-frame loop running (see rest() below).
+          if (!('IntersectionObserver' in window)) return;
+          var cio = new IntersectionObserver(function (es) {
+            if (!es[es.length - 1].isIntersecting) return;
+            cio.disconnect(); if (alive) count();
+          }, { rootMargin: '0px 0px -10% 0px' });
+          cio.observe(el);
         });
       });
 
@@ -658,7 +700,16 @@
         });
       });
 
-      idle(function () { if (alive) ScrollTrigger.refresh(); });
+      // Dec 2026 (performance): while it is on, ScrollTrigger asks for a frame on
+      // every refresh of the display, even on a still page, so the main thread
+      // drew the page 60-144 times a second for nothing. With no scroll-driven
+      // effect on the page it is switched off; the 'refresh' events that other
+      // code measures on still work, and it stays on if an effect is added.
+      // Home page only: universities.js sets up its hero photo's drift after this
+      // script, and an effect made while ScrollTrigger is off jumps to its end.
+      var home = document.body.classList.contains('page-uk');
+      function rest() { if (alive && home && !ScrollTrigger.getAll().length) ScrollTrigger.disable(false, false); }
+      idle(function () { if (alive) { ScrollTrigger.refresh(); rest(); } });
 
       return function () { alive = false; svcPin = null; if (svcSec) svcSec.classList.remove('is-hpin'); };
     });
@@ -1416,6 +1467,7 @@
     function goNear() {
       if (near) return;
       near = true;
+      if (cur) paintNames();
       if (isFitted()) return;
       var ric = window.requestIdleCallback || function (fn) { return setTimeout(fn, 0); };
       requestAnimationFrame(function () { ric(refit, { timeout: 600 }); });
@@ -1475,8 +1527,10 @@
     function paintNames() {
       $$('button', names).forEach(function (b, k) {
         b.setAttribute('aria-pressed', k === cur ? 'true' : 'false');
-        // keep the chosen name in view in its row (never scrolls the page)
-        if (k === cur && names.scrollWidth > names.clientWidth) names.scrollTo({ left: b.offsetLeft - (names.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+        // keep the chosen name in view in its row (never scrolls the page). Not
+        // measured at start-up: the first name is chosen and the row is at its
+        // left edge already, and measuring laid out the whole skipped section
+        if (k === cur && near && names.scrollWidth > names.clientWidth) names.scrollTo({ left: b.offsetLeft - (names.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
       });
     }
     function show(i, focus) {
@@ -2202,12 +2256,16 @@
     var target = null;
     try { target = document.querySelector(id); } catch (e) { return; }
     if (!target) return;
-    var off = id === '#contact' ? -40 : -70, done = false, t0 = Date.now();
+    var off = id === '#contact' ? -40 : -70, done = false, t0 = Date.now(), last = 0;
     function jump() {
       if (done) return;
+      last = Date.now();
       if (lenis && lenis.resize) lenis.resize();
       var y = target.getBoundingClientRect().top + window.pageYOffset + off;
-      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      // (at once while the page is still hidden: html has smooth scrolling, and
+      // the page used to appear while it was still on its way down)
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo({ top: y, behavior: root.classList.contains('arriving') ? 'instant' : 'auto' });
     }
     function stop() {
       if (done) return;
@@ -2225,7 +2283,21 @@
     [400, 1000, 2000].forEach(function (ms) { setTimeout(jump, ms); });
     // the page was kept invisible (flag.js .arriving): show it once it sits on the target
     setTimeout(function () { jump(); root.classList.remove('arriving'); }, 120);
-    setTimeout(stop, 4000);
+    // The sections above can still get their final height after the last of those
+    // jumps (prerenderSections), or while one is gliding: then the page came to
+    // rest up to a few hundred px off. So for as long as that goes on, a page
+    // that stands still off its target is put back on it. After 4 s only when
+    // the target itself has moved (else it was the visitor, on the scrollbar).
+    var was = -1, at = 0;
+    (function check() {
+      if (done) return;
+      var top = target.getBoundingClientRect().top, y = window.pageYOffset, age = Date.now() - t0, there = Math.abs(top + off) <= 2;
+      if (there) at = top + y;
+      else if (y === was && Date.now() - last > 900 && (age < 4000 || Math.abs(top + y - at) > 2)) { at = top + y; jump(); }
+      was = y;
+      if (age > 9000 || (age > 4000 && warmed && there)) { stop(); return; }
+      setTimeout(check, 250);
+    })();
     if (id === '#contact' && fine && wiz) setTimeout(function () { if (!done || Date.now() - t0 < 4100) wiz.focus({ preventScroll: true }); }, 600);
   }
   function initGoto() {
@@ -3703,11 +3775,30 @@
   // other measuring that has to wait for the same quiet moments: { sec, steps },
   // run just after that section (the review stage adds its fitting here)
   var warmJobs = [];
+  var warmed = false;   // true once every section has its final height
+  /* Laying out a skipped section also starts the one-off animations inside it
+     (an entrance, the spark of the first Settle level), and their clock stands
+     still for as long as the section is skipped. They never end, and Chrome
+     keeps drawing frames for them: a still page redrew itself on every refresh
+     (90-100 times a second, measured). So they are ended here; nobody has seen
+     that section yet. Loops and paused animations are left to the CSS. */
+  function settle(sec) {
+    if (!sec.getAnimations) return;
+    var r = sec.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) return;   // on screen: let it play
+    sec.getAnimations({ subtree: true }).forEach(function (a) {
+      if (a.playState !== 'running' || !a.effect || a.effect.getComputedTiming().iterations === Infinity) return;
+      try { a.finish(); } catch (e) { /* no end to go to */ }
+    });
+  }
   function prerenderSections() {
-    if (!window.CSS || !CSS.supports('content-visibility', 'auto')) return;
-    var secs = [];
-    $$('main > section:not(.uk-hero), .site-footer').forEach(function (s) {
+    if (!window.CSS || !CSS.supports('content-visibility', 'auto')) { warmed = true; return; }
+    var secs = [], all = $$('main > section:not(.uk-hero), .site-footer');
+    all.forEach(function (s) {
       secs.push(s);
+      // the same happens to a section left behind halfway through its entrance
+      // (a jump to the form passes them all): ended once it is skipped again
+      s.addEventListener('contentvisibilityautostatechange', function (e) { if (e.target === s && e.skipped) setTimeout(function () { settle(s); }, 0); });
       warmJobs.forEach(function (j) { if (j.sec === s) secs.push.apply(secs, j.steps); });
     });
     var ric = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 60); };
@@ -3732,10 +3823,17 @@
         // after a short wait)
         if (typeof sec === 'function') { if (sec() === false) { secs.unshift(sec); later = true; break; } continue; }
         void (sec.lastElementChild || sec).getBoundingClientRect();
+        settle(sec);
       }
       if (later) setTimeout(function () { ric(step, { timeout: 800 }); }, 300);
       else if (secs.length) ric(step, { timeout: 800 });
-      else busy.forEach(function (t) { window.removeEventListener(t, onBusy, true); });
+      else {
+        warmed = true;
+        busy.forEach(function (t) { window.removeEventListener(t, onBusy, true); });
+        // once more for any that were started in the meantime (late scripts, or
+        // Chrome's own layout pass a few seconds after load)
+        setTimeout(function () { ric(function () { all.forEach(settle); }, { timeout: 2000 }); }, 1500);
+      }
     }
     ric(step, { timeout: 800 });
   }
