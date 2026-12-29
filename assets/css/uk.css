@@ -903,7 +903,6 @@ html.sp-open{overflow: hidden;}
 .nt .news-row > .news-card,.nt .news-row > .news-card:nth-child(n){display: grid;}
 .nt .news-card{flex: 0 0 380px; grid-template-columns: 116px 1fr; grid-template-rows: none; align-items: stretch; min-height: 104px; border-radius: 14px; border: 1px solid rgba(11,27,58,.1); background: #fff; color: #0b1b3a; text-decoration: none; overflow: hidden; transition: border-color .25s, box-shadow .25s, transform .25s; scroll-snap-align: none;}
 .nt .news-row{will-change: transform;} .nt .news-card{-webkit-user-select: none; user-select: none; -webkit-touch-callout: default;}
-.nt .news-card:hover{border-color: #c8102e; box-shadow: 0 14px 28px -20px rgba(11,27,58,.5); transform: translateY(-2px);}
 .nt .news-img{aspect-ratio: auto; height: 100%; background: #e9edf3;}
 .nt .news-img img{width: 100%; height: 100%; object-fit: cover;}
 .nt .news-body{padding: 11px 14px; gap: 4px; align-content: center;}
@@ -3120,7 +3119,17 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 #testimonials .pc-post::after{content: ""; position: absolute; right: 74px; top: 28px; width: 40px; height: 28px; background: repeating-linear-gradient(rgba(200,16,46,.45) 0 2px, transparent 2px 9px);}
 #testimonials .pc-post small{font-size: .52rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;}
 #testimonials .pc-post b{font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;}
-#testimonials .pc-from{display: grid; gap: 6px; margin: 0;}
+#testimonials .pc-from{display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0;}
+/* illustrated reviewer avatars (_shared/avatars/build-avatars.py): beside the sender's name, and on the cards in the pile */
+#testimonials .pc-from > small,#testimonials .pc-from > b{grid-column: 2;}
+#testimonials .pc-from > b{align-self: end;}
+#testimonials .pc-from > span,#testimonials .pc-from .rv-src{grid-column: 1 / -1;}
+#testimonials .pc-from .pc-av{grid-area: 1 / 1 / span 2; align-self: end; max-width: none; width: 72px; height: 72px; margin: -14px -7px -3px -7px;}
+@media (min-width: 760px) and (max-height: 800px){
+  #testimonials .pc-from > small{display: none;}
+  #testimonials .pc-from .pc-av{grid-area: 1 / 1; width: 62px; height: 62px; margin: -12px -7px -2px -7px;}
+}
+#testimonials .pc-tag img{grid-row: 1 / span 2; max-width: none; width: 2.6em; height: 2.6em; margin: -.42em -.25em -.1em -.3em;}
 #testimonials .pc-from small{font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8a8170;}
 #testimonials .pc-from b,#testimonials .pc-from > span{padding-bottom: 5px; border-bottom: 1.5px dotted rgba(11,27,58,.28);}
 #testimonials .pc-from b{font-family: 'Fraunces', Georgia, serif; font-size: clamp(1.05rem, .7rem + .5vw, 1.3rem); font-weight: 700; color: #0b1b3a;}
@@ -3134,8 +3143,8 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 @media (min-width: 1024px) and (min-height: 860px){#testimonials .pc-to{display: grid;}}
 /* in the pile a card shows only its name, place and stamp: the message
    fades out, a large name fades in */
-#testimonials .pc-tag{position: absolute; left: 6%; top: 4.5%; right: 34%; z-index: 1; display: grid; justify-items: start; gap: .12em; font-size: 6cqi; opacity: 0; transition: opacity .45s; pointer-events: none;}
-#testimonials .pc-tag b{overflow: hidden; font-family: 'Fraunces', Georgia, serif; font-weight: 800; line-height: 1.05; color: #0b1b3a; white-space: nowrap; text-overflow: ellipsis;}
+#testimonials .pc-tag{position: absolute; left: 6%; top: 4.5%; right: 34%; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; justify-items: start; gap: .12em .4em; font-size: 6cqi; opacity: 0; transition: opacity .45s; pointer-events: none;}
+#testimonials .pc-tag b{align-self: end; max-width: 100%; overflow: hidden; font-family: 'Fraunces', Georgia, serif; font-weight: 800; line-height: 1.05; color: #0b1b3a; white-space: nowrap; text-overflow: ellipsis;}
 #testimonials .pc-tag small{font-size: .48em; font-weight: 800; letter-spacing: .14em; line-height: 1.2; text-transform: uppercase; color: #c8102e; white-space: nowrap;}
 #testimonials .pc-msg,#testimonials .pc-post,#testimonials .pc-from,#testimonials .pc-to{transition: opacity .45s;}
 #testimonials .pc:not([data-slot="0"]) :is(.pc-msg, .pc-post, .pc-from, .pc-to){opacity: 0;}
@@ -3183,7 +3192,8 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
   #testimonials .pc[data-slot="4"]{z-index: 4; --x: 7%; --y: 66%; --r: 3deg; --s: .22;}
   #testimonials .pc[data-slot="5"]{z-index: 5; --x: 22%; --y: 65%; --r: -2deg; --s: .22;}
   #testimonials .pc:not([data-slot="0"]):hover{--s: .24;}
-  #testimonials .pc-tag{top: 7%; right: 8%; gap: .3em; font-size: 12cqi;}
+  #testimonials .pc-tag{top: 7%; right: 8%; grid-template-columns: minmax(0, 1fr); gap: .3em; font-size: 12cqi;}
+  #testimonials .pc-tag img{position: absolute; left: 1.9em; top: -.42em; width: 2em; height: 2em; margin: 0;}
   #testimonials .pc-tag small{display: none;}
   #testimonials .pc-tag::before{content: ""; width: 1.5em; height: 1.2em; border: .1em dashed #cfc4af; outline: .12em solid #fff; outline-offset: -.22em; background: hsl(var(--h, 350) 55% 40%); transform: rotate(-3deg);}
   #testimonials .pc:not([data-slot="0"]) .pc-stamp{opacity: 0;}
@@ -3276,7 +3286,8 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
   #testimonials .pc[data-slot="4"]{z-index: 2; --x: 75%; --y: -20.5%; --r: 1.5deg; --s: .32;}
   #testimonials .pc[data-slot="5"]{z-index: 1; --x: 70%; --y: -33.5%; --r: -1.5deg; --s: .32;}
   #testimonials .pc:not([data-slot="0"]):hover{--s: .34;}
-  #testimonials .pc-tag{top: 3%; right: 34%; gap: .12em; font-size: 7cqi;}
+  #testimonials .pc-tag{top: 3%; right: 34%; grid-template-columns: auto minmax(0, 1fr); gap: .12em .4em; font-size: 7cqi;}
+  #testimonials .pc-tag img{position: static; width: 2.4em; height: 2.4em; margin: -.35em -.2em 0 -.3em;}
   #testimonials .pc-tag::before,#testimonials .pc-tag::after{content: none;}
   #testimonials .pc:not([data-slot="0"]) .pc-stamp{opacity: 1;}
   #testimonials .rv-foot{position: absolute; right: 0; bottom: 0; z-index: 8;}
@@ -3290,6 +3301,8 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
   #testimonials .pc-addr{display: flex; width: 150px;}
   #testimonials .rv-src{font-size: .66rem;}
   #testimonials .pc-stamp{position: static; width: 66px; aspect-ratio: 6 / 5;}
+  #testimonials .pc-from > :is(small, b, span, a){grid-column: 1;}
+  #testimonials .pc-from .pc-av{position: absolute; left: -6px; top: -8px; width: 66px; height: 66px; margin: 0;}
   #testimonials .pc-stamp small{font-size: .72rem;}
   #testimonials .pc-from{display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; border: 0;}
   #testimonials .pc-from small,#testimonials .pc-from > span{display: none;}

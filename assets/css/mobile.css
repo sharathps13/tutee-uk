@@ -132,7 +132,8 @@ html[data-region="ae"] #home#home .uk-proof > :nth-child(3){display: flex;}
 #testimonials#testimonials .pc-stamp{top: 18px; right: 18px; bottom: auto; width: 50px; height: 56px; aspect-ratio: auto; transform: none;}
 #testimonials#testimonials .pc-stamp b{font-size: 0;}
 #testimonials#testimonials .pc-stamp small{font-size: 1.05rem;}
-#testimonials#testimonials .pc-from{display: block; padding: 14px 0 0; border-top: 1px solid rgba(15, 27, 45, .16);}
+#testimonials#testimonials .pc-from{position: relative; display: block; padding: 14px 0 0 74px; border-top: 1px solid rgba(15, 27, 45, .16);}
+#testimonials#testimonials .pc-from .pc-av{position: absolute; left: -7px; top: 7px; width: 76px; height: 76px; margin: 0;}
 #testimonials#testimonials .pc-from > small{display: none;}
 #testimonials#testimonials .pc-from > b{display: block; padding: 0; border: 0; font-size: 1.15rem;}
 #testimonials#testimonials .pc-from > span{display: block; padding: 2px 0 0; border: 0; overflow: visible; font-size: .95rem; line-height: 1.45; white-space: normal;}

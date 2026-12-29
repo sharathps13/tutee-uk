@@ -1299,7 +1299,7 @@
       $('[data-us-entry]', el).innerHTML = rows.map(function (r, i) { return '<div' + (i === rows.length - 1 ? ' class="is-fee"' : '') + '><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
       var note = $('[data-us-entry-note]', el);
       note.innerHTML = e
-        ? 'Typical published requirements, checked December 2026. Each course sets its own' + (UAE ? ', and UAE schools (CBSE, A-levels, IB) follow the same rules' : '') + '. <a href="' + esc(e.src) + '" target="_blank" rel="noopener">Source: ' + esc(u.name) + '<span class="sr-only"> (opens in a new tab)</span></a>'
+        ? 'Typical published requirements, checked December 2026. Each course sets its own' + (UAE ? ', and UAE schools (CBSE, A-levels, IB) follow the same rules' : '') + '. Source: ' + esc(u.name) + '.'
         : 'Your counsellor checks this university’s current requirements for your course.';
       paintHeart(); paintList();
       $('.us-panel', el).scrollTop = 0;
@@ -3579,7 +3579,7 @@
       if (!real.length) { sec.hidden = true; return; }
       while (run.length < Math.max(8, Math.ceil(window.innerWidth / 314) + 1)) run = run.concat(real);
       run.forEach(function (n, i) {
-        var a = el('a', 'news-card'); a.href = n.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        var a = el('div', 'news-card');   // names its publisher but links nowhere: visitors stay on this page (owner, Dec 2026)
         var fig = el('span', 'news-img'), img = document.createElement('img');
         // built ~800px before the strip scrolls in, so fetch + decode right away
         // (decoding at first paint caused a visible hitch)
@@ -3593,13 +3593,12 @@
         body.appendChild(el('b', 'news-h', n.title));
         if (n.summary) body.appendChild(el('span', 'news-sum', n.summary));
         a.appendChild(fig); a.appendChild(body);
-        a.setAttribute('aria-label', n.title + ' — ' + n.source + ' (opens in a new tab)');
-        if (i >= real.length) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+        if (i >= real.length) a.setAttribute('aria-hidden', 'true');
         list.appendChild(a);
       });
       // ticker: a hidden second copy makes the loop seamless in both directions
       Array.prototype.slice.call(list.children).forEach(function (c) {
-        var d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.tabIndex = -1; list.appendChild(d);
+        var d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); list.appendChild(d);
       });
       list.removeAttribute('aria-busy');
       drift();
@@ -3665,7 +3664,7 @@
         if (keys) { measure(); v = 0; put(e.target.offsetLeft - list.firstChild.offsetLeft - 24); }
       });
       rail.addEventListener('focusout', function () { keys = false; });
-      // back from reading a story: the strip is where the reader left it
+      // back on this tab: the strip is where the reader left it
       document.addEventListener('visibilitychange', function () { if (!document.hidden) hold(); });
       function run(on) {
         cancelAnimationFrame(raf); raf = 0;
