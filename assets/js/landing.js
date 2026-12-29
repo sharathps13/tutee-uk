@@ -463,7 +463,7 @@
     if (toTop) toTop.addEventListener('click', function () { if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
     var nav = $$('[data-nav]');
-    var map = { welcome: '', home: '', worries: 'why-uk', scholarships: 'universities', services: 'journey', 'uk-news': 'journey', 'financial-aid': 'universities', contact: '' };
+    var map = { welcome: '', home: '', worries: 'why-uk', scholarships: 'universities', 'uk-news': 'journey', 'financial-aid': 'universities', contact: '' };
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
