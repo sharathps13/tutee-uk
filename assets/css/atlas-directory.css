@@ -211,3 +211,14 @@ body { font-weight: 400; }
 .us-chips button:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
 .us-chips button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .uni-card h3 mark { background: rgba(255, 196, 0, .35); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* ===== Dropdowns (30 Dec 2026): white, rounded lists in the page's navy and red, in place of the square beige boxes ===== */
+.dd-panel{padding: 8px; border-radius: 18px; background: #fff; border: 1px solid rgba(11,27,58,.08); box-shadow: 0 32px 64px -24px rgba(11,27,58,.5), 0 4px 14px -6px rgba(11,27,58,.16);}
+.dd-search{height: 44px; margin-bottom: 8px; padding: 0 14px; border-radius: 999px; border-color: transparent; background: #f1f4fa; color: #5a6373;}
+.dd-search:focus-within{border-color: #0b1b3a; background: #fff;}
+.dd-list{scrollbar-color: rgba(11,27,58,.2) transparent;}
+.dd-opt{min-height: 44px; padding: 8px 12px; border-radius: 12px; color: #0b1b3a;}
+.dd-opt.is-active{background: #f1f4fa;}
+.dd-opt[aria-selected="true"]{background: #fdecee; color: #a5211a;}
+.dd-group{position: sticky; top: 0; z-index: 1; padding: 8px 12px 6px; background: #fff; letter-spacing: normal; text-transform: none; font-size: .8rem; font-weight: 700; color: #a5211a;}
+.dd-flag{border-radius: 4px;}

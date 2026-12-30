@@ -1710,6 +1710,19 @@
     window.addEventListener('scroll', function () { if (ddOpen) ddOpen.place(true); }, { passive: true });
     document.addEventListener('pointerdown', function (e) { if (ddOpen && !e.target.closest('.dd-panel, .dd-btn')) ddOpen.close(false); });
   }
+  // A list whose options have changed (the call times, reach.js) is built again
+  // from a clean copy of the select, as the enhanced one keeps its first options.
+  function refreshSelect(sel) {
+    var wrap = sel.closest('.dd'), btn = wrap && $('.dd-btn', wrap);
+    if (!btn) return;   // not enhanced yet: start-up will use the new options
+    var panel = document.getElementById(btn.getAttribute('aria-controls')), fresh = sel.cloneNode(true), label = $('label[for="' + btn.id + '"]');
+    fresh.value = sel.value;
+    fresh.classList.remove('dd-native'); fresh.removeAttribute('aria-hidden'); fresh.removeAttribute('tabindex');
+    if (panel) panel.closest('.dd-panel').remove();
+    if (label) label.setAttribute('for', sel.id);
+    wrap.parentNode.replaceChild(fresh, wrap);
+    enhanceSelect(fresh);
+  }
   function enhanceSelect(sel) {
     var id = 'dd' + (++ddSeq);
     var wrap = document.createElement('div');
@@ -1814,7 +1827,7 @@
       var top = Math.min(r.top, vb), bottom = Math.max(r.bottom, vt);
       var below = vb - bottom - 12, above = top - vt - 12, up = below < 220 && above > below;
       // country picker and the directory filters have long option names
-      var w = Math.max(r.width, rich || wide ? Math.min(wide ? 340 : 330, vw - 16) : 230);
+      var w = Math.max(r.width, rich || wide ? Math.min(wide ? 340 : 330, vw - 16) : 256);
       panel.style.width = w + 'px';
       panel.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
       panel.style.maxHeight = Math.max(150, Math.min(long ? 340 : 320, up ? above : below)) + 'px';
@@ -2196,7 +2209,9 @@
     // the ticket above the form shows the topic (a hidden field fires no input event)
     bpPaint();
   }
-  /* Campaign attribution: remember UTM tags from the landing URL for the visit. */
+  /* Campaign attribution: remember UTM tags from the landing URL for the visit.
+     sessionStorage belongs to one tab, and a link that opens a new one starts
+     it empty (rel="noopener"): directoryUrl() hands the tags on. */
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid'];
   function utm() {
     var out = {};
@@ -2207,6 +2222,20 @@
       out = stored;
     } catch (e) { /* storage unavailable */ }
     return out;
+  }
+  /* The universities directory, told which version of the home page sent the
+     visitor (flag.js reads ?region) and which campaign, so that its way back to
+     the form is the right office's and the lead keeps its source. */
+  function directoryUrl(query) {
+    var tags = utm(), q = (query ? query + '&' : '') + 'region=' + (UAE ? 'ae' : 'in');
+    Object.keys(tags).forEach(function (k) { q += '&' + k + '=' + encodeURIComponent(tags[k]); });
+    return './universities.html?' + q;
+  }
+  function initDirectoryLinks() {
+    if (!$('form[data-lead-form]')) return;   // the home page's links only
+    $$('a[href*="universities"]').forEach(function (a) {
+      if (/^(\.\/universities\.html|\/universities)$/.test(a.getAttribute('href'))) a.setAttribute('href', directoryUrl());
+    });
   }
   /* A lead form that has been sent stays "completed" in this browser for 30
      days, so the same person isn't asked to fill it in again. */
@@ -2383,14 +2412,15 @@
     }
     $$('input, textarea', form).forEach(function (i) { i.addEventListener('input', function () { var fl = i.closest('.fl'); if (fl) fl.classList.remove('is-invalid'); }); });
 
-    // The form is one step (Nov 2026): no study-level question, so the only
-    // checks are the contact checks below.
+    // The form is one step (Nov 2026). Study level and start date (Dec 2026) are
+    // optional, so the only checks are the contact checks below.
 
-    // "Form completed": the panel replaces the form, by name and call time
+    // "Form completed": the panel replaces the form, by name and how they asked to be reached
     function showDone(d, animate) {
       var first = String(d.name || '').trim().split(/\s+/)[0];
       $('[data-done-name]', done).textContent = first ? ', ' + first : '';
-      $('[data-done-time]', done).textContent = d.call_time && !/^any/i.test(d.call_time) ? ' in the ' + d.call_time.replace(/\s*\(.*\)/, '').toLowerCase() : '';
+      if (window.TC_reach) $('[data-done-how]', done).textContent = window.TC_reach.promise(d);   // reach.js
+      $('[data-done-phone]', done).textContent = d.call_time === 'WhatsApp me' ? 'Look out for our WhatsApp message' : 'Keep your phone handy for our call';
       body.hidden = true; done.hidden = false;
       if (!animate) return;
       done.focus({ preventScroll: true });
@@ -2399,7 +2429,6 @@
       }
       confetti($('[data-confetti]', done));
     }
-    utm();   // capture campaign tags on arrival, for the rest of the visit
     var sent = leadDone();
     if (sent) showDone(sent, false);
 
@@ -2409,13 +2438,16 @@
       if (leadDone() || btn.disabled) return;
       err.classList.remove('is-on');
       // the contact checks, including the mail-domain lookup
-      if (!verify) { send(); return; }
+      if (!verify) { if (reachOk()) send(); return; }
       btn.disabled = true; btn.innerHTML = '<span>Checking…</span>';
       verify.contact().then(function (ok) {
         btn.disabled = false; btn.innerHTML = btnHTML;
-        if (ok) send();
+        if (ok && reachOk()) send();
       });
     });
+    // "How should our counsellor reach you?" (reach.js): the answer goes to the sheet's call time column
+    var reach = { value: '' };
+    function reachOk() { if (window.TC_reach) reach = window.TC_reach.check(); return !reach.bad; }
     function send() {
       var name = $('#f-name'), phone = $('#f-phone'), email = $('#f-email');
       function val(sel) { var el = $(sel, form); return el ? el.value.trim() : ''; }
@@ -2427,8 +2459,10 @@
         email: email.value.trim(),
         phone: verify ? verify.phone() : (val('#f-code') + ' ' + phone.value.trim()).trim(),
         state: val('#f-state'),
-        call_time: val('#f-call'),
+        call_time: reach.value,
+        study_level: val('#f-level'),
         course: val('#f-course'),
+        intake: val('#f-intake'),
         shortlist: val('#f-short'),
         destination: val('[data-destination-input]') || 'General UK Inquiry',
         form_location: val('[name="form_location"]'),
@@ -2436,16 +2470,20 @@
         subject: val('[name="subject"]'),
         from_name: val('[name="from_name"]'),
         page: enquiryPage(),
+        branch: UAE ? 'Dubai' : 'Chennai',
         botcheck: $('[name="botcheck"]', form).checked ? '1' : ''
       };
       var tags = utm();
       Object.keys(tags).forEach(function (k) { data[k] = tags[k]; });
+      // kept in this browser, so a WhatsApp or Botim message sent later still has the context
+      var about = window.TC_reach ? window.TC_reach.details() : {};
+      about.shortlist = ctx.shortlist.slice();
       btn.disabled = true; btn.innerHTML = '<span>Submitting…</span>';
       fetch(ENQUIRY_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return { success: false }; }); })
         .then(function (res) {
           if (res && res.success) {
-            var d = { name: data.name, call_time: data.call_time || '', at: Date.now() };
+            var d = { name: data.name, call_time: data.call_time || '', at: Date.now(), ref: res.lead_id || '', about: about };
             try { localStorage.setItem(LEAD_DONE_KEY, JSON.stringify(d)); } catch (err2) { /* private mode */ }
             form.reset();
             showDone(d, true);
@@ -2499,7 +2537,7 @@
    *  (fees, scores, deadlines…) it answers what the page says and adds that
    *  an advisor confirms the exact details. It never asks for personal data.
    * ================================================================= */
-  var WA_URL = UAE ? 'https://wa.me/971553799068' : 'https://wa.me/917358364959';
+  var WA_URL = UAE ? 'https://wa.me/971502088099' : 'https://wa.me/917358364959';
   var WELCOME = "Hi! 👋 I'm **Tutee AI**.\n\nAsk me anything about this page — studying in the UK, the Student visa, the Graduate Route, scholarships and loans, universities, bringing your family, or how Tutee Connect helps.\n\nWant a counsellor to call you? Type **Request a callback**.";
   var STOP = ('a an the and or but if of to in on at for with by from is are was were be been am do does did can could would should will shall may might ' +
     'i me my we our you your it its this that these those there here what which who whom how when where whats hows tell about please ' +
@@ -2517,7 +2555,7 @@
     loan: 'loan', loans: 'loan', bank: 'loan', finance: 'loan funding', financing: 'loan funding', collateral: 'loan collateral',
     scholarship: 'scholarship', scholarships: 'scholarship', grant: 'scholarship grant', grants: 'scholarship grant', bursary: 'scholarship bursary', bursaries: 'scholarship bursary', waiver: 'waiver scholarship',
     hostel: 'accommodation', housing: 'accommodation', stay: 'accommodation', rent: 'accommodation',
-    phone: 'contact', number: 'contact', call: 'contact', email: 'contact', mail: 'contact', whatsapp: 'contact', reach: 'contact',
+    phone: 'contact', number: 'contact', call: 'contact', email: 'contact', mail: 'contact', whatsapp: 'contact', botim: 'contact', reach: 'contact',
     masters: 'master', msc: 'master', ma: 'master', mres: 'research phd', doctorate: 'phd', bachelors: 'undergraduate', ug: 'undergraduate', pg: 'postgraduate',
     refused: 'refusal', rejected: 'refusal', rejection: 'refusal', denied: 'refusal'
   };
@@ -2586,11 +2624,11 @@
       a: 'Intake months and application deadlines differ by university and course, so your counsellor confirms them for your shortlist. Undergraduate applications go through **UCAS**, and you can apply for the **Student visa** from outside the UK up to **6 months before your course starts** (GOV.UK, checked November 2026). See the FAQ on this page, or tell us your universities in the free consultation form.' },
     { id: 'levels', k: 'undergraduate bachelor bachelors postgraduate master masters mba phd doctorate research level levels degree pursue', sec: '#services',
       a: 'Yes — we guide students for **Undergraduate**, **Master\'s**, **MBA** and **PhD / research** study in the UK. UK Master\'s degrees are typically **one year**, some MBAs ask for work experience or a **GMAT**, and **PhD / research** students (with MRes students) can also bring their family. Mention your level in the free consultation and your counsellor builds the shortlist around it.' },
-    { id: 'contact', k: 'contact phone number call email whatsapp website talk speak reach advisor human office', sec: '.site-footer',
-      a: 'You can reach Tutee Connect on:\n' + (UAE ? '• **Call / WhatsApp (Dubai):** +971 55 379 9068' : '• **Call / WhatsApp (Chennai):** +91 73583 64959') + '\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\n' + (UAE ? 'Your office is in **Dubai** (Meydan Grandstand)' : 'Your office is in **Chennai** (Virugambakkam)') + '. We reply within 24 hours.' },
+    { id: 'contact', k: 'contact phone number call email whatsapp botim website talk speak reach advisor human office', sec: '.site-footer',
+      a: 'You can reach Tutee Connect on:\n' + (UAE ? '• **Call / WhatsApp / Botim (Dubai):** +971 50 208 8099' : '• **Call / WhatsApp (Chennai):** +91 73583 64959') + '\n• **Email:** info@tuteeconnect.com\n• **Website:** www.tuteeconnect.com\n\n' + (UAE ? 'Your office is in **Dubai** (Meydan Grandstand)' : 'Your office is in **Chennai** (Virugambakkam)') + '. We reply within 24 hours.' },
     { id: 'office', k: 'office address location visit branch located headquarters walk', sec: '.site-footer',
       a: (UAE
-        ? 'Our **Dubai** office is Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call or WhatsApp **+971 55 379 9068**.'
+        ? 'Our **Dubai** office is Tutee Connect LLC FZ, Meydan Grandstand, Dubai, UAE — call, WhatsApp or Botim **+971 50 208 8099**.'
         : 'Our **Chennai** office is on the 1st Floor, ALA Corner Complex, Virugambakkam, Chennai, Tamil Nadu — call or WhatsApp **+91 73583 64959**.')
         + '\n\nBook a free consultation and we\'ll arrange a meeting.' },
     { id: 'about', k: 'tutee connect company who are you about experience students guided trust helped many help', sec: '#welcome',
@@ -3431,7 +3469,7 @@
         a.push({ label: 'Ask an advisor', fn: function () { setShort(r.uni.name, true); close(); goToForm('University Selection'); } });
         return a;
       }
-      if (r.more) a.push({ label: 'See them all', href: './universities.html?q=' + encodeURIComponent(r.more) });
+      if (r.more) a.push({ label: 'See them all', href: directoryUrl('q=' + encodeURIComponent(r.more)) });
       if (r.sec && r.sec !== '#contact') a.push({ label: 'Show me', fn: showMe(r.sec) });
       if (r.el) a.push({ label: 'Show me', fn: showMe(r.el) });
       if (r.form) a.push({ label: 'Book a free consultation', hot: true, fn: function () { close(); goToForm(); } });
@@ -3453,7 +3491,7 @@
         body: JSON.stringify({
           subject: 'New Lead from Chatbot!', from_name: 'Tutee AI Counsellor',
           name: lead.name, phone: lead.phone, email: lead.email,
-          destination: 'Chatbot General Inquiry', form_location: 'Tutee AI chat', page: enquiryPage()
+          destination: 'Chatbot General Inquiry', form_location: 'Tutee AI chat', page: enquiryPage(), branch: UAE ? 'Dubai' : 'Chennai'
         })
       }).then(function (r) { return r.json().catch(function () { return { success: false }; }); })
         .then(function (res) { clearTimeout(t); return res; }, function (e) { clearTimeout(t); throw e; });
@@ -3852,6 +3890,8 @@
   /* ================================================================ boot */
   function boot() {
     // phase 1 — what the first screen needs, before the first paint
+    utm();   // capture campaign tags on arrival (on every page), for the rest of the visit
+    initDirectoryLinks();
     initLenis();
     initDropdowns();
     initWizard();
@@ -3886,7 +3926,7 @@
     var started = false, go = function () { if (started) return; started = true; setTimeout(next, 0); };
     requestAnimationFrame(go); setTimeout(go, 200);
     // shared hooks for universities.html (directory shortlist feeds the same form)
-    window.TC = { enhanceSelect: enhanceSelect, ctx: ctx, renderCarry: renderCarry, goToForm: goToForm, setInterest: setInterest, reduce: reduce, hasGsap: hasGsap, lenis: lenis, openUni: openUni, setShort: setShort, isShort: isShort, onShortlist: onShortlist };
+    window.TC = { enhanceSelect: enhanceSelect, refreshSelect: refreshSelect, ctx: ctx, renderCarry: renderCarry, goToForm: goToForm, setInterest: setInterest, reduce: reduce, hasGsap: hasGsap, lenis: lenis, openUni: openUni, setShort: setShort, isShort: isShort, onShortlist: onShortlist };
     // The photo warm-up and section pre-layout start once both the page has
     // loaded and the start-up above has finished (the home page can reach its
     // load event before this script runs: then they no longer compete with

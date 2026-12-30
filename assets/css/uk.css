@@ -3443,3 +3443,41 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
   #relocate .gm-win .gm-win-k,#relocate .gm-win b{flex: none;}
   #relocate .gm-win .btn{width: 100%; min-height: 46px; margin-top: 8px; padding: 8px 14px; line-height: 1.25; white-space: normal; text-align: center;}
 }
+
+/* ===== "How should our counsellor reach you?" (reach.js, 30 Dec 2026): pills, then the call time beside
+   "Where do you live?" only when a call time is wanted; otherwise that field has the row to itself ===== */
+#contact .pill[hidden],#contact .fl-duo > .fl[hidden]{display: none;}
+#contact [data-reach] .lv-l{display: block;}
+#contact [data-reach].is-invalid .pill span{border-color: var(--err, #c8102e);}
+#contact .fl-duo.is-solo{grid-template-columns: minmax(0, 1fr);}
+@media (max-width: 759px){#contact [data-reach] .pill-row{grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);} #contact [data-reach] .pill span{min-height: 40px; font-size: .78rem;}}
+/* Botim, on the UAE page only: above WhatsApp, which keeps its place in the corner; beside it in the phone bar */
+.dock-bt{width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #011fe5; color: #fff; box-shadow: var(--lift);}
+.dock-bt:hover{transform: translateY(-2px);}
+.dock-bt svg{width: 34px; height: 34px;}
+@media (min-width: 760px){.dock-bt{position: absolute; right: 20px; bottom: 62px;}}
+@media (max-width: 759px){
+.dock-bt{width: 44px; height: 44px; order: 2; box-shadow: none;}
+.dock-bt svg{width: 29px; height: 29px;}
+}
+/* room for both icons: Tutee AI keeps only its picture, as it already does on the narrowest phones */
+@media (max-width: 479px){html[data-region="ae"] .dock-ai .dock-t{display: none;} html[data-region="ae"] .dock-ai{padding-right: 4px;}}
+@media (min-width: 1024px){
+html[data-region="ae"] #contact .uk-talk{grid-template-columns: 1fr 1fr;}
+html[data-region="ae"] #contact .uk-talk > a:last-child{grid-column: auto;}
+}
+
+/* ===== Dropdowns (30 Dec 2026): white, rounded lists in the page's navy and red, in place of the square beige boxes ===== */
+.dd-panel{padding: 8px; border-radius: 18px; background: #fff; border: 1px solid rgba(11,27,58,.08); box-shadow: 0 32px 64px -24px rgba(11,27,58,.5), 0 4px 14px -6px rgba(11,27,58,.16);}
+.dd-search{height: 44px; margin-bottom: 8px; padding: 0 14px; border-radius: 999px; border-color: transparent; background: #f1f4fa; color: #5a6373;}
+.dd-search:focus-within{border-color: #0b1b3a; background: #fff;}
+.dd-list{scrollbar-color: rgba(11,27,58,.2) transparent;}
+.dd-opt{min-height: 44px; padding: 8px 12px; border-radius: 12px; color: #0b1b3a;}
+.dd-opt.is-active{background: #f1f4fa;}
+.dd-opt[aria-selected="true"]{background: #fdecee; color: #a5211a;}
+.dd-group{position: sticky; top: 0; z-index: 1; padding: 8px 12px 6px; background: #fff; letter-spacing: normal; text-transform: none; font-size: .8rem; font-weight: 700; color: #a5211a;}
+.dd-flag{border-radius: 4px;}
+/* the arrow sits in a small round button that fills in while the list is open */
+.fl:not(.fl-code) .dd-chev{width: 26px; height: 26px; padding: 5px; margin-top: -13px; right: 12px; border-radius: 50%; background: #f1f4fa; color: #0b1b3a; transition: transform .3s var(--e-out), background-color .2s, color .2s;}
+.fl:not(.fl-code) .dd.is-open .dd-chev{background: #0b1b3a; color: #fff !important;}
+@media (max-width: 400px){.fl:not(.fl-code) .dd-chev{width: 22px; height: 22px; padding: 4px; margin-top: -11px; right: 8px;}}

@@ -1497,3 +1497,15 @@ html.leaving body, html.hopping body { transition-duration: .18s; transition-tim
 .msg.ai a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
 .chat-next { align-self: flex-start; max-width: 100%; }
 .chat-next button { white-space: normal; text-align: left; line-height: 1.25; font-size: 13px; padding: 7px 12px; cursor: pointer; }
+
+/* Botim, for the UAE region only (reach.js, 30 Dec 2026): same size and row as WhatsApp */
+.fab-bt { width: 54px; padding: 0; justify-content: center; background: #011fe5; color: #fff; }
+.fab-bt svg { width: 34px; height: 34px; }
+@media (max-width: 700px) {
+  .fab-bt { width: 42px; order: 3; }
+  .fab-bt svg { width: 28px; height: 28px; }
+}
+@media (max-width: 479px) {
+  html[data-region="ae"] .fab-ai .fab-label { display: none; }
+  html[data-region="ae"] .fab-ai { padding: 0 5px; }
+}

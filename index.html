@@ -63,7 +63,7 @@
     },
     {
      "@type": "ContactPoint",
-     "telephone": "+971-55-379-9068",
+     "telephone": "+971-50-208-8099",
      "areaServed": "AE",
      "contactType": "customer service"
     }
@@ -1224,9 +1224,10 @@
 
             <!-- One step (Nov 2026): the form asks only for what the Website Leads
                  sheet records (name, phone, email, state, shortlisted universities,
-                 course and preferred call time; the lead source is added by the
-                 server). Study level, start date, qualification and English test
-                 were removed. -->
+                 course and how to reach them; the lead source is added by the
+                 server). Qualification and English test were removed. Study level
+                 and start date came back as two optional lists (Dec 2026); the
+                 server writes both into the sheet's Course column. -->
             <fieldset class="wiz-step is-on">
               <legend class="wiz-h" tabindex="-1">Tell us about you</legend>
               <p class="sub">Fields marked <b>*</b> are required.</p>
@@ -1264,14 +1265,38 @@
               </div>
               <div class="fl-duo">
                 <div class="fl fl-select has-ic">
+                  <svg class="fl-ic icon" aria-hidden="true"><use href="#i-cap"/></svg>
+                  <select id="f-level" name="study_level"><option value="" data-placeholder>Select</option><option>Bachelor's</option><option>Master's</option><option>PhD / Doctoral</option><option>Not sure yet</option></select>
+                  <label for="f-level">Study level</label>
+                </div>
+                <div class="fl fl-select has-ic">
+                  <svg class="fl-ic icon" aria-hidden="true"><use href="#i-cal"/></svg>
+                  <select id="f-intake" name="intake"><option value="" data-placeholder>Select</option><option>Next available intake</option><option>Within 12 months</option><option>Just exploring</option></select>
+                  <label for="f-intake">Start date</label>
+                </div>
+              </div>
+              <!-- How to reach the visitor (30 Dec 2026, in place of "Preferred call time"). reach.js shows "Call me now"
+                   only while the office is open, fills the call times on the office's own clock and
+                   sends the answer in the sheet's Preferred Call Time column. -->
+              <div class="lv" role="radiogroup" aria-labelledby="reach-l" data-reach>
+                <span class="lv-l" id="reach-l">How should our counsellor reach you?</span>
+                <div class="pill-row">
+                  <label class="pill"><input type="radio" name="reach" value="whatsapp"><span>WhatsApp me</span></label>
+                  <label class="pill" data-reach-now hidden><input type="radio" name="reach" value="now"><span>Call me now</span></label>
+                  <label class="pill"><input type="radio" name="reach" value="time"><span>Choose a call time</span></label>
+                </div>
+                <p class="fl-msg" data-reach-note role="alert"></p>
+              </div>
+              <div class="fl-duo is-solo" data-reach-row>
+                <div class="fl fl-select has-ic" data-reach-time hidden>
+                  <svg class="fl-ic icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                  <select id="f-call" name="call_time"><option value="" data-placeholder>Select</option></select>
+                  <label for="f-call">Call time</label>
+                </div>
+                <div class="fl fl-select has-ic">
                   <svg class="fl-ic icon" aria-hidden="true"><use href="#i-pin"/></svg>
                   <select id="f-state" name="state" autocomplete="address-level1"><option value="" data-placeholder>Select</option><optgroup label="India"><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option></optgroup><optgroup label="United Arab Emirates"><option value="UAE - Abu Dhabi">Abu Dhabi</option><option value="UAE - Dubai">Dubai</option><option value="UAE - Sharjah">Sharjah</option><option value="UAE - Ajman">Ajman</option><option value="UAE - Umm Al Quwain">Umm Al Quwain</option><option value="UAE - Ras Al Khaimah">Ras Al Khaimah</option><option value="UAE - Fujairah">Fujairah</option></optgroup><option value="Other country">Other country</option></select>
                   <label for="f-state">Where do you live?</label>
-                </div>
-                <div class="fl fl-select has-ic">
-                  <svg class="fl-ic icon" aria-hidden="true"><use href="#i-clock"/></svg>
-                  <select id="f-call" name="call_time"><option value="" data-placeholder>Any time</option><option>Morning (9 am &ndash; 12 pm)</option><option>Afternoon (12 &ndash; 4 pm)</option><option>Evening (4 &ndash; 8 pm)</option><option>Anytime</option></select>
-                  <label for="f-call">Preferred call time</label>
                 </div>
               </div>
               <!-- Your shortlist: one chip per hearted university (× removes it everywhere);
@@ -1293,9 +1318,9 @@
             <svg class="check-draw" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" data-check-c/><path d="M24 41l11 11 22-24" data-check-p/></svg>
             <span class="done-kick">Form completed</span>
             <h3>Thank you<span data-done-name></span>!</h3>
-            <p>Your UK profile is with our team. A counsellor will call or WhatsApp you<span data-done-time></span> within 24 hours.</p>
+            <p>Your UK profile is with our team. A counsellor will <span data-done-how>call or WhatsApp you within 24 hours</span>.</p>
             <ul class="done-next">
-              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg>Keep your phone handy for our call</li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg><span data-done-phone>Keep your phone handy for our call</span></li>
               <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-mail"/></svg>Check your inbox for a follow-up email</li>
             </ul>
             <div class="done-row">
@@ -1451,6 +1476,7 @@
 <script type="text/tc-later" data-src="./assets/vendor/gsap/ScrollTrigger.min.js"></script>
 <script type="text/tc-later" data-src="./assets/vendor/gsap/DrawSVGPlugin.min.js"></script>
 <script type="text/tc-later" data-src="./assets/vendor/lenis/lenis.min.js"></script>
+<script type="text/tc-later" data-src="./assets/js/reach.js"></script>
 <script type="text/tc-later" data-src="./assets/js/landing.js"></script>
 <script type="text/tc-later" data-src="./assets/js/leave.js"></script>
 <script type="text/tc-later" data-src="./assets/js/atlas.js"></script>

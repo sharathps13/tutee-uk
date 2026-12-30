@@ -21,7 +21,22 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://uktutee.netlify.app/';
 
+// Botim is for the UAE only (30 Dec 2026): these four pieces are never in index.html, so no India page can show
+// them. The first is the icon; then the contact boxes, the footer and the button above WhatsApp.
+const BOTIM = {
+  icon: `  <symbol id="i-botim" viewBox="-6 -3.2 34 34"><path fill="currentColor" stroke="none" d="M12.396 27.0848L9.66683 27.0704C4.34178 27.0691 0 22.7169 0 17.3683V3.26177C0 1.7379 1.23137 0.5 2.75524 0.5C4.2791 0.5 5.51047 1.73398 5.51047 3.26307V17.3748C5.51047 19.6757 7.38038 21.5508 9.67336 21.5508L12.4025 21.5652C14.6929 21.5652 16.5654 19.7109 16.5654 17.4349C16.5654 15.1589 14.6955 13.3047 12.3907 13.3047H11.0431C9.52189 13.3047 8.28791 12.0707 8.28791 10.5416C8.28791 9.01251 9.51928 7.77852 11.0431 7.77852H12.3907C17.7301 7.77852 22.0719 12.1059 22.0719 17.4297C22.0719 22.7534 17.7314 27.0808 12.3907 27.0808V27.0861L12.3946 27.0822L12.396 27.0848Z"/><path fill="#b3bcf2" stroke="none" d="M2.7461 6.05343C4.26343 6.05343 5.49219 4.82076 5.49219 3.2995C5.49219 1.77824 4.26343 0.546875 2.7461 0.546875C1.22876 0.546875 0 1.77955 0 3.30081C0 4.82206 1.22876 6.05474 2.7461 6.05474V6.05343Z"/><path fill="#b3bcf2" stroke="none" d="M11.0391 13.295C12.5564 13.295 13.7852 12.0623 13.7852 10.541C13.7852 9.01978 12.5564 7.78711 11.0391 7.78711C9.52173 7.78711 8.29297 9.01978 8.29297 10.541C8.29297 12.0623 9.52173 13.295 11.0391 13.295Z"/></symbol>`,
+  contact: `        <a href="https://botim.me/" target="_blank" rel="noopener" data-only="ae" data-botim><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-botim"/></svg><span><small>Botim &middot; UAE</small><b>+971 50 208 8099</b></span></a>`,
+  footer: `          <li data-only="ae"><span class="tcf-ic bt"><svg viewBox="-6 -3.2 34 34" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12.396 27.0848L9.66683 27.0704C4.34178 27.0691 0 22.7169 0 17.3683V3.26177C0 1.7379 1.23137 0.5 2.75524 0.5C4.2791 0.5 5.51047 1.73398 5.51047 3.26307V17.3748C5.51047 19.6757 7.38038 21.5508 9.67336 21.5508L12.4025 21.5652C14.6929 21.5652 16.5654 19.7109 16.5654 17.4349C16.5654 15.1589 14.6955 13.3047 12.3907 13.3047H11.0431C9.52189 13.3047 8.28791 12.0707 8.28791 10.5416C8.28791 9.01251 9.51928 7.77852 11.0431 7.77852H12.3907C17.7301 7.77852 22.0719 12.1059 22.0719 17.4297C22.0719 22.7534 17.7314 27.0808 12.3907 27.0808V27.0861L12.3946 27.0822L12.396 27.0848Z"/><path fill="#b3bcf2" stroke="none" d="M2.7461 6.05343C4.26343 6.05343 5.49219 4.82076 5.49219 3.2995C5.49219 1.77824 4.26343 0.546875 2.7461 0.546875C1.22876 0.546875 0 1.77955 0 3.30081C0 4.82206 1.22876 6.05474 2.7461 6.05474V6.05343Z"/><path fill="#b3bcf2" stroke="none" d="M11.0391 13.295C12.5564 13.295 13.7852 12.0623 13.7852 10.541C13.7852 9.01978 12.5564 7.78711 11.0391 7.78711C9.52173 7.78711 8.29297 9.01978 8.29297 10.541C8.29297 12.0623 9.52173 13.295 11.0391 13.295Z"/></svg></span><span class="tcf-tx"><small>Botim</small><a href="https://botim.me/" target="_blank" rel="noopener" data-botim>+971 50 208 8099</a></span></li>`,
+  button: `  <a class="dock-bt" href="https://botim.me/" target="_blank" rel="noopener" aria-label="Chat with us on Botim" data-only="ae" data-botim><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-botim"/></svg></a>`,
+};
+const CALL_ROW = '          <li class="g-end"><span class="tcf-ic tcf-tint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 ';   // the footer's Call row
 const RULES = [
+  // Botim, added in front of the line each piece belongs above
+  ['  <symbol id="i-wa"', BOTIM.icon + '\n  <symbol id="i-wa"', 1],
+  ['        <a href="tel:+917358364959"><svg class="icon"', BOTIM.contact + '\n        <a href="tel:+917358364959"><svg class="icon"', 1],
+  [CALL_ROW, BOTIM.footer + '\n' + CALL_ROW, 1],
+  ['  <a class="dock-wa"', BOTIM.button + '\n  <a class="dock-wa"', 1],
+
   // the page's own address and region
   ['class="no-js" data-region="in"', 'class="no-js" data-region="ae"', 1],
   [`<link rel="canonical" href="${SITE}">`, `<link rel="canonical" href="${SITE}uae">`, 1],
@@ -36,9 +51,9 @@ const RULES = [
   ['Study in the UK from India: free guidance from our Chennai counsellors', 'Study in the UK from Abu Dhabi, Dubai, Sharjah or any emirate: free guidance', 2],
 
   // phone numbers and office
-  ['https://wa.me/917358364959', 'https://wa.me/971553799068', null],
-  ['tel:+917358364959', 'tel:+971553799068', null],
-  ['+91 73583 64959', '+971 55 379 9068', null],
+  ['https://wa.me/917358364959', 'https://wa.me/971502088099', null],
+  ['tel:+917358364959', 'tel:+971502088099', null],
+  ['+91 73583 64959', '+971 50 208 8099', null],
   ['</svg>India +971', '</svg>UAE +971', 1],
   ['<small>WhatsApp &middot; Chennai</small>', '<small>WhatsApp &middot; UAE</small>', 1],
   ['<small>Call &middot; Chennai</small>', '<small>Call &middot; UAE</small>', 1],
@@ -84,6 +99,7 @@ const LEFTOVER = /Chennai|\+91 7|917358364959|\bINR\b|from India\b|across India|
 
 let s = readFileSync(join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const problems = [];
+if (/botim\.me|data-botim|i-botim/i.test(s)) problems.push('index.html has Botim in it: Botim is for the UAE only, so it belongs in BOTIM above');
 for (const [from, to, n] of RULES) {
   const found = s.split(from).length - 1;
   if (n === null ? !found : found !== n) problems.push(`expected ${n ?? 'at least 1'}, found ${found}: ${from.slice(0, 120)}`);

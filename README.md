@@ -24,6 +24,7 @@ index.html                markup (built from scratchpad template; all landing.js
 assets/css/atlas.css      tokens + shared components (form, dropdowns, map, FAQ, news, chat, footer)
 assets/css/uk.css         the landing page layout
 assets/js/landing.js      form, validation, /api/enquiry, map, shortlist, FAQ, news, Tutee AI
+assets/js/reach.js        contact question, office hours, WhatsApp and Botim messages
 assets/js/atlas.js        nation photo tabs, service "Read more", menu focus trap, dataLayer events
 ```
 
@@ -51,13 +52,46 @@ The home page has two versions, chosen by the visitor's country:
   `index.html` and the list of UAE wordings in that script. Never edit `uae.html` by hand. If a
   sentence that has a UAE wording was changed, the script stops and names it. `--check` only reports
   whether `uae.html` is up to date. After `scripts/build-static-html.mjs`, run this script as well.
-- **Routing:** the "India / UAE by country" rules in `netlify.toml`. UAE visitors get
-  `/uae`, everyone else `/`; India visitors who open `/uae` are sent to `/`. There is no header switch.
-  The menu and footer text links override this for two hours (`nf_country` cookie, `flag.js`).
-- **Shared pages:** `universities.html` serves both. `flag.js` sets `<html data-region>` from the
-  version last seen; footer rows marked `data-only="in|ae"` follow it, and links go back to that home page.
+- **Routing:** the "India / UAE by country" rules in `netlify.toml`. UAE visitors who open `/` get
+  `/uae`, everyone else `/`. `/uae` itself never redirects, wherever the visitor is, so it is safe to
+  use in ads and shared links. There is no header switch. The menu and footer text links override the
+  country for two hours (`nf_country` cookie, `flag.js`).
+- **Shared pages:** `universities.html` serves both. `flag.js` sets `<html data-region>` from
+  `?region=in|ae` in the link that opened it, else the version last seen, else the time zone; footer
+  rows marked `data-only="in|ae"` follow it, and links go back to that home page.
+- **Links to the directory** get `region` and the visit's campaign tags (utm, gclid) added by
+  `initDirectoryLinks()` in `landing.js`, because it opens in a new tab, which starts with empty session
+  storage. Never put contact details in an address.
+- **Leads** say which office's page they came from: the form and the chat send `branch`, and the Lead
+  Source column reads "UK Landing Page (Dubai)" or "(Chennai)". Both still go to the same inbox.
+- **Study level and Start date** on the contact form are optional and sent as `study_level` and `intake`;
+  the sheet shows them in the Course column.
 - **Script text:** `landing.js` uses its `UAE` flag for the details sheet, Tutee AI and the page to return to.
 - **Local test:** the `site-api-test` server follows the same rules; open `/?mock_country=AE`.
+
+## Dropdowns (30 December 2026)
+
+No list opens as the browser's own: `enhanceSelect` in `landing.js`, styled at the end of `uk.css` (home) and `atlas-directory.css` (directory).
+The native `<select>` stays underneath and holds the value.
+
+## How we and the visitor get in touch (30 December 2026)
+
+All of it is in `assets/js/reach.js`.
+
+- **The form asks "How should our counsellor reach you?"**: WhatsApp me, Call me now, or Choose a call time. It replaced the
+  old call time list and is optional, like that list was. The answer arrives in the sheet's **Preferred Call Time** column
+  ("WhatsApp me", "Call me now", or for example "Thu 31 Dec, 1 – 4 pm (UAE time)").
+- **Office hours:** `HOURS` at the top of the file: Monday to Saturday, 10 am to 7 pm, at both offices. "Call me now" shows
+  only in those hours, on the office's own clock (Chennai or UAE), wherever the visitor is. **Public holidays** go in `closed`,
+  e.g. `['2027-01-26']`; without them "Call me now" shows on a holiday.
+- **"Call me now" sends an ordinary lead.** Nothing rings, so someone has to watch the inbox in those hours.
+- **WhatsApp and Botim open with a message already written:** country, shortlisted universities, study level, course, start
+  date, where they live, and the enquiry reference once the form is sent. Never the name, phone number or email address.
+- **Botim is for the UAE only.** `index.html` has none of it: `scripts/build-uae.mjs` adds the icon, contact link, footer row
+  and button to `uae.html`, and stops if Botim turns up in `index.html`. The directory and not-found pages serve both regions, so
+  there `tc-footer.css` hides `[data-botim]` outside the UAE.
+- **Botim has no link that opens a chat with a number or carries a message** (checked 30 Dec 2026), so the button copies the
+  message and a card shows our number, with a button that opens Botim.
 
 ## What keeps the page at rest (December 2026)
 

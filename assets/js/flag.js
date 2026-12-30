@@ -92,12 +92,17 @@
      and uae.html (the UAE). Netlify picks one by the visitor's country
      (netlify.toml); each says which it is in <html data-region>. Pages shared by
      both regions (universities.html) have no data-region: they follow the
-     version last seen, else the UAE when the device clock is on UAE time, show
-     that office's details (data-only="in|ae", uk/landing CSS) and link back to
-     that home page. */
+     version named in the link that opened them (?region=in|ae, added by
+     landing.js), else the version last seen, else the UAE when the device clock
+     is on UAE time, show that office's details (data-only="in|ae", uk/landing
+     CSS) and link back to that home page. */
   var region = root.getAttribute('data-region') || '', shared = !region, KEY = 'tc_region';
   if (shared) {
-    try { region = localStorage.getItem(KEY) || ''; } catch (e) { region = ''; }
+    var asked = (/[?&]region=(in|ae)(?:&|$)/.exec(location.search) || [])[1] || '';
+    try {
+      if (asked) localStorage.setItem(KEY, asked);
+      region = asked || localStorage.getItem(KEY) || '';
+    } catch (e) { region = asked; }
     if (region !== 'in' && region !== 'ae') {
       var tz = '';
       // the time zone name is only looked up on a UTC+4 clock: the first Intl
@@ -142,18 +147,19 @@
     }
   } catch (e) { /* private mode */ }
   if (shared && region === 'ae') document.addEventListener('DOMContentLoaded', function () {
-    var back = document.querySelectorAll('a[href^="./index.html"]');
-    for (var i = 0; i < back.length; i++) back[i].setAttribute('href', back[i].getAttribute('href').replace('./index.html', home));
+    // (Netlify rewrites "./index.html#faq" to "/#faq" when it publishes, so both forms are matched)
+    var back = document.querySelectorAll('a[href^="./index.html"], a[href="/"], a[href^="/#"], a[href="./"]');
+    for (var i = 0; i < back.length; i++) back[i].setAttribute('href', back[i].getAttribute('href').replace(/^(\.\/index\.html|\.?\/)/, home));
     // call and WhatsApp buttons that are not marked for one region (header, dock)
     var talk = document.querySelectorAll('a[href*="917358364959"]');
     for (i = 0; i < talk.length; i++) {
       var a = talk[i];
       if (a.closest('[data-only]')) continue;
-      a.setAttribute('href', a.getAttribute('href').replace('917358364959', '971553799068'));
+      a.setAttribute('href', a.getAttribute('href').replace('917358364959', '971502088099'));
       var name = a.getAttribute('aria-label');
-      if (name) a.setAttribute('aria-label', name.replace('Chennai office', 'UAE team').replace('+91 73583 64959', '+971 55 379 9068'));
+      if (name) a.setAttribute('aria-label', name.replace('Chennai office', 'UAE team').replace('+91 73583 64959', '+971 50 208 8099'));
       var w = document.createTreeWalker(a, 4), t;
-      while ((t = w.nextNode())) if (t.data.indexOf('+91 73583 64959') > -1) t.data = t.data.replace('+91 73583 64959', '+971 55 379 9068');
+      while ((t = w.nextNode())) if (t.data.indexOf('+91 73583 64959') > -1) t.data = t.data.replace('+91 73583 64959', '+971 50 208 8099');
     }
   });
 
