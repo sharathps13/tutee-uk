@@ -84,13 +84,12 @@ The native `<select>` stays underneath and holds the value.
 
 All of it is in `assets/js/reach.js`.
 
-- **The form asks "How should our counsellor reach you?"**: WhatsApp me, Call me now, or Choose a call time. It replaced the
-  old call time list and is optional, like that list was. The answer arrives in the sheet's **Preferred Call Time** column
-  ("WhatsApp me", "Call me now", or for example "Thu 31 Dec, 1 – 4 pm (UAE time)").
-- **Office hours:** `HOURS` at the top of the file: Monday to Saturday, 10 am to 7 pm, at both offices. "Call me now" shows
-  only in those hours, on the office's own clock (Chennai or UAE), wherever the visitor is. **Public holidays** go in `closed`,
-  e.g. `['2027-01-26']`; without them "Call me now" shows on a holiday.
-- **"Call me now" sends an ordinary lead.** Nothing rings, so someone has to watch the inbox in those hours.
+- **The form asks "How should our counsellor reach you?"**: WhatsApp me or Direct Call, and Botim on the UAE page (added by
+  `scripts/build-uae.mjs`). It is optional. The answer arrives in the sheet's **Preferred Call Time** column in those words.
+- **"Direct Call" sends an ordinary lead** and is offered at any hour. Nothing rings, so someone has to watch the inbox.
+- **Office hours** are `HOURS` at the top of the file: Monday to Saturday, 10 am to 7 pm, at both offices, each on its own
+  clock. The thank-you panel says "call you shortly" in those hours, and otherwise when the office next opens. **Public
+  holidays** go in `closed`, e.g. `['2027-01-26']`; without them it promises a call on a holiday.
 - **WhatsApp and Botim open with a message already written:** country, shortlisted universities, study level, course, start
   date, where they live, and the enquiry reference once the form is sent. Never the name, phone number or email address.
 - **Botim is for the UAE only.** `index.html` has none of it: `scripts/build-uae.mjs` adds the icon, contact link, footer row
@@ -128,7 +127,10 @@ other section keeps its earlier phone layout on purpose.
 | Footer (all pages) | call and WhatsApp, 14 countries in two columns, then four folds | `tc-footer.css` "Phones", `assets/js/footer.js` |
 
 - `mobile.css` loads with `media="(max-width: 759px)"`, so it cannot change larger screens.
-- Why the UK and Settle in the UK are sized to fit one phone screen (`mobile.css`, last block).
+- Why the UK and Settle in the UK are sized to fit one phone screen (`mobile.css`, last block); on short phones they run a
+  little past it, so the nation photo and the level map keep a readable height.
+- The service window ("Read more") is sized by `atlas.js` to the area the browser's toolbars leave free (`--sp-h`, never
+  `100vh`). Swipe left or right for the next or previous service, down to close; the arrows and the cross do the same.
 - UK study news is live only (`/api/news`); `NEGATIVE` in `netlify/functions/news.mjs` drops bad-news
   stories. `assets/data/news.json` is no longer read by the page.
 - `footer.js` also puts the footer columns in the order the phone shows them, for screen readers.

@@ -711,7 +711,8 @@ tcAtlasStep(function () {
 /* Services pop-up: "Read more" on a reel frame opens a cinema-style dialog
  * with the photo, full text (including the extra detail) and the Request
  * button; arrows browse the other services. Built on <dialog>, so focus,
- * Escape and the backdrop behave natively. */
+ * Escape and the backdrop behave natively. On touch screens a swipe left or
+ * right changes the service and a swipe down closes the window. */
 tcAtlasStep(function () {
   'use strict';
   var reel = document.querySelector('[data-cg-reel]');
@@ -732,10 +733,12 @@ tcAtlasStep(function () {
   document.body.appendChild(dlg);
   var $d = function (s) { return dlg.querySelector(s); };
   var cur = 0;
-  function fill(i) {
+  function photo(i) { var img = frames[(i + frames.length) % frames.length].querySelector('.svc-img-inline'); return img ? (img.currentSrc || img.src) : ''; }
+  function fill(i, swiped) {
     cur = (i + frames.length) % frames.length;
-    var f = frames[cur], name = f.querySelector('.svc-name'), img = f.querySelector('.svc-img-inline');
-    $d('[data-sp-img]').src = img ? (img.currentSrc || img.src) : '';
+    var f = frames[cur], name = f.querySelector('.svc-name');
+    $d('[data-sp-img]').src = photo(cur);
+    [cur - 1, cur + 1].forEach(function (k) { var src = photo(k); if (src) new Image().src = src; });   // ready for the next swipe
     $d('[data-sp-n]').textContent = (cur < 9 ? '0' : '') + (cur + 1);
     $d('[data-sp-title]').textContent = name.firstChild.textContent.trim();
     $d('[data-sp-tag]').textContent = name.querySelector('small') ? name.querySelector('small').textContent : '';
@@ -748,13 +751,27 @@ tcAtlasStep(function () {
     $d('[data-sp-req]').setAttribute('data-intent', req ? req.getAttribute('data-intent') : 'Career Consultation');
     $d('[data-sp-count]').textContent = (cur + 1) + ' / ' + frames.length;
     var box = $d('.sp-box');
-    if (!reduce) { box.classList.remove('is-swap'); void box.offsetWidth; box.classList.add('is-swap'); }
+    box.classList.remove('is-swap');
+    if (!reduce && !swiped) { void box.offsetWidth; box.classList.add('is-swap'); }   // a swipe brings its own movement
     text.scrollTop = 0;
   }
+  // The window is sized to what is really visible. CSS 100vh is the height
+  // without the browser's toolbars, which cut off the cross and the arrows.
+  var vv = window.visualViewport;
+  function fit() {
+    if (vv && vv.scale > 1.01) return;   // pinch-zoomed: keep the size it had
+    dlg.style.setProperty('--sp-h', (vv ? vv.height : window.innerHeight) + 'px');
+    dlg.style.setProperty('--sp-top', (vv ? vv.offsetTop : 0) + 'px');
+  }
+  function refit() { if (dlg.open) fit(); }
+  window.addEventListener('resize', refit);
+  if (vv) { vv.addEventListener('resize', refit); vv.addEventListener('scroll', refit); }
   var opener = null;
   function open(i, from) {
     opener = from || null;
     fill(i);
+    fit();
+    dlg.classList.remove('is-out', 'is-gone');
     dlg.showModal();
     document.documentElement.classList.add('sp-open');
     if (!reduce) { dlg.classList.remove('is-in'); void dlg.offsetWidth; dlg.classList.add('is-in'); }
@@ -771,6 +788,62 @@ tcAtlasStep(function () {
   $d('[data-sp-close]').addEventListener('click', close);
   $d('[data-sp-prev]').addEventListener('click', function () { fill(cur - 1); });
   $d('[data-sp-next]').addEventListener('click', function () { fill(cur + 1); });
+  /* Swipes. The first few pixels decide the direction, then the window follows
+   * the finger: sideways changes the service, down closes. A swipe that starts
+   * on text which can still scroll that way is left to scroll the text. */
+  (function () {
+    var box = $d('.sp-box'), text = $d('[data-sp-text]'), t = null, busy = false;
+    function move(x, y) { box.style.transform = x || y ? 'translate3d(' + x + 'px,' + y + 'px,0)' : ''; }
+    function glide(from, to, ms, done) {
+      if (reduce || !box.animate) { done(); return; }
+      busy = true;
+      var over = false, end = function () { if (over) return; over = true; busy = false; done(); a.cancel(); };
+      var a = box.animate([{ transform: 'translate3d(' + from[0] + 'px,' + from[1] + 'px,0)' }, { transform: 'translate3d(' + to[0] + 'px,' + to[1] + 'px,0)' }], { duration: ms, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'forwards' });
+      a.onfinish = end; setTimeout(end, ms + 120);   // never left waiting for a frame that does not come
+    }
+    function back(x, y) { glide([x, y], [0, 0], 220, function () { move(0, 0); }); }
+    dlg.addEventListener('touchstart', function (e) {
+      if (t && t.way) { back(t.x, t.y); t = null; return; }   // a second finger: not a swipe
+      t = null;
+      if (busy || e.touches.length > 1) return;
+      var p = e.touches[0];
+      t = { x0: p.clientX, y0: p.clientY, x: 0, y: 0, way: '', at: e.timeStamp, inText: text.contains(e.target) };
+    }, { passive: true });
+    dlg.addEventListener('touchmove', function (e) {
+      if (!t) return;
+      var p = e.touches[0], dx = p.clientX - t.x0, dy = p.clientY - t.y0;
+      if (!t.way) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+        if (Math.abs(dx) > Math.abs(dy)) t.way = 'x';
+        else if (dy > 0 && !(t.inText && text.scrollTop > 0)) t.way = 'y';
+        else { t = null; return; }
+        dlg.classList.remove('is-in');   // its finished entrance would hold the window still
+      }
+      if (e.cancelable) e.preventDefault();
+      if (t.way === 'x') t.x = dx; else t.y = Math.max(0, dy);
+      move(t.x, t.y);
+    }, { passive: false });
+    function release(e) {
+      if (!t) return;
+      var s = t, ms = Math.max(1, e.timeStamp - s.at); t = null;
+      if (!s.way) return;
+      var d = s.way === 'x' ? s.x : s.y, far = Math.abs(d), go = e.type === 'touchend' && (far > 80 || (far > 24 && far / ms > .4));
+      if (!go) { back(s.x, s.y); return; }
+      if (s.way === 'y') {
+        dlg.classList.add('is-gone');
+        glide([0, s.y], [0, window.innerHeight], 240, function () { move(0, 0); if (dlg.open) dlg.close(); });
+        return;
+      }
+      var out = (box.offsetWidth + 24) * (d < 0 ? -1 : 1);
+      glide([d, 0], [out, 0], 170, function () {
+        fill(cur + (d < 0 ? 1 : -1), true);
+        move(0, 0);
+        glide([-out, 0], [0, 0], 260, function () {});
+      });
+    }
+    dlg.addEventListener('touchend', release);
+    dlg.addEventListener('touchcancel', release);
+  })();
   dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' && !e.target.closest('a')) fill(cur + 1); if (e.key === 'ArrowLeft' && !e.target.closest('a')) fill(cur - 1); });
   // the Request button closes the pop-up before the page moves to the form
   $d('[data-sp-req]').addEventListener('click', function () { opener = null; dlg.classList.remove('is-in'); dlg.close(); });

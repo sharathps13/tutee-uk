@@ -529,7 +529,9 @@ html:not(.motion) .fx-sweep,html:not(.motion) .fx-clock{display: none;}
 .fd-marquee:hover .fd-track{animation-play-state: paused;}
 @keyframes fdMarq{ to { transform: translateX(-100%); } }
 html:not(.motion) .fd-track[aria-hidden]{display: none;}
-html:not(.motion) .uk-funding .fd-track{flex-wrap: wrap;}
+/* reduced motion: the logos stand still, so the row is swiped to see them all */
+html:not(.motion) .fd-marquee{overflow-x: auto; scrollbar-width: none;}
+html:not(.motion) .fd-marquee::-webkit-scrollbar{display: none;}
 @media (max-width: 1199px){.fd-main{grid-template-columns: minmax(0, 1fr);}
 .fd-finder{position: static;}}
 @media (max-width: 899px){.fd-explore{grid-template-columns: minmax(0, 1fr);}
@@ -654,12 +656,13 @@ html:not(.motion) .uk-funding .fd-track{flex-wrap: wrap;}
 .cg-reel .svc-no{position: static; margin-bottom: auto; padding-bottom: 18px;}
 .cg-reel .svc-item{justify-content: flex-start;}
 html.sp-open{overflow: hidden;}
-.sp{width: min(1080px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); margin: auto; padding: 0; border: 0; background: transparent; color: #fff; overflow: visible;}
+/* --sp-h: the height really visible between the browser's toolbars (atlas.js); 100vh ignores them and got clipped */
+.sp{width: min(1080px, calc(100vw - 32px)); max-width: none; max-height: calc(var(--sp-h, 100vh) - 32px); margin: auto; padding: 0; border: 0; background: transparent; color: #fff; overflow: visible;}
 .sp::backdrop{background: rgba(3, 6, 14, .82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);}
 .sp-bar{position: fixed; left: 0; right: 0; height: 9vh; background: #000; z-index: 0; pointer-events: none;}
 .sp-bar-t{top: 0;}
 .sp-bar-b{bottom: 0;}
-.sp-box{position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: min(560px, calc(100vh - 32px)); max-height: calc(100vh - 32px); border-radius: 22px; overflow: hidden; background: #0b1a3a; box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 255, 255, .1);}
+.sp-box{position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: min(560px, calc(var(--sp-h, 100vh) - 32px)); max-height: calc(var(--sp-h, 100vh) - 32px); border-radius: 22px; overflow: hidden; background: #0b1a3a; box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 1), 0 0 0 1px rgba(255, 255, 255, .1);}
 .sp-fig{position: relative; margin: 0; overflow: hidden;}
 .sp-fig img{position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;}
 .sp-fig::after{content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 26, 58, 0) 55%, #0b1a3a), linear-gradient(180deg, rgba(0, 0, 0, .2), transparent 30%);}
@@ -695,12 +698,21 @@ html.sp-open{overflow: hidden;}
 @keyframes spOpen{ from { opacity: 0; transform: scale(.82) translateY(30px); filter: brightness(1.8); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes spClose{ to { opacity: 0; transform: scale(.94); } }
 @keyframes spZoom{ from { transform: scale(1.18); } to { transform: scale(1); } }
-@media (max-width: 759px){.sp{width: calc(100vw - 20px); max-height: calc(100vh - 20px);}
+@media (max-width: 759px){.sp{position: fixed; inset: var(--sp-top, 0px) 0 auto; box-sizing: border-box; width: 100%; height: var(--sp-h, 100vh); max-height: none; margin: 0; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); overflow: hidden; touch-action: none;}
+.sp[open]{display: grid; align-items: center;}
 .sp-bar{display: none;}
-.sp-box{grid-template-columns: minmax(0, 1fr); grid-template-rows: 200px minmax(0, 1fr); max-height: calc(100vh - 20px); min-height: 0;}
+.sp-box{grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(104px, calc(var(--sp-h, 100vh) * .24), 200px) minmax(0, 1fr); height: 100%; min-height: 0; max-height: 720px;}
+/* only the text scrolls; every other touch is a swipe (atlas.js) */
+.sp-text{touch-action: pan-y; overscroll-behavior: contain;}
+/* the grab bar: swipe down to close */
+.sp-box::before{content: ""; position: absolute; left: 50%; top: 8px; z-index: 3; width: 40px; height: 5px; margin-left: -20px; border-radius: 999px; background: rgba(255, 255, 255, .75); box-shadow: 0 1px 4px rgba(0, 0, 0, .4); pointer-events: none;}
+.sp::backdrop{transition: opacity .22s;}
+.sp.is-gone::backdrop{opacity: 0;}
+.sp-nav{margin-top: 4px; padding-top: 10px;}
+.sp-arrow{width: 44px; height: 44px;}
 .sp-fig::after{background: linear-gradient(180deg, rgba(0, 0, 0, .2), rgba(11, 26, 58, 0) 50%, #0b1a3a);}
 .sp-n{font-size: 3.4rem; left: 18px; top: 14px;}
-.sp-body{padding: 4px 20px 18px;}
+.sp-body{padding: 4px 20px 12px;}
 .sp-actions .btn{width: 100%; justify-content: center;}}
 .hss{overflow: clip;}
 .hs-wrap{display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(28px, 5vw, 72px); align-items: end;}
@@ -1317,8 +1329,7 @@ html.sp-open{overflow: hidden;}
 #scholarships .fd-track li{height: 44px;}
 #scholarships .fd-track img{max-height: 26px;}}
 @media (max-width: 759px) and (max-height: 700px){#scholarships{padding-block: 14px;}
-#scholarships .fd-panel p{-webkit-line-clamp: 2;}
-#scholarships .fd-lenders{display: none;}}
+#scholarships .fd-panel p{-webkit-line-clamp: 2;}}
 @media (max-width: 759px){#scholarships .fd-main,#scholarships .fd-finder,#scholarships .fd-explore{min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0;}
 #scholarships .fd-pick{display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;}
 #scholarships .fd-pick button{width: 100%; padding: 0 4px; font-size: .72rem; overflow: hidden; text-overflow: ellipsis;}
@@ -2224,7 +2235,7 @@ html.sp-open{overflow: hidden;}
 @media (max-width: 759px) and (max-height: 600px){#faq .ft-grid > .ft{--sh: 32px;} #faq .ft-grid .ft-q{font-size: .8rem;} #faq .ft-grid .ft-ic{width: 22px; height: 22px;} #faq .ft-grid .ft-back .ft-a{font-size: .76rem;} #faq .ft-grid .ft-back .ft-cta{padding: 6px 12px;}}
 @media (max-width: 759px) and (prefers-reduced-motion: reduce){#faq .ft-grid > .ft{transition: none;}}
 @media (max-width: 759px) and (max-height: 700px){#faq .ft-grid > .ft{--sh: 31px;} #faq .faq-head{margin-bottom: 8px;} #faq .faq-head > .uk-h2{font-size: 1.2rem;} #faq .ft-grid .ft-q{font-size: .8rem;} #faq .ft-grid .ft-ic{width: 22px; height: 22px;} #faq .ft-grid .ft.is-turned > .ft-in > .ft-front{padding-top: 9px; padding-bottom: 4px;} #faq .ft-grid .ft-back .ft-body{padding: 0 12px 10px 46px; gap: 7px;} #faq .ft-grid .ft-back .ft-a{font-size: .78rem; line-height: 1.42;} #faq .ft-grid .ft-back .ft-cta{padding: 5px 11px; font-size: .72rem;}}
-@media (max-width: 759px){#faq .ft-grid .ft.is-turned > .ft-in > .ft-back{overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;}}
+@media (max-width: 759px){#faq .ft-grid .ft.is-turned > .ft-in > .ft-back{overflow-y: auto; scrollbar-width: none;}}
 @media (max-width: 759px) and (max-height: 600px){#faq .ft-grid > .ft{--sh: 28px;} #faq .ft-grid{gap: 4px;} #faq .ft-grid .ft-back .ft-a{font-size: .74rem;} #faq .ft-grid .ft.is-turned .ft-q{font-size: .84rem;}}
 @media (max-width: 759px) and (min-height: 701px) and (max-height: 780px){#faq .ft-grid > .ft{--sh: 34px;} #faq .ft-grid{gap: 5px;} #faq .ft-grid .ft-q{font-size: .82rem;} #faq .ft-grid .ft-back .ft-a{font-size: .82rem; line-height: 1.45;} #faq .ft-grid .ft-back .ft-body{gap: 8px; padding-bottom: 10px;} #faq .ft-grid .ft.is-turned .ft-q{font-size: .94rem;}}
 @media (max-width: 759px) and (max-height: 660px){#faq .ft-grid > .ft{--sh: 29px;} #faq .faq-head > .uk-h2{font-size: 1.08rem;} #faq .faq-head{margin-bottom: 6px;} #faq .ft-grid .ft-back .ft-a{font-size: .74rem; line-height: 1.4;} #faq .ft-grid .ft-back .ft-body{padding-left: 42px; gap: 6px;} #faq .ft-grid .ft.is-turned .ft-q{font-size: .86rem;}}
@@ -2533,6 +2544,8 @@ html.sp-open{overflow: hidden;}
    who handle every step, from Chennai & Dubai."), a longer line than the old slogan, so it
    is set a little smaller to keep the hero's height. */
 .uk-h1-post{font-size: clamp(1.4rem, min(2.9vw, 4.8vh), 2.7rem);}
+/* two lines, so the end of the sentence never runs over the clock tower */
+@media (min-width: 760px){.uk-h1-post{max-width: 22em; margin-inline: auto;}}
 
 /* ------------------------------------------------------------------
    Plan your application (#plan), Phase 10 (12 Nov 2026).
@@ -3345,8 +3358,9 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
 #contact .form-assure span:last-child{flex-basis: 100%;}
 /* FAQ tile backs: a longer answer starts at the top padding instead of being
    clipped at both ends, and scrolls inside the tile on narrower desktops
-   (around 1024px) so "Talk to a counsellor" stays reachable */
-#faq .ft-back .ft-body{justify-content: center; justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent;}
+   (around 1024px) so "Talk to a counsellor" stays reachable. No overscroll-behavior: contain here or on
+   .ft-back: it stops the page scrolling when a swipe or the wheel starts on an open answer, even one that fits. */
+#faq .ft-back .ft-body{justify-content: center; justify-content: safe center; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent;}
 @media (min-width: 901px){#faq .ft-back .ft-body{padding-block: 10px;}}
 #faq .ft.is-dark .ft-back .ft-body{scrollbar-color: rgba(11,27,58,.25) transparent;}
 @media (max-width: 759px){#contact .form-assure{font-size: .74rem; margin-top: 8px;}}
@@ -3444,11 +3458,9 @@ summary:hover .fold-x{background-color: var(--red); box-shadow: inset 0 0 0 1.5p
   #relocate .gm-win .btn{width: 100%; min-height: 46px; margin-top: 8px; padding: 8px 14px; line-height: 1.25; white-space: normal; text-align: center;}
 }
 
-/* ===== "How should our counsellor reach you?" (reach.js, 30 Dec 2026): pills, then the call time beside
-   "Where do you live?" only when a call time is wanted; otherwise that field has the row to itself ===== */
-#contact .pill[hidden],#contact .fl-duo > .fl[hidden]{display: none;}
+/* ===== "How should our counsellor reach you?" (reach.js, 30 Dec 2026): pills, then "Where do you live?" on a row
+   of its own ===== */
 #contact [data-reach] .lv-l{display: block;}
-#contact [data-reach].is-invalid .pill span{border-color: var(--err, #c8102e);}
 #contact .fl-duo.is-solo{grid-template-columns: minmax(0, 1fr);}
 @media (max-width: 759px){#contact [data-reach] .pill-row{grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);} #contact [data-reach] .pill span{min-height: 40px; font-size: .78rem;}}
 /* Botim, on the UAE page only: above WhatsApp, which keeps its place in the corner; beside it in the phone bar */

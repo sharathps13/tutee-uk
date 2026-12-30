@@ -144,10 +144,13 @@ html[data-region="ae"] #home#home .uk-proof > :nth-child(3){display: flex;}
 .uk-funding.uk-funding,.uk-contact.uk-contact{clip-path: none;}
 
 /* ------------------ why the UK and settle: each fits one screen, above the
-   dock and below the header. The photo takes whatever height is left (the level map has a fixed shape, so
-   on short phones Settle runs a little past one screen); the
+   dock and below the header (on short phones both run a little past one screen: the level map has a fixed
+   shape, and the nation photo keeps enough height to show its landmark); the
    section can still grow when "See the rules" is opened. */
 #why-uk#why-uk,#relocate#relocate{box-sizing: border-box; display: flex; flex-direction: column; min-height: calc(100svh - 84px); padding-block: 14px 72px;}
+/* the space from Why the UK's button to the universities section is the same 14px as from the hero to Why the UK */
+#why-uk#why-uk{min-height: 0; padding-bottom: 0;}
+#universities#universities{padding-top: 14px;}
 #relocate#relocate .wy-lg{display: none;} #relocate#relocate .wy-sm{display: inline;}
 #why-uk#why-uk > .wrap,#relocate#relocate > .wrap{flex: 1; display: flex; flex-direction: column; box-sizing: border-box;}
 #why-uk#why-uk .wy-head{margin-bottom: 10px;}
@@ -155,8 +158,10 @@ html[data-region="ae"] #home#home .uk-proof > :nth-child(3){display: flex;}
 #why-uk#why-uk .wy-head .uk-h2{font-size: clamp(1.3rem, 6.2vw, 1.7rem); line-height: 1.15;}
 #why-uk#why-uk .wy-bento{flex: 1;}
 #why-uk#why-uk .wy-explore{flex: 1 1 auto; gap: 8px;}
-#why-uk#why-uk .nation-photo{flex: 1 1 96px; height: auto; min-height: 96px; max-height: 300px;}
-#why-uk#why-uk .nation-photo img{position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;}
+#why-uk#why-uk .nation-photo{flex: none; height: clamp(184px, 27svh, 250px);}
+#why-uk#why-uk .nation-photo img{position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%;}
+/* shade only behind the caption, so the landmark stays clear */
+#why-uk#why-uk .nation-photo::after{background: linear-gradient(180deg, rgba(8, 18, 42, 0) 58%, rgba(8, 18, 42, .82) 100%);}
 #why-uk#why-uk .wy-tabs button{min-height: 44px;}
 #why-uk#why-uk .wy-card:not(.wy-cta){grid-template-columns: 58px minmax(0, 1fr); padding: 9px 0;}
 #why-uk#why-uk .wy-c1{margin-top: 4px; border-top: 0;}
@@ -197,7 +202,6 @@ html[data-region="ae"] #home#home .uk-proof > :nth-child(3){display: flex;}
   #relocate#relocate .fbar{grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 14px 10px;}
 }
 @media (max-height: 680px){
-  #why-uk#why-uk .nation-photo{flex-basis: 76px; min-height: 76px;}
   #why-uk#why-uk .wy-card:not(.wy-cta){padding: 7px 0;}
   #relocate#relocate .hs-p-k{display: none;}
 }

@@ -1710,19 +1710,6 @@
     window.addEventListener('scroll', function () { if (ddOpen) ddOpen.place(true); }, { passive: true });
     document.addEventListener('pointerdown', function (e) { if (ddOpen && !e.target.closest('.dd-panel, .dd-btn')) ddOpen.close(false); });
   }
-  // A list whose options have changed (the call times, reach.js) is built again
-  // from a clean copy of the select, as the enhanced one keeps its first options.
-  function refreshSelect(sel) {
-    var wrap = sel.closest('.dd'), btn = wrap && $('.dd-btn', wrap);
-    if (!btn) return;   // not enhanced yet: start-up will use the new options
-    var panel = document.getElementById(btn.getAttribute('aria-controls')), fresh = sel.cloneNode(true), label = $('label[for="' + btn.id + '"]');
-    fresh.value = sel.value;
-    fresh.classList.remove('dd-native'); fresh.removeAttribute('aria-hidden'); fresh.removeAttribute('tabindex');
-    if (panel) panel.closest('.dd-panel').remove();
-    if (label) label.setAttribute('for', sel.id);
-    wrap.parentNode.replaceChild(fresh, wrap);
-    enhanceSelect(fresh);
-  }
   function enhanceSelect(sel) {
     var id = 'dd' + (++ddSeq);
     var wrap = document.createElement('div');
@@ -2417,7 +2404,7 @@
       var first = String(d.name || '').trim().split(/\s+/)[0];
       $('[data-done-name]', done).textContent = first ? ', ' + first : '';
       if (window.TC_reach) $('[data-done-how]', done).textContent = window.TC_reach.promise(d);   // reach.js
-      $('[data-done-phone]', done).textContent = d.call_time === 'WhatsApp me' ? 'Look out for our WhatsApp message' : 'Keep your phone handy for our call';
+      $('[data-done-phone]', done).textContent = d.call_time === 'WhatsApp me' ? 'Look out for our WhatsApp message' : d.call_time === 'Botim' ? 'Look out for our Botim message' : 'Keep your phone handy for our call';
       body.hidden = true; done.hidden = false;
       if (!animate) return;
       done.focus({ preventScroll: true });
@@ -2435,16 +2422,13 @@
       if (leadDone() || btn.disabled) return;
       err.classList.remove('is-on');
       // the contact checks, including the mail-domain lookup
-      if (!verify) { if (reachOk()) send(); return; }
+      if (!verify) { send(); return; }
       btn.disabled = true; btn.innerHTML = '<span>Checking…</span>';
       verify.contact().then(function (ok) {
         btn.disabled = false; btn.innerHTML = btnHTML;
-        if (ok && reachOk()) send();
+        if (ok) send();
       });
     });
-    // "How should our counsellor reach you?" (reach.js): the answer goes to the sheet's call time column
-    var reach = { value: '' };
-    function reachOk() { if (window.TC_reach) reach = window.TC_reach.check(); return !reach.bad; }
     function send() {
       var name = $('#f-name'), phone = $('#f-phone'), email = $('#f-email');
       function val(sel) { var el = $(sel, form); return el ? el.value.trim() : ''; }
@@ -2456,7 +2440,7 @@
         email: email.value.trim(),
         phone: verify ? verify.phone() : (val('#f-code') + ' ' + phone.value.trim()).trim(),
         state: val('#f-state'),
-        call_time: reach.value,
+        call_time: window.TC_reach ? window.TC_reach.answer() : '',   // "How should our counsellor reach you?" (reach.js)
         study_level: val('#f-level'),
         course: val('#f-course'),
         intake: val('#f-intake'),
@@ -3640,7 +3624,7 @@
     }
     /* The strip moves by itself and can be swiped (or dragged with a mouse) both
        ways, paused or not. It waits while a finger or the mouse is on it, and
-       for 4 s after. It is moved with a transform, not by scrolling: a scrolling
+       for 4 s after, or until the visitor taps anywhere else. It is moved with a transform, not by scrolling: a scrolling
        strip showed blank cards on the client's phone (Dec 2026). */
     function drift() {
       var rail = list.parentNode, x = 0, v = 0, last = 0, raf = 0, wait = 0, half = 0;
@@ -3685,6 +3669,15 @@
           drag = null; hold();
         });
       });
+      // some phones never report the lift after a long press: the touch ending says it too
+      ['touchend', 'touchcancel'].forEach(function (ev) {
+        window.addEventListener(ev, function (e) { if (drag && !e.touches.length) { drag = null; hold(); } }, { passive: true });
+      });
+      // a tap anywhere else lets go of the strip: it moves on straight away
+      window.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary || rail.contains(e.target)) return;
+        drag = null; v = 0; wait = 0;
+      }, true);
       // a swipe is never a tap
       rail.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
       rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
@@ -3923,7 +3916,7 @@
     var started = false, go = function () { if (started) return; started = true; setTimeout(next, 0); };
     requestAnimationFrame(go); setTimeout(go, 200);
     // shared hooks for universities.html (directory shortlist feeds the same form)
-    window.TC = { enhanceSelect: enhanceSelect, refreshSelect: refreshSelect, ctx: ctx, renderCarry: renderCarry, goToForm: goToForm, setInterest: setInterest, reduce: reduce, hasGsap: hasGsap, lenis: lenis, openUni: openUni, setShort: setShort, isShort: isShort, onShortlist: onShortlist };
+    window.TC = { enhanceSelect: enhanceSelect, ctx: ctx, renderCarry: renderCarry, goToForm: goToForm, setInterest: setInterest, reduce: reduce, hasGsap: hasGsap, lenis: lenis, openUni: openUni, setShort: setShort, isShort: isShort, onShortlist: onShortlist };
     // The photo warm-up and section pre-layout start once both the page has
     // loaded and the start-up above has finished (the home page can reach its
     // load event before this script runs: then they no longer compete with
