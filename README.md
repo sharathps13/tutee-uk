@@ -45,15 +45,16 @@ The home page has two versions, chosen by the visitor's country:
 
 | Address | File | Who sees it |
 |---|---|---|
-| `/` | `index.html` | India and every other country |
-| `/uae` | `uae.html` | visitors in the UAE (a 302 from `/`), and anyone who follows "See our UAE page" |
+| `/` | none | sends each visitor to one of the two below, by country |
+| `/in` | `uk-india.html` | India and every other country |
+| `/uae` | `uk-uae.html` | the UAE, and anyone who follows "See our UAE page" |
 
-- **Editing:** change `index.html`, then run `node scripts/build-uae.mjs`. It writes `uae.html` from
-  `index.html` and the list of UAE wordings in that script. Never edit `uae.html` by hand. If a
+- **Editing:** change `index.html`, then run `node scripts/build-uae.mjs`. It writes `uk-india.html` and
+  `uk-uae.html` from `index.html` and the list of UAE wordings in that script. Never edit those two by hand. If a
   sentence that has a UAE wording was changed, the script stops and names it. `--check` only reports
-  whether `uae.html` is up to date. After `scripts/build-static-html.mjs`, run this script as well.
-- **Routing:** the "India / UAE by country" rules in `netlify.toml`. UAE visitors who open `/` get
-  `/uae`, everyone else `/`. `/uae` itself never redirects, wherever the visitor is, so it is safe to
+  whether both are up to date. After `scripts/build-static-html.mjs`, run this script as well.
+- **Routing:** `_redirects`. UAE visitors who open `/` get
+  `/uae`, everyone else `/in`. `/in` and `/uae` never redirect, wherever the visitor is, so they are safe to
   use in ads and shared links. There is no header switch. The menu and footer text links override the
   country for two hours (`nf_country` cookie, `flag.js`).
 - **Shared pages:** `universities.html` serves both. `flag.js` sets `<html data-region>` from
@@ -68,6 +69,11 @@ The home page has two versions, chosen by the visitor's country:
   the sheet shows them in the Course column.
 - **Script text:** `landing.js` uses its `UAE` flag for the details sheet, Tutee AI and the page to return to.
 - **Local test:** the `site-api-test` server follows the same rules; open `/?mock_country=AE`.
+
+## New tabs (30 December 2026)
+
+Every link to another page opens in a new tab, set by `assets/js/new-tab.js`; links within a page do not. A script that
+goes to another page calls `tcOpenPage(address)`. Links within the site use `rel="opener"` so campaign tags carry over.
 
 ## Dropdowns (30 December 2026)
 
@@ -88,7 +94,7 @@ All of it is in `assets/js/reach.js`.
 - **WhatsApp and Botim open with a message already written:** country, shortlisted universities, study level, course, start
   date, where they live, and the enquiry reference once the form is sent. Never the name, phone number or email address.
 - **Botim is for the UAE only.** `index.html` has none of it: `scripts/build-uae.mjs` adds the icon, contact link, footer row
-  and button to `uae.html`, and stops if Botim turns up in `index.html`. The directory and not-found pages serve both regions, so
+  and button to `uk-uae.html`, and stops if Botim turns up in `index.html`. The directory and not-found pages serve both regions, so
   there `tc-footer.css` hides `[data-botim]` outside the UAE.
 - **Botim has no link that opens a chat with a number or carries a message** (checked 30 Dec 2026), so the button copies the
   message and a card shows our number, with a button that opens Botim.
@@ -376,7 +382,7 @@ The UK map outline is drawn from approximate coastline coordinates in `landing.j
 **No monetary values appear anywhere on the page** (no fees, wages, currency amounts,
 ROI or calculators) — costs are discussed by counsellors. Keep it that way when editing copy.
 Sections are deliberately compact: `--sec-pad` in `landing.css` sets the vertical rhythm.
-The phone country code defaults to IN (+91), and to UAE (+971) on `uae.html`.
+The phone country code defaults to IN (+91), and to UAE (+971) on `uk-uae.html`.
 
 ## Files
 

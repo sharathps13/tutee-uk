@@ -97,18 +97,16 @@ http.createServer(async (req, res) => {
     res.end(await r.text());
     return;
   }
-  // netlify.toml's "India / UAE by country" rules. The country is the nf_country
-  // cookie, else ?mock_country=AE or MOCK_COUNTRY (there is no GeoIP here).
-  if (url.pathname === '/' && !url.searchParams.has('region')) {
+  // The main rules in _redirects. The country is the nf_country cookie, else ?mock_country=AE or
+  // MOCK_COUNTRY (there is no GeoIP here).
+  if (url.pathname === '/' || url.pathname === '/index.html') {
     const c = (/(?:^|;\s*)nf_country=(\w+)/.exec(req.headers.cookie || '') || [])[1] || url.searchParams.get('mock_country') || process.env.MOCK_COUNTRY || 'IN';
-    if (c.toUpperCase() === 'AE') { url.searchParams.delete('mock_country'); res.writeHead(302, { Location: '/uae' + url.search }); res.end(); return; }
+    url.searchParams.delete('mock_country');
+    res.writeHead(302, { Location: (c.toUpperCase() === 'AE' ? '/uae' : '/in') + url.search }); res.end(); return;
   }
-  // India opening the UAE page: only when a country is given, so /uae.html still opens in tests
-  if (/^\/uae(\.html)?$/.test(url.pathname)) {
-    const c = (/(?:^|;\s*)nf_country=(\w+)/.exec(req.headers.cookie || '') || [])[1] || url.searchParams.get('mock_country') || process.env.MOCK_COUNTRY || '';
-    if (c.toUpperCase() === 'IN') { url.searchParams.delete('mock_country'); res.writeHead(302, { Location: '/' + url.search }); res.end(); return; }
-  }
-  if (/^\/(uae|universities)$/.test(url.pathname)) url.pathname += '.html';   // Netlify's pretty URLs
+  if (url.pathname === '/in') url.pathname = '/uk-india.html';
+  if (url.pathname === '/uae') url.pathname = '/uk-uae.html';
+  if (url.pathname === '/universities') url.pathname += '.html';   // Netlify's pretty URLs
   let p = path.join(ROOT, decodeURIComponent(url.pathname));
   if (!p.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');

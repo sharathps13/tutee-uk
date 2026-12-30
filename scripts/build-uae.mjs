@@ -1,10 +1,10 @@
-/* Writes uae.html, the UAE version of the home page, from index.html (the India
- * version, which every other country also sees).
+/* Writes the two pages visitors get from index.html: uk-india.html (/in: India
+ * and every other country, the same words as index.html) and uk-uae.html (/uae).
  *
- *   node scripts/build-uae.mjs           write uae.html
- *   node scripts/build-uae.mjs --check   only say whether uae.html is up to date
+ *   node scripts/build-uae.mjs           write both pages
+ *   node scripts/build-uae.mjs --check   only say whether they are up to date
  *
- * Edit index.html, then run this. Never edit uae.html by hand: the next run
+ * Edit index.html, then run this. Never edit the two pages by hand: the next run
  * replaces it. Everything that differs for the UAE is in RULES below, as
  * [India text, UAE text, how many times it appears]. The script stops, and
  * writes nothing, when
@@ -12,14 +12,14 @@
  *     (someone edited that sentence in index.html: update the rule to match), or
  *   - the result still shows an India-only detail (LEFTOVER).
  *
- * Which visitor gets which page: netlify.toml, "India / UAE by country".
+ * Which visitor gets which page: _redirects.
  * This folder is not deployed (netlify.toml answers /scripts/* with a 404). */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://uktutee.netlify.app/';
+const SITE = 'https://uk.tuteeconnect.com/';
 
 // Botim is for the UAE only (30 Dec 2026): these four pieces are never in index.html, so no India page can show
 // them. The first is the icon; then the contact boxes, the footer and the button above WhatsApp.
@@ -39,12 +39,12 @@ const RULES = [
 
   // the page's own address and region
   ['class="no-js" data-region="in"', 'class="no-js" data-region="ae"', 1],
-  [`<link rel="canonical" href="${SITE}">`, `<link rel="canonical" href="${SITE}uae">`, 1],
-  [`<meta property="og:url" content="${SITE}">`, `<meta property="og:url" content="${SITE}uae">`, 1],
-  [`"@id": "${SITE}#faq"`, `"@id": "${SITE}uae#faq"`, 1],
-  [`"url": "${SITE}"`, `"url": "${SITE}uae"`, 1],
-  ['./index.html', './uae.html', null],
-  ['<a class="on" href="./" aria-current="page">', '<a class="on" href="./uae.html" aria-current="page">', 1],
+  [`<link rel="canonical" href="${SITE}in">`, `<link rel="canonical" href="${SITE}uae">`, 1],
+  [`<meta property="og:url" content="${SITE}in">`, `<meta property="og:url" content="${SITE}uae">`, 1],
+  [`"@id": "${SITE}in#faq"`, `"@id": "${SITE}uae#faq"`, 1],
+  [`"url": "${SITE}in"`, `"url": "${SITE}uae"`, 1],
+  ['./index.html', '/uae', null],
+  ['<a class="on" href="./" aria-current="page">', '<a class="on" href="/uae" aria-current="page">', 1],
 
   // search results and link previews
   ['UK Education Consultants in Chennai, India | Tutee Connect', 'UK Education Consultants in the UAE | Tutee Connect', 2],
@@ -98,7 +98,11 @@ const RULES = [
 const LEFTOVER = /Chennai|\+91 7|917358364959|\bINR\b|from India\b|across India|Tamil Nadu(?!<\/option>)/;
 
 let s = readFileSync(join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const NOTE = '<!DOCTYPE html>\n<!-- Generated from index.html by scripts/build-uae.mjs. Do not edit: change index.html (or the rules in that script) and run it again. -->';
+// the India page: only its links to itself change
+const india = s.split('./index.html').join('/in').replace('<a class="on" href="./"', '<a class="on" href="/in"').replace('<!DOCTYPE html>', NOTE);
 const problems = [];
+if (!india.includes('<a class="on" href="/in"')) problems.push('the footer link to this page was not found');
 if (/botim\.me|data-botim|i-botim/i.test(s)) problems.push('index.html has Botim in it: Botim is for the UAE only, so it belongs in BOTIM above');
 for (const [from, to, n] of RULES) {
   const found = s.split(from).length - 1;
@@ -109,14 +113,17 @@ for (const [from, to, n] of RULES) {
 const groups = /(<optgroup label="India">[\s\S]*?<\/optgroup>)(<optgroup label="United Arab Emirates">[\s\S]*?<\/optgroup>)/;
 if (!groups.test(s)) problems.push('the form\'s India and United Arab Emirates groups were not found');
 s = s.replace(groups, '$2$1');
-s = s.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated from index.html by scripts/build-uae.mjs. Do not edit: change index.html (or the rules in that script) and run it again. -->');
+s = s.replace('<!DOCTYPE html>', NOTE);
 
 const visible = s.replace(/<!--[\s\S]*?-->/g, '').replace(/<div [^>]*data-branches>[\s\S]*?<\/div>/g, '').replace(/"@type": "EducationalOrganization"[\s\S]*?"@type": "FAQPage"/, '');
 for (const line of visible.split('\n')) { const m = line.match(LEFTOVER); if (m) problems.push('India detail left in: …' + line.slice(Math.max(0, m.index - 60), m.index + 60).trim() + '…'); }
 
-if (problems.length) { console.error('uae.html NOT written:\n - ' + problems.join('\n - ')); process.exit(1); }
-const out = join(root, 'uae.html');
-const same = existsSync(out) && readFileSync(out, 'utf8').replace(/\r\n/g, '\n') === s;
-if (process.argv.includes('--check')) { console.log(same ? 'uae.html is up to date' : 'uae.html is OUT OF DATE: run node scripts/build-uae.mjs'); process.exit(same ? 0 : 1); }
-writeFileSync(out, s);
-console.log(same ? 'uae.html unchanged' : 'uae.html written');
+if (problems.length) { console.error('Pages NOT written:\n - ' + problems.join('\n - ')); process.exit(1); }
+const check = process.argv.includes('--check');
+for (const [file, text] of [['uk-india.html', india], ['uk-uae.html', s]]) {
+  const out = join(root, file);
+  const same = existsSync(out) && readFileSync(out, 'utf8').replace(/\r\n/g, '\n') === text;
+  if (check) { console.log(file + (same ? ' is up to date' : ' is OUT OF DATE: run node scripts/build-uae.mjs')); if (!same) process.exitCode = 1; continue; }
+  if (!same) writeFileSync(out, text);
+  console.log(file + (same ? ' unchanged' : ' written'));
+}

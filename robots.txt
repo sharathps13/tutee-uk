@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://uktutee.netlify.app/sitemap.xml
+Sitemap: https://uk.tuteeconnect.com/sitemap.xml

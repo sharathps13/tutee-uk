@@ -24,36 +24,13 @@
 # Deep links such as /universities.html are real files, so no SPA catch-all is
 # wanted here — a bad URL should 404 rather than silently render the home page.
 
-# ------------------------------------------------- India / UAE by country
-# The home page has two versions: index.html for India and every other country,
-# and uae.html (served at /uae) for the UAE. Order matters: first match wins.
-#   1. /?region=in is the "See our India page" link: always the India page.
-#   2. a visitor in the UAE (any emirate) who opens / goes to /uae (utm tags are kept).
-# Nobody is redirected away from /uae, wherever they are: an address someone
-# asked for (an ad link, a shared link, a search result) beats the country
-# lookup. There used to be a rule sending India visitors from /uae to /; it also
-# caught UAE visitors who had looked at the India page (the cookie below).
-# The "See our UAE / India page" links set the nf_country cookie for two hours
-# (flag.js), which Netlify reads before its own country lookup.
-[[redirects]]
-  from = "/"
-  to = "/index.html"
-  status = 200
-  force = true
-  query = {region = ":region"}
-
-[[redirects]]
-  from = "/"
-  to = "/uae"
-  status = 302
-  force = true
-  conditions = {Country = ["AE"]}
+# India / UAE by country: see _redirects, which Netlify reads before this file.
 
 # ------------------------------------------------- repository files: 404
 # publish = "." deploys the whole repository, so the notes, tooling and local
 # preview files below would otherwise be public (and /tools/world/preview.html
 # indexable). Each is answered with the site's 404 page. Apart from the
-# country rules above these are the only redirects: the pages, /assets/*, /api/*, /.netlify/*, robots.txt,
+# country rules in _redirects these are the only redirects: the pages, /assets/*, /api/*, /.netlify/*, robots.txt,
 # sitemap.xml and the favicon are untouched.
 [[redirects]]
   from = "/README.md"

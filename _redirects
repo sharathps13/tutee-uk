@@ -1,0 +1,32 @@
+# Which page each visitor gets (30 Dec 2026). Netlify reads this file before netlify.toml and uses the first
+# line that matches. A "!" makes the line win over a file of the same name.
+#
+#   India                 /in    uk-india.html
+#   United Arab Emirates  /uae   uk-uae.html
+#   Rest of the world     /in    uk-india.html
+#
+# Only the bare address picks by country. /in and /uae never redirect, wherever the visitor is, so they are
+# safe in ads and shared links. Campaign tags (utm, gclid) are passed on.
+
+# the "See our India page" link as it was before this change
+/   region=in   /in   302!
+/   /uae   302!   Country=ae
+/   /in    302!
+/index.html   /uae   302!   Country=ae
+/index.html   /in    302!
+
+/in    /uk-india.html   200!
+/uae   /uk-uae.html     200!
+
+# older and mistyped addresses
+/india              /in    301!
+/india/index.html   /in    301!
+/uae.html           /uae   301!
+
+# /in/ and /uae/ (with a slash) make the browser look for the files one folder down
+/in/assets/*          /assets/:splat   301!
+/uae/assets/*         /assets/:splat   301!
+/in/universities      /universities    301!
+/uae/universities     /universities    301!
+/in/universities.html    /universities    301!
+/uae/universities.html   /universities    301!

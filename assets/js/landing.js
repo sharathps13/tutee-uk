@@ -48,7 +48,7 @@
 
   // India or UAE version of the page (flag.js, <html data-region>): the office,
   // the home page to go back to, and the wording that differs by region
-  var UAE = !!window.TC_region && window.TC_region() === 'ae', HOME = window.TC_home || './index.html';
+  var UAE = !!window.TC_region && window.TC_region() === 'ae', HOME = window.TC_home || '/in';
   function enquiryPage() { try { return location.host + location.pathname; } catch (e) { return ''; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   // The home page starts this script after its first paint (flag.js), which
@@ -2257,10 +2257,7 @@
     try { localStorage.setItem(HANDOFF, JSON.stringify(data)); }
     catch (e) { q = '?handoff=' + encodeURIComponent(JSON.stringify(data)); }
     var url = HOME + q + '#contact';
-    // fade this page out first; the home page fades in already on the form
-    if (reduce) { location.href = url; return; }
-    root.classList.add('leaving');
-    setTimeout(function () { location.href = url; }, 140);
+    window.tcOpenPage(url);   // a new tab (new-tab.js)
   }
   function goToForm(intent) {
     if (!$('form[data-lead-form]')) { handOffToHome(intent); return; }
@@ -3431,7 +3428,7 @@
     function showMe(target) {
       return function () {
         var el = typeof target === 'string' ? $(target) : target;
-        if (!el) { location.href = HOME + (typeof target === 'string' && target.charAt(0) === '#' ? target : ''); return; }
+        if (!el) { window.tcOpenPage(HOME + (typeof target === 'string' && target.charAt(0) === '#' ? target : '')); return; }
         // Phase 14: once atlas.js has built the FAQ tiles (ft-q01 … ft-q15) the static list is hidden,
         // so show the matching tile (opening "More questions" first for 10-15) and turn it over.
         if (el.classList && el.classList.contains('faq-item') && !el.offsetParent) {

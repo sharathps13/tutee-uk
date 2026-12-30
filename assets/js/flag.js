@@ -88,9 +88,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', parsed); else parsed();
 
   /* ----------------------------------------- India / UAE region (Dec 2026)
-     The home page has two versions: index.html (India, and every other country)
-     and uae.html (the UAE). Netlify picks one by the visitor's country
-     (netlify.toml); each says which it is in <html data-region>. Pages shared by
+     The home page has two versions: /in (uk-india.html: India, and every other
+     country) and /uae (uk-uae.html). Netlify picks one by the visitor's country
+     (_redirects); each says which it is in <html data-region>. Pages shared by
      both regions (universities.html) have no data-region: they follow the
      version named in the link that opened them (?region=in|ae, added by
      landing.js), else the version last seen, else the UAE when the device clock
@@ -114,22 +114,24 @@
   } else {
     try { localStorage.setItem(KEY, region); } catch (e) { /* private mode */ }
   }
-  var home = region === 'ae' ? './uae.html' : './index.html';
+  // Opened from a folder, or through a basic local server, /in and /uae do not exist: links go to the files.
+  var FILES = { '/': './index.html', './': './index.html', '/in': './uk-india.html', '/uae': './uk-uae.html' };
+  var onDisk = !/^https?:$/.test(location.protocol) || /^(localhost|\[::1\]|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
+  var home = region === 'ae' ? '/uae' : '/in';
+  if (onDisk) home = FILES[home];
   window.TC_region = function () { return region; };
   window.TC_home = home;
-  // Opened from a folder, or through a basic local server, "./" is a folder and the browser lists its files instead of
-  // showing the home page. There, and only there, those links go to the file itself (the live site is not affected).
-  if (!/^https?:$/.test(location.protocol) || /^(localhost|\[::1\]|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname)) {
+  if (onDisk) {
     var toFile = function (l) {
-      var m = /^\.?\/([?#].*)?$/.exec(l.getAttribute('href') || '');
-      if (m) l.setAttribute('href', './index.html' + (m[1] || ''));
+      var m = /^([^?#]*)([?#].*)?$/.exec(l.getAttribute('href') || '');
+      if (FILES[m[1]]) l.setAttribute('href', FILES[m[1]] + (m[2] || ''));
     };
     document.addEventListener('DOMContentLoaded', function () { [].slice.call(document.querySelectorAll('a[href^="./"], a[href^="/"]')).forEach(toFile); });
     ['click', 'auxclick', 'contextmenu'].forEach(function (t) {
       document.addEventListener(t, function (e) { var l = e.target.closest && e.target.closest('a[href]'); if (l) toFile(l); }, true);
     });
   }
-  // The visitor's country picks the page (netlify.toml). The "See our UAE / India
+  // The visitor's country picks the page (_redirects). The "See our UAE / India
   // page" links in the menu and footer override it for two hours: Netlify reads
   // the nf_country cookie before its own country lookup.
   function pick(e) {
@@ -146,10 +148,11 @@
       document.cookie = 'nf_country=;path=/;max-age=0;SameSite=Lax';
     }
   } catch (e) { /* private mode */ }
-  if (shared && region === 'ae') document.addEventListener('DOMContentLoaded', function () {
+  if (shared) document.addEventListener('DOMContentLoaded', function () {
     // (Netlify rewrites "./index.html#faq" to "/#faq" when it publishes, so both forms are matched)
     var back = document.querySelectorAll('a[href^="./index.html"], a[href="/"], a[href^="/#"], a[href="./"]');
     for (var i = 0; i < back.length; i++) back[i].setAttribute('href', back[i].getAttribute('href').replace(/^(\.\/index\.html|\.?\/)/, home));
+    if (region !== 'ae') return;
     // call and WhatsApp buttons that are not marked for one region (header, dock)
     var talk = document.querySelectorAll('a[href*="917358364959"]');
     for (i = 0; i < talk.length; i++) {
