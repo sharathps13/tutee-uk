@@ -128,19 +128,28 @@
 
   /* ---------------------------------------------------------------- Botim
      Botim has no link that opens a chat with a number or carries a message (checked
-     30 Dec 2026, botim.me), so the message is copied and a small card says where to
-     paste it. https://botim.me/ opens the app on a phone that has it. */
+     30 Dec 2026 in its Android app, 4.21.0: a chat link needs Botim's own account ID,
+     or an official account as https://botim.me/oa/chat/?oaid=…). So the message is
+     copied and a small card says where to paste it. On a phone the card also saves our
+     number as a contact, because Botim finds people through the phone's contacts.
+     Nothing here may lead to Botim's website (31 Dec 2026). Only Android has a link that
+     is sure to open the app, on its chat list (Google Play if it is not installed), so
+     only Android gets the "Open Botim" button; elsewhere the card is all there is. */
+  var ANDROID = /Android/i.test(navigator.userAgent);
+  var PHONE = ANDROID || /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var OPEN = ANDROID ? '<a class="bt-go" href="intent://botim.me/main/chatlist#Intent;scheme=bot;package=im.thebot.messenger;end">Open Botim</a>' : '';
+  var CONTACT = './assets/tutee-connect-dubai.vcf', CONTACT_NAME = 'Tutee Connect Dubai';   // the name is the one inside the file
   var T = SITE.theme, card = null, back = null;
   var CSS = '.bt-wrap{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:' + T.backdrop + ';opacity:0;transition:opacity .25s ease}.bt-wrap.on{opacity:1}'
     + '.bt-card{position:relative;box-sizing:border-box;width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:26px 24px 22px;border-radius:' + T.radius + ';background:' + T.bg + ';color:' + T.ink + ';text-align:left;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1)}.bt-wrap.on .bt-card{transform:none}'
     + '.bt-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#011fe5;color:#fff}.bt-ic svg{width:34px;height:34px}'
     + '.bt-card h2{margin:14px 0 4px;font-family:' + T.head + ';font-size:1.35rem;line-height:1.2;letter-spacing:normal;color:' + T.ink + '}.bt-card p{margin:0 0 14px;font-size:.95rem;line-height:1.5;color:' + T.muted + '}'
     + '.bt-step{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:.9rem;font-weight:700;color:' + T.ink + '}.bt-step b{display:block;font-size:1.08rem;white-space:nowrap}'
-    + '.bt-copy{flex:none;min-height:40px;padding:0 14px;border:1.5px solid ' + T.line + ';border-radius:999px;background:#fff;font:inherit;font-size:.86rem;font-weight:700;color:' + T.ink + ';cursor:pointer}.bt-copy:hover{border-color:' + T.ink + '}'
+    + '.bt-copy{flex:none;min-height:40px;padding:0 14px;border:1.5px solid ' + T.line + ';border-radius:999px;background:#fff;font:inherit;font-size:.86rem;font-weight:700;color:' + T.ink + ';cursor:pointer}.bt-copy:hover{border-color:' + T.ink + '}a.bt-copy{display:inline-flex;align-items:center;text-decoration:none}'
     + '.bt-msg{max-height:min(270px,38vh);overflow:auto;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:' + T.soft + ';font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:' + T.ink + '}'
     + '.bt-go{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:' + T.button + ';background:#011fe5;color:#fff;font-weight:700;text-decoration:none}.bt-go:hover{background:#0118b4;color:#fff}'
     + '.bt-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;font-size:24px;line-height:1;color:' + T.muted + ';cursor:pointer}.bt-x:hover{background:' + T.soft + '}'
-    + '.bt-card :focus-visible{outline:3px solid ' + T.focus + ';outline-offset:2px}@media (max-width:359px){.bt-card{padding:20px 18px 18px}}@media (prefers-reduced-motion:reduce){.bt-wrap,.bt-card{transition:none}}';
+    + '.bt-card :focus-visible{outline:3px solid ' + T.focus + ';outline-offset:2px}@media (max-width:359px){.bt-card{padding:20px 18px 18px}.bt-step{flex-wrap:wrap}}@media (prefers-reduced-motion:reduce){.bt-wrap,.bt-card{transition:none}}';
 
   function copy(text) {
     function old() {
@@ -177,23 +186,24 @@
       doc.head.appendChild(s);
     }
     var text = message(), number = office().number;
+    var find = PHONE ? 'Save our number, open Botim and choose ' + CONTACT_NAME + ', then paste your message.' : 'Find our number in Botim, then paste your message.';
     card = doc.createElement('div');
     card.className = 'bt-wrap';
     card.setAttribute('data-lenis-prevent', '');
     card.innerHTML = '<div class="bt-card" role="dialog" aria-modal="true" aria-labelledby="bt-h" aria-describedby="bt-p">'
       + '<span class="bt-ic"><svg viewBox="-6 -3.2 34 34" aria-hidden="true">' + SITE.botim + '</svg></span>'
-      + '<h2 id="bt-h">Chat with us on Botim</h2><p id="bt-p" role="status">Find our number in Botim, then paste your message.</p>'
-      + '<div class="bt-step"><span>1. Our number<b>' + number + '</b></span><button class="bt-copy" type="button" aria-label="Copy number">Copy</button></div>'
-      + '<div class="bt-step"><span>2. Your message</span><button class="bt-copy" type="button" aria-label="Copy message">Copy</button></div>'
+      + '<h2 id="bt-h">Chat with us on Botim</h2><p id="bt-p" role="status">' + find + '</p>'
+      + '<div class="bt-step"><span>1. Our number<b>' + number + '</b></span>' + (PHONE ? '<a class="bt-copy" href="' + CONTACT + '">Save contact</a>' : '<button class="bt-copy" type="button" data-copy="number" aria-label="Copy number">Copy</button>') + '</div>'
+      + '<div class="bt-step"><span>2. Your message</span><button class="bt-copy" type="button" data-copy="message" aria-label="Copy message">Copy</button></div>'
       + '<div class="bt-msg" tabindex="0" role="group" aria-label="Your message"></div>'
-      + '<a class="bt-go" href="https://botim.me/" target="_blank" rel="noopener">Open Botim</a>'
+      + OPEN
       + '<button class="bt-x" type="button" aria-label="Close">×</button></div>';
     card.querySelector('.bt-msg').textContent = text;
     var says = card.querySelector('#bt-p');
-    [].forEach.call(card.querySelectorAll('.bt-copy'), function (b, i) {
+    [].forEach.call(card.querySelectorAll('[data-copy]'), function (b) {
       var t = 0;
       b.addEventListener('click', function () {
-        copy(i ? text : number.replace(/\s/g, '')).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Not copied'; });
+        copy(b.getAttribute('data-copy') === 'message' ? text : number.replace(/\s/g, '')).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Not copied'; });
         clearTimeout(t); t = setTimeout(function () { b.textContent = 'Copy'; }, 2500);
       });
     });
@@ -202,7 +212,7 @@
     doc.addEventListener('keydown', onKey, true);
     doc.body.appendChild(card);
     // still inside the tap, which is when browsers allow copying
-    copy(text).then(function () { says.textContent = 'Your message is copied. Find our number in Botim, then paste it.'; }, function () { /* the button is there */ });
+    copy(text).then(function () { says.textContent = 'Your message is copied. ' + find.replace('paste your message', 'paste it'); }, function () { /* the button is there */ });
     void card.offsetWidth;
     card.classList.add('on');
     card.querySelector('.bt-copy').focus({ preventScroll: true });
@@ -213,6 +223,11 @@
     e.preventDefault();
     if (office().country !== 'UAE') return;   // Botim is for the UAE only
     openCard(a);
+  });
+  // the Botim icons are not links, so that a tap before this file has loaded goes nowhere: Enter and Space are ours to add
+  doc.addEventListener('keydown', function (e) {
+    var a = (e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('[data-botim]');
+    if (a) { e.preventDefault(); a.click(); }
   });
 
   window.TC_reach = { answer: answer, promise: promise, details: details, message: message };

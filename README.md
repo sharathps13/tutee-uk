@@ -95,8 +95,10 @@ All of it is in `assets/js/reach.js`.
 - **Botim is for the UAE only.** `index.html` has none of it: `scripts/build-uae.mjs` adds the icon, contact link, footer row
   and button to `uk-uae.html`, and stops if Botim turns up in `index.html`. The directory and not-found pages serve both regions, so
   there `tc-footer.css` hides `[data-botim]` outside the UAE.
-- **Botim has no link that opens a chat with a number or carries a message** (checked 30 Dec 2026), so the button copies the
-  message and a card shows our number, with a button that opens Botim.
+- **Botim has no link that opens a chat with a number or carries a message** (checked 30 Dec 2026 in its Android app), so the
+  button copies the message and a card shows our number. On phones the card also offers **Save contact**
+  (`assets/tutee-connect-dubai.vcf`: change the number there too). Nothing leads to Botim's website: only Android has an
+  **Open Botim** button, which opens the app on its chat list (Google Play if it is not installed). A Botim **official account** does have a chat link, `https://botim.me/oa/chat/?oaid=…`: use it if we get one.
 
 ## What keeps the page at rest (December 2026)
 
